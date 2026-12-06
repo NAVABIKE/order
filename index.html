@@ -10,7 +10,9 @@
 :root{--navy:#13213c;--green:#008c45;--red:#e2231a;--bg:#eef1f5;--line:#dfe3ea;--muted:#5a6270}
 *{box-sizing:border-box}
 body{margin:0;font-family:Kanit,system-ui,sans-serif;background:var(--bg);color:var(--navy);padding-bottom:96px}
-header{background:#fff;border-top:8px solid var(--green);padding:16px 16px 10px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+header{background:#fff;border-top:8px solid var(--green);padding:16px 16px 0}
+.stick{background:#fff;padding:10px 16px 10px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.stick .gtabs{margin-top:0}.trow{display:flex;align-items:center;gap:6px;max-width:1200px;margin:0 auto}.trow .tabs{flex:1;min-width:0;margin:0}.sbtn{display:none}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1200px;margin:0 auto}
 h1{font-size:22px;margin:0;line-height:1.2}
 .sub{color:var(--muted);font-size:14px;margin-top:2px}
@@ -151,6 +153,18 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 .krow .ks.out{color:#e2231a;font-weight:600}
 .kprog{position:sticky;top:var(--hh,0px);z-index:4;background:#fff8e1;border:1.5px solid #f0a500;color:#8a5a00;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-weight:700;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.08)}
 .kprog.full{background:#e9f7ef;border-color:#008c45;color:#006b35}
+
+@media(max-width:640px){
+header{border-top-width:4px;padding:8px 12px 0}
+h1{font-size:17px}.logo{height:16px!important}.sub{font-size:12px!important;margin-top:0}
+.acct{margin:4px auto 0;gap:6px}.acct button,.acct .lo{font-size:12px!important;padding:3px 10px!important}.acct .who{font-size:13px}
+.stick{padding:6px 10px 6px}
+.gtabs{margin:0 auto;gap:6px}.gtabs button{font-size:13px!important;padding:6px 4px!important;border-radius:10px}
+.btabs{margin:6px auto 0!important;padding:3px!important;border-radius:11px}.btabs button{padding:5px 3px!important;font-size:12.5px!important}
+.tabs{padding:6px 0 0!important;gap:6px}.tabs button{padding:4px 11px;font-size:13px}
+.sbtn{display:block;flex:none;margin-top:6px;border:1px solid var(--line);background:#fff;border-radius:999px;width:32px;height:28px;font-size:14px;padding:0;cursor:pointer}
+.stick .search{display:none;margin-top:6px;padding:6px 10px;font-size:14px}.stick.sopen .search{display:block}.stick.sopen .sbtn{background:var(--navy)}
+}
 </style>
 </head>
 <body>
@@ -161,11 +175,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
   </div>
   <div class="sub" style="max-width:1200px;margin:2px auto 0"><span id="mode">ราคาขายปลีก</span> · สต๊อก ณ <span id="asof" style="white-space:nowrap">29 พ.ย. 2569</span></div>
   <div class="acct" id="acct"></div>
+</header>
+<div class="stick" id="stick">
   <div class="gtabs" id="gtabs"></div>
   <div class="btabs" id="btabs"></div>
-  <div class="tabs" id="tabs"></div>
+  <div class="trow"><div class="tabs" id="tabs"></div><button class="sbtn" id="sbtn" aria-label="ค้นหา">🔍</button></div>
   <input class="search" id="q" placeholder="ค้นหาสินค้าในแบรนด์นี้ เช่น บันได, หลักอาน, ล้อ" aria-label="ค้นหาสินค้า">
-</header>
+</div>
 <main id="main"><p>กำลังโหลดสินค้า…</p></main>
 <footer>นาวาไบค์ · ผู้นำเข้าและตัวแทนจำหน่าย Dahon ประเทศไทย<br>ราคาและสต๊อกอาจเปลี่ยนแปลงได้ ทางร้านจะยืนยันออเดอร์ทาง LINE อีกครั้ง</footer>
 <div class="bar"><div class="in">
@@ -340,6 +356,7 @@ function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)O
 function logout(){if(DEALER&&$('shop').value==DEALER.shop){$('shop').value='';save()}DEALER=null;PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{localStorage.removeItem('nava_code')}catch(_){}if(curBrand=='KENDA')curBrand='จักรยาน DAHON';modeUI();render()}
 const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
+$('sbtn').onclick=()=>{const st=$('stick');st.classList.toggle('sopen');if(st.classList.contains('sopen'))setTimeout(()=>$('q').focus(),30);else if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'))}};
 function modeUI(){if(DESK){$('line').textContent='📋 คัดลอกออเดอร์ไปส่งทาง LINE';$('copy').style.display='none'}const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DESK?'<b>💻 คุณกำลังสั่งจากคอมพิวเตอร์</b><br>ระบบส่งออเดอร์เข้า LINE ให้อัตโนมัติไม่ได้ ต้องส่งเองตามนี้:<br>1. กดปุ่ม "คัดลอกออเดอร์ไปส่งทาง LINE" ด้านบน<br>2. เปิดโปรแกรม LINE บนคอม (หรือในมือถือ) เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b> (ถ้ายังไม่ได้แอด ให้ค้นหาไอดี @navabike แล้วแอดก่อน)')+'<br>3. กด Ctrl+V (Mac: ⌘+V) เพื่อวางข้อความ แล้วกดส่ง':DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
  document.querySelectorAll('.pl').forEach(e=>e.textContent=DEALER?'ราคาส่ง':'ราคาปลีก');
  $('shoplab').textContent=DEALER?'ชื่อร้าน':'ชื่อลูกค้า';$('wholab').textContent=DEALER?'ชื่อผู้สั่ง / เบอร์โทร':'เบอร์โทร / LINE';
@@ -358,6 +375,6 @@ async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-
 load();LASTJ=JSON.stringify(cart);try{CTS=+localStorage.getItem('nava_cart_ts')||0}catch(_){}modeUI();
 fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
 </script>
-<script>function setHH(){var h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}addEventListener('resize',setHH);addEventListener('load',setHH);new ResizeObserver(setHH).observe(document.querySelector('header'));setHH();</script>
+<script>function setHH(){var h=document.querySelector('.stick');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}addEventListener('resize',setHH);addEventListener('load',setHH);new ResizeObserver(setHH).observe(document.querySelector('.stick'));setHH();</script>
 </body>
 </html>
