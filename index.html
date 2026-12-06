@@ -217,7 +217,7 @@ const SID=Math.random().toString(36).slice(2,8),DEV=/Mobi|Android|iPhone|iPad/i.
 function who(){return DEALER?'ร้าน '+DEALER.shop:'ลูกค้าปลีก'+($('shop').value.trim()?' ('+$('shop').value.trim()+')':'')}
 function logv(a,d){if(/^(localhost|127\.)/.test(location.hostname))return;try{fetch(LOGURL+'?'+new URLSearchParams({a,d:d||'',w:who(),v:DEV,s:SID}),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}}
 function logBrand(){if(READY&&!SEEN[curBrand]){SEEN[curBrand]=1;logv('ดูแบรนด์',curBrand)}}
-function logOrder(how){pushCart('ส่งออเดอร์แล้ว');const {c,s}=totals();logv('ส่งออเดอร์',`${how} · ${c} ชิ้น · ${fmt(s)}`)}
+function logOrder(how){pushCart(/คัดลอก/.test(how)?'คัดลอกออเดอร์แล้ว':'ส่งออเดอร์แล้ว');const {c,s}=totals();logv('ส่งออเดอร์',`${how} · ${c} ชิ้น · ${fmt(s)}`)}
 
 let LASTJ=null,CTS=0,CT=null;
 function cartChanged(){const j=JSON.stringify(cart);if(LASTJ===null){LASTJ=j;return}if(j===LASTJ)return;LASTJ=j;CTS=Date.now();try{localStorage.setItem('nava_cart_ts',CTS)}catch(_){}clearTimeout(CT);CT=setTimeout(()=>pushCart(),2500)}
@@ -306,7 +306,7 @@ $('open').onclick=()=>{sheet();$('sheet').classList.add('on')};
 $('close').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').addEventListener('click',e=>{if(e.target.id=='sheet')$('sheet').classList.remove('on')});
 ['shop','who','note'].forEach(id=>$(id).addEventListener('input',()=>{save();upd();$('msg').textContent=''}));
-$('line').addEventListener('click',e=>{if($('line').dataset.ok)logOrder('LINE');if(!$('line').dataset.ok){e.preventDefault();$('msg').style.color='#e2231a';$('msg').textContent='กรุณาใส่ชื่อก่อนส่งออเดอร์';$('shop').focus()}});
+$('line').addEventListener('click',async e=>{if(DESK){e.preventDefault();if(!$('line').dataset.ok){$('msg').style.color='#e2231a';$('msg').textContent='กรุณาใส่ชื่อก่อนส่งออเดอร์';$('shop').focus();return}const ok=await copyTxt(orderText());logOrder('คัดลอก (คอม)');$('msg').style.color=ok?'#008c45':'#e2231a';$('msg').innerHTML=ok?'✅ คัดลอกออเดอร์แล้ว — <b>ยังไม่ได้ส่งนะครับ</b><br>เปิดโปรแกรม LINE (บนคอมหรือมือถือ) → เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b>')+' → กด <b>Ctrl+V</b> (Mac: ⌘+V) เพื่อวาง แล้วกดส่ง':'คัดลอกไม่ได้ ลองกดปุ่มอีกครั้ง';return}if($('line').dataset.ok)logOrder('LINE');if(!$('line').dataset.ok){e.preventDefault();$('msg').style.color='#e2231a';$('msg').textContent='กรุณาใส่ชื่อก่อนส่งออเดอร์';$('shop').focus()}});
 $('copy').onclick=async()=>{if(!$('shop').value.trim()){$('msg').style.color='#e2231a';$('msg').textContent='กรุณาใส่ชื่อก่อน';return}
   try{await navigator.clipboard.writeText(orderText());logOrder('คัดลอก');$('msg').style.color='#008c45';$('msg').textContent='คัดลอกแล้ว นำไปวางในแชท LINE ได้เลย'}catch(err){$('msg').style.color='#e2231a';$('msg').textContent='คัดลอกไม่ได้ ลองกด "ส่งออเดอร์ทาง LINE" แทน'}};
 $('clear').onclick=()=>{cart={};save();render();sheet()};
@@ -338,7 +338,9 @@ async function unlock(code){code=normc(code);if(!code)return false;
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
 function logout(){if(DEALER&&$('shop').value==DEALER.shop){$('shop').value='';save()}DEALER=null;PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{localStorage.removeItem('nava_code')}catch(_){}if(curBrand=='KENDA')curBrand='จักรยาน DAHON';modeUI();render()}
-function modeUI(){const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
+const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
+function modeUI(){if(DESK){$('line').textContent='📋 คัดลอกออเดอร์ไปส่งทาง LINE';$('copy').style.display='none'}const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DESK?'<b>💻 คุณกำลังสั่งจากคอมพิวเตอร์</b><br>ระบบส่งออเดอร์เข้า LINE ให้อัตโนมัติไม่ได้ ต้องส่งเองตามนี้:<br>1. กดปุ่ม "คัดลอกออเดอร์ไปส่งทาง LINE" ด้านบน<br>2. เปิดโปรแกรม LINE บนคอม (หรือในมือถือ) เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b> (ถ้ายังไม่ได้แอด ให้ค้นหาไอดี @navabike แล้วแอดก่อน)')+'<br>3. กด Ctrl+V (Mac: ⌘+V) เพื่อวางข้อความ แล้วกดส่ง':DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
  document.querySelectorAll('.pl').forEach(e=>e.textContent=DEALER?'ราคาส่ง':'ราคาปลีก');
  $('shoplab').textContent=DEALER?'ชื่อร้าน':'ชื่อลูกค้า';$('wholab').textContent=DEALER?'ชื่อผู้สั่ง / เบอร์โทร':'เบอร์โทร / LINE';
  $('acct').innerHTML=DEALER?`<span class="who">✅ ร้าน ${DEALER.shop} · เห็นราคาส่ง</span><button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">🔑 ร้านค้าตัวแทน ใส่รหัสดูราคาส่ง</button>`}
