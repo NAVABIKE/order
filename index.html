@@ -195,7 +195,7 @@ let P=[],G={},SEL={},cart={},curCat='ทั้งหมด',curBrand='จัก�
 function sname(n){return n.replace(/\b(RoyalBaby|FIKA|DAHON|Dahon|G-PRO ONE|ONEGOO|Litepro|LP|Kenda)\b/g,'').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').trim()}
 const LAST={};
 const BIKE=['จักรยาน DAHON','RoyalBaby','FIKA'];
-function stTxt(p,st){if(BIKE.includes(p.brand))return st<=0?'หมด':st<5?'เหลือน้อย':'มีสินค้า';return st<=0?'สินค้าหมด':'คงเหลือ '+st}
+function stTxt(p,st){if(BIKE.includes(p.brand))return st<=0?'หมด':st<(p.brand=='RoyalBaby'?10:5)?'เหลือน้อย':'มีสินค้า';return st<=0?'สินค้าหมด':'คงเหลือ '+st}
 function unitPrice(p,i){return DEALER?(p.vp?p.vp[i]:p.ws):(p.retail||null)}
 function priceBox(p){
  if(!DEALER)return p.retail?`<div class="price"><div class="r"><small>ราคา</small><b>${fmt(p.retail)}</b></div></div>`:`<div class="price"><div class="r"><b class="ask">สอบถามราคา</b></div></div>`;
@@ -260,7 +260,7 @@ function render(){setTimeout(logBrand,0);
       ${priceBox(p)}`;
       p.v.forEach(([lab,st],i)=>{const k=key(p,i),n=cart[k]||0,out=st<=0;
         const hasI=p.vimg[i]!=null&&(p.vimg[i]==0||G[p.id]);const vpr=p.vp?(p.vp[i]?`<span class="vpr">${fmt(p.vp[i])}</span>`:'<span class="vpr ask2">สอบถามราคา</span>'):'';
-        h+=`<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}${lab}${vpr}<br><span class="st ${out?'out':(BIKE.includes(p.brand)&&st<5)?'low':''}">${stTxt(p,st)}</span></div>
+        h+=`<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}${lab}${vpr}<br><span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span></div>
         <div class="qty"><button data-k="${k}" data-d="-1" ${n<=0?'disabled':''} aria-label="ลด">−</button><input data-k="${k}" inputmode="numeric" value="${n}" ${out?'disabled':''} aria-label="จำนวน ${p.name} ${lab}"><button data-k="${k}" data-d="1" ${out||n>=st?'disabled':''} aria-label="เพิ่ม">+</button></div></div>`});
       h+=`</div></div>`;
     }
