@@ -211,7 +211,14 @@ function load(){try{cart=JSON.parse(localStorage.getItem('nava_cart')||'{}')}cat
  try{const s=JSON.parse(localStorage.getItem('dahon_shop')||'{}');$('shop').value=s.shop||'';$('who').value=s.who||''}catch(e){}}
 function save(){try{localStorage.setItem('nava_cart',JSON.stringify(cart));localStorage.setItem('dahon_shop',JSON.stringify({shop:$('shop').value,who:$('who').value}))}catch(e){}}
 function key(p,i){return p.id+':'+i}
-function render(){
+
+const LOGURL='https://script.google.com/macros/s/AKfycbyXI9MYeD_hz8rD87NnfrLQE5UPP_3EudOnNtsrzrj_R5J4bMi_J-l5JGZOg81kNY4l/exec';
+const SID=Math.random().toString(36).slice(2,8),DEV=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'มือถือ':'คอม',SEEN={};let READY=false;
+function who(){return DEALER?'ร้าน '+DEALER.shop:'ลูกค้าปลีก'+($('shop').value.trim()?' ('+$('shop').value.trim()+')':'')}
+function logv(a,d){if(/^(localhost|127\.)/.test(location.hostname))return;try{fetch(LOGURL+'?'+new URLSearchParams({a,d:d||'',w:who(),v:DEV,s:SID}),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}}
+function logBrand(){if(READY&&!SEEN[curBrand]){SEEN[curBrand]=1;logv('ดูแบรนด์',curBrand)}}
+function logOrder(how){const {c,s}=totals();logv('ส่งออเดอร์',`${how} · ${c} ชิ้น · ${fmt(s)}`)}
+function render(){setTimeout(logBrand,0);
   const q=$('q').value.trim().toLowerCase();
   const ORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','G-PRO ONE','ONEGOO','KENDA','Litepro'];const brands=[...new Set(P.map(p=>p.brand))].filter(b=>DEALER||b!='KENDA').sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
   const cnt=bs=>lines().filter(x=>bs.includes(x.p.brand)).reduce((a,x)=>a+x.n,0);
@@ -288,9 +295,9 @@ $('open').onclick=()=>{sheet();$('sheet').classList.add('on')};
 $('close').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').addEventListener('click',e=>{if(e.target.id=='sheet')$('sheet').classList.remove('on')});
 ['shop','who','note'].forEach(id=>$(id).addEventListener('input',()=>{save();upd();$('msg').textContent=''}));
-$('line').addEventListener('click',e=>{if(!$('line').dataset.ok){e.preventDefault();$('msg').style.color='#e2231a';$('msg').textContent='กรุณาใส่ชื่อก่อนส่งออเดอร์';$('shop').focus()}});
+$('line').addEventListener('click',e=>{if($('line').dataset.ok)logOrder('LINE');if(!$('line').dataset.ok){e.preventDefault();$('msg').style.color='#e2231a';$('msg').textContent='กรุณาใส่ชื่อก่อนส่งออเดอร์';$('shop').focus()}});
 $('copy').onclick=async()=>{if(!$('shop').value.trim()){$('msg').style.color='#e2231a';$('msg').textContent='กรุณาใส่ชื่อก่อน';return}
-  try{await navigator.clipboard.writeText(orderText());$('msg').style.color='#008c45';$('msg').textContent='คัดลอกแล้ว นำไปวางในแชท LINE ได้เลย'}catch(err){$('msg').style.color='#e2231a';$('msg').textContent='คัดลอกไม่ได้ ลองกด "ส่งออเดอร์ทาง LINE" แทน'}};
+  try{await navigator.clipboard.writeText(orderText());logOrder('คัดลอก');$('msg').style.color='#008c45';$('msg').textContent='คัดลอกแล้ว นำไปวางในแชท LINE ได้เลย'}catch(err){$('msg').style.color='#e2231a';$('msg').textContent='คัดลอกไม่ได้ ลองกด "ส่งออเดอร์ทาง LINE" แทน'}};
 $('clear').onclick=()=>{cart={};save();render();sheet()};
 
 function openV(id){const p=P.find(x=>x.id==id);const gs=gal(p);const st=curIdx(p);
@@ -327,14 +334,14 @@ function modeUI(){$('mode').textContent=DEALER?'ราคาส่งร้า�
 document.addEventListener('click',e=>{if(e.target.id=='lin'){$('lg').classList.add('on');$('lmsg').textContent='';setTimeout(()=>$('code').focus(),50)}
  if(e.target.id=='lout'){logout()} if(e.target.id=='lx'||e.target.id=='lg')$('lg').classList.remove('on')});
 async function doLogin(){$('lmsg').style.color='#5a6270';$('lmsg').textContent='กำลังตรวจสอบ…';
- if(await unlock($('code').value)){$('lg').classList.remove('on');$('code').value='';if(!$('shop').value)$('shop').value=DEALER.shop;save();modeUI();render()}
+ if(await unlock($('code').value)){logv('เข้าสู่ระบบ','');$('lg').classList.remove('on');$('code').value='';if(!$('shop').value)$('shop').value=DEALER.shop;save();modeUI();render()}
  else{$('lmsg').style.color='#e2231a';$('lmsg').textContent='รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง หรือติดต่อนาวาไบค์'}}
 $('lgo').onclick=doLogin;$('code').addEventListener('keydown',e=>{if(e.key=='Enter')doLogin()});
 async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-]+)/);
  if(m){c=m[1];history.replaceState(null,'',location.pathname+location.search)}
  if(!c){try{c=localStorage.getItem('nava_code')}catch(_){}}
  if(c&&await unlock(c)){if(!$('shop').value)$('shop').value=DEALER.shop;save()}else{try{localStorage.removeItem('nava_code')}catch(_){}}
- modeUI();render()}
+ modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render()}
 load();modeUI();
 fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
 </script>
