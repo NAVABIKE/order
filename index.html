@@ -184,7 +184,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
     <button class="btn o" id="copy">คัดลอกข้อความ</button>
   </div>
   <div class="msg" id="msg"></div>
-  <div class="note">กด "ส่งออเดอร์ทาง LINE" แล้วเลือกแชทของนาวาไบค์ แล้วกดส่ง ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้ววางในแชทแทน</div>
+  <div class="note" id="lnote">กด "ส่งออเดอร์ทาง LINE" แล้วเลือกแชทของนาวาไบค์ แล้วกดส่ง ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้ววางในแชทแทน</div>
   <div class="acts"><button class="btn o" id="close">กลับไปเลือกสินค้า</button><button class="btn o" id="clear">ล้างออเดอร์</button></div>
 </div></div>
 <div class="lg" id="lg"><div class="bx"><h2>🔑 สำหรับร้านค้าตัวแทน</h2><div class="note" style="margin-top:0">ใส่รหัสร้านที่ได้รับจากนาวาไบค์ เพื่อดูราคาส่งและสั่งสินค้าแบบร้านค้า (ใส่ครั้งเดียว เครื่องนี้จะจำไว้)</div><input id="code" autocomplete="off" placeholder="รหัสร้าน" aria-label="รหัสร้าน"><div class="msg" id="lmsg"></div><div class="acts"><button class="btn g" id="lgo" style="background:var(--green)">เข้าสู่ระบบ</button><button class="btn o" id="lx">ยกเลิก</button></div></div></div>
@@ -281,7 +281,7 @@ function orderText(){const {L,c,s}=totals();
 function sheet(){const {L,s}=totals();
   $('list').innerHTML=L.map(x=>`<div class="li"><span><small style="color:#008c45">${x.p.brand}</small> ${x.p.name}${x.lab=='มาตรฐาน'?'':' · '+x.lab} × ${x.n}</span><span>${x.pr?fmt(x.amt):'สอบถาม'} <button class="x" data-del="${x.k}" aria-label="ลบ">✕</button></span></div>`).join('')||'<p>ยังไม่ได้เลือกสินค้า</p>';
   $('sum2').textContent=fmt(s);upd()}
-function upd(){$('line').href='https://line.me/R/msg/text/?'+encodeURIComponent(orderText());const ok=$('shop').value.trim()&&lines().length;$('line').style.opacity=ok?1:.5;$('line').dataset.ok=ok?1:''}
+function upd(){$('line').href=(DEALER?'https://line.me/R/msg/text/?':'https://line.me/R/oaMessage/@navabike/?')+encodeURIComponent(orderText());const ok=$('shop').value.trim()&&lines().length;$('line').style.opacity=ok?1:.5;$('line').dataset.ok=ok?1:''}
 document.addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(pk){const [id,i]=pk.dataset.pick.split(':').map(Number);SEL[id]=SEL[id]===i?undefined:i;render();return}
   const pv=e.target.closest('[data-view]');if(pv){openV(Number(pv.dataset.view));return}
   const b=e.target.closest('button[data-d]');if(b){const k=b.dataset.k;setQty(k,(cart[k]||0)+Number(b.dataset.d));render();return}
@@ -327,7 +327,7 @@ async function unlock(code){code=normc(code);if(!code)return false;
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
 function logout(){if(DEALER&&$('shop').value==DEALER.shop){$('shop').value='';save()}DEALER=null;PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{localStorage.removeItem('nava_code')}catch(_){}if(curBrand=='KENDA')curBrand='จักรยาน DAHON';modeUI();render()}
-function modeUI(){$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
+function modeUI(){const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
  document.querySelectorAll('.pl').forEach(e=>e.textContent=DEALER?'ราคาส่ง':'ราคาปลีก');
  $('shoplab').textContent=DEALER?'ชื่อร้าน':'ชื่อลูกค้า';$('wholab').textContent=DEALER?'ชื่อผู้สั่ง / เบอร์โทร':'เบอร์โทร / LINE';
  $('acct').innerHTML=DEALER?`<span class="who">✅ ร้าน ${DEALER.shop} · เห็นราคาส่ง</span><button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">🔑 ร้านค้าตัวแทน ใส่รหัสดูราคาส่ง</button>`}
