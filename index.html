@@ -209,7 +209,7 @@ function curIdx(p){const s=SEL[p.id];return (s!=null&&p.vimg[s]!=null&&(p.vimg[s
 const $=id=>document.getElementById(id), fmt=n=>'฿'+n.toLocaleString('en-US');
 function load(){try{cart=JSON.parse(localStorage.getItem('nava_cart')||'{}')}catch(e){cart={}}
  try{const s=JSON.parse(localStorage.getItem('dahon_shop')||'{}');$('shop').value=s.shop||'';$('who').value=s.who||''}catch(e){}}
-function save(){try{localStorage.setItem('nava_cart',JSON.stringify(cart));localStorage.setItem('dahon_shop',JSON.stringify({shop:$('shop').value,who:$('who').value}))}catch(e){}}
+function save(){cartChanged();try{localStorage.setItem('nava_cart',JSON.stringify(cart));localStorage.setItem('dahon_shop',JSON.stringify({shop:$('shop').value,who:$('who').value}))}catch(e){}}
 function key(p,i){return p.id+':'+i}
 
 const LOGURL='https://script.google.com/macros/s/AKfycbyXI9MYeD_hz8rD87NnfrLQE5UPP_3EudOnNtsrzrj_R5J4bMi_J-l5JGZOg81kNY4l/exec';
@@ -217,7 +217,18 @@ const SID=Math.random().toString(36).slice(2,8),DEV=/Mobi|Android|iPhone|iPad/i.
 function who(){return DEALER?'ร้าน '+DEALER.shop:'ลูกค้าปลีก'+($('shop').value.trim()?' ('+$('shop').value.trim()+')':'')}
 function logv(a,d){if(/^(localhost|127\.)/.test(location.hostname))return;try{fetch(LOGURL+'?'+new URLSearchParams({a,d:d||'',w:who(),v:DEV,s:SID}),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}}
 function logBrand(){if(READY&&!SEEN[curBrand]){SEEN[curBrand]=1;logv('ดูแบรนด์',curBrand)}}
-function logOrder(how){const {c,s}=totals();logv('ส่งออเดอร์',`${how} · ${c} ชิ้น · ${fmt(s)}`)}
+function logOrder(how){pushCart('ส่งออเดอร์แล้ว');const {c,s}=totals();logv('ส่งออเดอร์',`${how} · ${c} ชิ้น · ${fmt(s)}`)}
+
+let LASTJ=null,CTS=0,CT=null;
+function cartChanged(){const j=JSON.stringify(cart);if(LASTJ===null){LASTJ=j;return}if(j===LASTJ)return;LASTJ=j;CTS=Date.now();try{localStorage.setItem('nava_cart_ts',CTS)}catch(_){}clearTimeout(CT);CT=setTimeout(()=>pushCart(),2500)}
+function pushCart(st){if(!DEALER||!DEALER.ck||/^(localhost|127\.)/.test(location.hostname))return;const {L,c,s}=totals();
+ const d=L.map(x=>`${sname(x.p.name)}${x.lab=='มาตรฐาน'?'':' ('+x.lab+')'} x${x.n}`).join('\n');
+ const data={};for(const x of L)data[x.k]=x.n;
+ try{fetch(LOGURL+'?'+new URLSearchParams({a:'cart',k:DEALER.ck,w:DEALER.shop,st:st||(c?'ค้างอยู่':'ว่าง'),n:c,t:s,d,data:JSON.stringify(data),ts:CTS}),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}}
+async function pullCart(){if(!DEALER||!DEALER.ck)return;try{const r=await fetch(LOGURL+'?a=getcart&k='+DEALER.ck).then(r=>r.json());
+ if(r&&r.ts>CTS&&r.data){const o=JSON.parse(r.data),nc={};for(const [k,n] of Object.entries(o)){const [id,i]=k.split(':').map(Number);const p=P.find(x=>x.id==id);if(p&&p.v[i]&&n>0)nc[k]=Math.min(n,Math.max(p.v[i][1],0))}
+  cart=nc;LASTJ=JSON.stringify(cart);CTS=r.ts;try{localStorage.setItem('nava_cart',LASTJ);localStorage.setItem('nava_cart_ts',CTS)}catch(_){}render();if($('sheet').classList.contains('on'))sheet()}
+ else if(CTS&&(!r||!r.ts||r.ts<CTS))pushCart()}catch(_){}}
 function render(){setTimeout(logBrand,0);
   const q=$('q').value.trim().toLowerCase();
   const ORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','G-PRO ONE','ONEGOO','KENDA','Litepro'];const brands=[...new Set(P.map(p=>p.brand))].filter(b=>DEALER||b!='KENDA').sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
@@ -322,7 +333,7 @@ async function unlock(code){code=normc(code);if(!code)return false;
   for(const e of DJ.keys){let o;try{o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.iv)},kek,ub(e.ct))))}catch(_){continue}
    const dk=await crypto.subtle.importKey('raw',ub(o.k),'AES-GCM',false,['decrypt']);
    PRIV=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(DJ.data.iv)},dk,ub(DJ.data.ct))));
-   DEALER={shop:o.s};try{localStorage.setItem('nava_code',code)}catch(_){}
+   DEALER={shop:o.s,ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{localStorage.setItem('nava_code',code)}catch(_){}
    applyPriv();return true}
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
@@ -334,15 +345,15 @@ function modeUI(){const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.in
 document.addEventListener('click',e=>{if(e.target.id=='lin'){$('lg').classList.add('on');$('lmsg').textContent='';setTimeout(()=>$('code').focus(),50)}
  if(e.target.id=='lout'){logout()} if(e.target.id=='lx'||e.target.id=='lg')$('lg').classList.remove('on')});
 async function doLogin(){$('lmsg').style.color='#5a6270';$('lmsg').textContent='กำลังตรวจสอบ…';
- if(await unlock($('code').value)){logv('เข้าสู่ระบบ','');$('lg').classList.remove('on');$('code').value='';if(!$('shop').value)$('shop').value=DEALER.shop;save();modeUI();render()}
+ if(await unlock($('code').value)){logv('เข้าสู่ระบบ','');pullCart();$('lg').classList.remove('on');$('code').value='';if(!$('shop').value)$('shop').value=DEALER.shop;save();modeUI();render()}
  else{$('lmsg').style.color='#e2231a';$('lmsg').textContent='รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง หรือติดต่อนาวาไบค์'}}
 $('lgo').onclick=doLogin;$('code').addEventListener('keydown',e=>{if(e.key=='Enter')doLogin()});
 async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-]+)/);
  if(m){c=m[1];history.replaceState(null,'',location.pathname+location.search)}
  if(!c){try{c=localStorage.getItem('nava_code')}catch(_){}}
- if(c&&await unlock(c)){if(!$('shop').value)$('shop').value=DEALER.shop;save()}else{try{localStorage.removeItem('nava_code')}catch(_){}}
+ if(c&&await unlock(c)){if(!$('shop').value)$('shop').value=DEALER.shop;save();pullCart()}else{try{localStorage.removeItem('nava_code')}catch(_){}}
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render()}
-load();modeUI();
+load();LASTJ=JSON.stringify(cart);try{CTS=+localStorage.getItem('nava_cart_ts')||0}catch(_){}modeUI();
 fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
 </script>
 <script>function setHH(){var h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}addEventListener('resize',setHH);addEventListener('load',setHH);new ResizeObserver(setHH).observe(document.querySelector('header'));setHH();</script>
