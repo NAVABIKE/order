@@ -181,6 +181,7 @@ header{padding:16px 24px 0}header .hrow,header .sub,header .acct{max-width:1480p
 .stick .sbtn{display:none!important}
 main{max-width:none;margin:0;padding:14px 0}
 }
+@media(min-width:1000px){.stick .gtabs{display:none!important}}
 </style>
 </head>
 <body>
@@ -269,7 +270,7 @@ function render(){setTimeout(logBrand,0);
   const cnt=bs=>lines().filter(x=>bs.includes(x.p.brand)).reduce((a,x)=>a+x.n,0);
   const grp=b=>BIKE.includes(b)?0:1, cg=grp(curBrand);
   $('gtabs').innerHTML=[['🚲 จักรยาน',0],['🔧 อะไหล่ & อุปกรณ์',1]].map(([t,g])=>{const n=cnt(brands.filter(b=>grp(b)==g));return `<button class="${g==cg?'on':''}" data-g="${g}">${t}${n?`<span class="bn">${n}</span>`:''}</button>`}).join('');
-  $('btabs').innerHTML=brands.filter(b=>grp(b)==cg).map(b=>{const n=cnt([b]);return `<button class="${b==curBrand?'on':''}" data-b="${b}">${b.replace(/^(จักรยาน|อุปกรณ์) /,'')}${n?`<span class="bn">${n}</span>`:''}</button>`}).join('');
+  const WIDE=matchMedia('(min-width:1000px)').matches;$('btabs').innerHTML=brands.filter(b=>WIDE||grp(b)==cg).map(b=>{const n=cnt([b]);return `<button class="${b==curBrand?'on':''}" data-b="${b}">${WIDE?b.replace(/^จักรยาน (.+)$/,'$1 (จักรยาน)').replace(/^อุปกรณ์ (.+)$/,'$1 (อุปกรณ์)'):b.replace(/^(จักรยาน|อุปกรณ์) /,'')}${n?`<span class="bn">${n}</span>`:''}</button>`}).join('');
   const BP=P.filter(p=>p.brand==curBrand);
   const cats=[...new Set(BP.map(p=>p.cat))];
   $('tabs').innerHTML=['ทั้งหมด',...cats].map(c=>`<button class="${c==curCat?'on':''}" data-c="${c}">${c}</button>`).join('');
@@ -390,7 +391,7 @@ async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-
  if(!c){try{c=localStorage.getItem('nava_code')}catch(_){}}
  if(c&&await unlock(c)){if(!$('shop').value)$('shop').value=DEALER.shop;save();pullCart()}else{try{localStorage.removeItem('nava_code')}catch(_){}}
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render()}
-load();LASTJ=JSON.stringify(cart);try{CTS=+localStorage.getItem('nava_cart_ts')||0}catch(_){}modeUI();
+matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();LASTJ=JSON.stringify(cart);try{CTS=+localStorage.getItem('nava_cart_ts')||0}catch(_){}modeUI();
 fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
 </script>
 <script>function setHH(){var h=document.querySelector('.stick');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}addEventListener('resize',setHH);addEventListener('load',setHH);new ResizeObserver(setHH).observe(document.querySelector('.stick'));setHH();</script>
