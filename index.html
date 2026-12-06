@@ -228,7 +228,7 @@ function pushCart(st){if(!DEALER||!DEALER.ck||/^(localhost|127\.)/.test(location
 async function pullCart(){if(!DEALER||!DEALER.ck)return;try{const r=await fetch(LOGURL+'?a=getcart&k='+DEALER.ck).then(r=>r.json());
  if(r&&r.ts>CTS&&r.data){const o=JSON.parse(r.data),nc={};for(const [k,n] of Object.entries(o)){const [id,i]=k.split(':').map(Number);const p=P.find(x=>x.id==id);if(p&&p.v[i]&&n>0)nc[k]=Math.min(n,Math.max(p.v[i][1],0))}
   cart=nc;LASTJ=JSON.stringify(cart);CTS=r.ts;try{localStorage.setItem('nava_cart',LASTJ);localStorage.setItem('nava_cart_ts',CTS)}catch(_){}render();if($('sheet').classList.contains('on'))sheet()}
- else if(CTS&&(!r||!r.ts||r.ts<CTS))pushCart()}catch(_){}}
+ else if(Object.keys(cart).length&&(!r||!r.ts||r.ts<CTS||!CTS)){if(!CTS){CTS=Date.now();try{localStorage.setItem('nava_cart_ts',CTS)}catch(_){}}pushCart()}}catch(_){}}
 function render(){setTimeout(logBrand,0);
   const q=$('q').value.trim().toLowerCase();
   const ORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','G-PRO ONE','ONEGOO','KENDA','Litepro'];const brands=[...new Set(P.map(p=>p.brand))].filter(b=>DEALER||b!='KENDA').sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
