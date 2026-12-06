@@ -231,9 +231,10 @@ function sname(n){return n.replace(/\b(RoyalBaby|FIKA|DAHON|Dahon|G-PRO ONE|ONEG
 const LAST={};
 const BIKE=['จักรยาน DAHON','RoyalBaby','FIKA'];
 function stTxt(p,st){if(BIKE.includes(p.brand))return st<=0?'หมด':st<(p.brand=='RoyalBaby'?10:5)?'เหลือน้อย':'มีสินค้า';return st<=0?'สินค้าหมด':'คงเหลือ '+st}
-function unitPrice(p,i){return DEALER?(p.vp?p.vp[i]:p.ws):(p.retail||null)}
+function noWS(p){return !!(DEALER&&DEALER.x&&DEALER.x.includes(p.brand))}
+function unitPrice(p,i){return DEALER&&!noWS(p)?(p.vp?p.vp[i]:p.ws):(p.retail||null)}
 function priceBox(p){
- if(!DEALER)return p.retail?`<div class="price"><div class="r"><small>ราคา</small><b>${fmt(p.retail)}</b></div></div>`:`<div class="price"><div class="r"><b class="ask">สอบถามราคา</b></div></div>`;
+ if(!DEALER||noWS(p))return p.retail?`<div class="price"><div class="r"><small>${DEALER?'ราคาปลีก':'ราคา'}</small><b>${fmt(p.retail)}</b></div></div>`:`<div class="price"><div class="r"><b class="ask">สอบถามราคา</b></div></div>`;
  if(!p.ws&&p.retail)return `<div class="price"><div class="r"><small>ราคาปลีก</small><b>${fmt(p.retail)}</b></div><div class="w"><small>ราคาส่ง</small><b class="ask">สอบถาม</b></div></div>`;
  if(p.vp){const ps=p.vp.filter(Boolean);if(!ps.length)return `<div class="price"><div class="r"><b class="ask">สอบถามราคา</b></div></div>`;const lo=Math.min(...ps),hi=Math.max(...ps);return `<div class="price"><div class="w"><small>ราคาส่ง / เส้น</small><b>${lo==hi?fmt(lo):fmt(lo)+'–'+hi}</b></div></div>`}
  if(!p.ws)return `<div class="price"><div class="r"><b class="ask">สอบถามราคา</b></div></div>`;
@@ -329,7 +330,7 @@ function setQty(k,n){const [id,i]=k.split(':').map(Number);const p=P.find(x=>x.i
   n=Math.max(0,Math.min(st,Math.floor(Number(n)||0)));if(n)cart[k]=n;else delete cart[k];save();}
 function orderText(){const {L,c,s}=totals();
   let t=DEALER?`📦 ออเดอร์ร้านค้า นาวาไบค์\nรหัสร้าน: ${DEALER.shop}\nร้าน: ${$('shop').value||'-'}\nผู้สั่ง: ${$('who').value||'-'}\n\n`:`🛒 ออเดอร์ลูกค้าปลีก นาวาไบค์\nชื่อ: ${$('shop').value||'-'}\nติดต่อ: ${$('who').value||'-'}\n\n`;
-  let j=0;for(const b of [...new Set(L.map(x=>x.p.brand))]){t+=`【${b}】\n`;L.filter(x=>x.p.brand==b).forEach(x=>{const lab=x.lab=='มาตรฐาน'?'':` (${x.lab})`;t+=`${++j}. ${sname(x.p.name)}${lab} x${x.n} = ${x.pr?fmt(x.amt):'สอบถามราคา'}\n`});t+='\n'}
+  let j=0;for(const b of [...new Set(L.map(x=>x.p.brand))]){t+=`【${b}】\n`;L.filter(x=>x.p.brand==b).forEach(x=>{const lab=x.lab=='มาตรฐาน'?'':` (${x.lab})`;t+=`${++j}. ${sname(x.p.name)}${lab} x${x.n} = ${x.pr?fmt(x.amt):'สอบถามราคา'}${DEALER&&noWS(x.p)?' (ราคาปลีก)':''}\n`});t+='\n'}
   t+=`รวม ${c} ชิ้น · ${fmt(s)} (${DEALER?'ราคาส่ง':'ราคาปลีก'})`;if(L.some(x=>!x.pr))t+=' + รายการสอบถามราคา';if($('note').value.trim())t+=`\nหมายเหตุ: ${$('note').value.trim()}`;return t}
 function sheet(){const {L,s}=totals();
   $('list').innerHTML=L.map(x=>`<div class="li"><span><small style="color:#008c45">${x.p.brand}</small> ${x.p.name}${x.lab=='มาตรฐาน'?'':' · '+x.lab} × ${x.n}</span><span>${x.pr?fmt(x.amt):'สอบถาม'} <button class="x" data-del="${x.k}" aria-label="ลบ">✕</button></span></div>`).join('')||'<p>ยังไม่ได้เลือกสินค้า</p>';
@@ -374,8 +375,8 @@ async function unlock(code){code=normc(code);if(!code)return false;
   const kek=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(DJ.salt),iterations:DJ.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   for(const e of DJ.keys){let o;try{o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.iv)},kek,ub(e.ct))))}catch(_){continue}
    const dk=await crypto.subtle.importKey('raw',ub(o.k),'AES-GCM',false,['decrypt']);
-   PRIV=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(DJ.data.iv)},dk,ub(DJ.data.ct))));
-   DEALER={shop:o.s,ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{sessionStorage.setItem('nava_code',code)}catch(_){}
+   const B=o.d?DJ.alt[o.d]:DJ.data;PRIV=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(B.iv)},dk,ub(B.ct))));
+   DEALER={shop:o.s,x:o.x||[],ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{sessionStorage.setItem('nava_code',code)}catch(_){}
    applyPriv();return true}
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
