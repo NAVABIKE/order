@@ -26,6 +26,19 @@ h1{font-size:22px;margin:0;line-height:1.2}
 .lg.on{display:flex}
 .lg .bx{background:#fff;border-radius:16px;padding:20px;max-width:380px;width:100%}
 .lg h2{margin:0 0 6px;font-size:19px}
+details.alt{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}details.alt summary{cursor:pointer;color:#5a6270;font-size:14px}
+.okbox{background:#e8f6ee;border:1px solid #9bd8b4;border-radius:12px;padding:12px;color:#065f35;font-weight:500;line-height:1.6}.okbox b.id{font-size:20px;letter-spacing:1px}
+#send:disabled{opacity:.6}
+.rbtn{background:#fff7e6!important;color:#b45309!important;border:1px solid #f5c26b!important;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.rb .big{font-size:26px;font-weight:700;color:#0b2a5b;margin:2px 0}
+.rb .bar{position:relative;height:14px;background:#eef1f5;border-radius:999px;margin:18px 0 26px}
+.rb .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#f5a623,#e2231a);border-radius:999px}
+.rb .bar b{position:absolute;top:-4px;width:2px;height:22px;background:#0b2a5b}
+.rb .bar span{position:absolute;top:22px;transform:translateX(-50%);font-size:11px;color:#5a6270;white-space:nowrap}
+.rb .goal{background:#fff7e6;border-radius:10px;padding:10px 12px;font-weight:600;color:#b45309;margin:8px 0}
+.rb .ok{background:#e8f6ee;color:#008c45}
+.rb table{width:100%;font-size:13px;border-collapse:collapse;margin-top:8px}.rb td{padding:4px 0;border-top:1px solid #eef1f5}.rb td:last-child{text-align:right}
+.rcart{font-size:13px;color:#b45309;background:#fff7e6;border-radius:8px;padding:6px 10px;margin:6px 0}
 .lg input{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:18px;letter-spacing:2px;text-transform:uppercase}
 .gtabs{display:flex;gap:8px;max-width:1200px;margin:12px auto 0}
 .gtabs button{flex:1;position:relative;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 8px;font:inherit;font-weight:700;font-size:16px;color:var(--navy);cursor:pointer}
@@ -211,18 +224,23 @@ main{max-width:none;margin:0;padding:14px 0}
 <div class="sheet" id="sheet"><div class="panel">
   <h2>สรุปออเดอร์</h2>
   <div id="list"></div>
-  <div class="li" style="font-weight:600;border:0"><span>รวม (<span class="pl">ราคาปลีก</span>)</span><span id="sum2"></span></div>
+  <div class="li" style="font-weight:600;border:0"><span>รวม (<span class="pl">ราคาปลีก</span>)</span><span id="sum2"></span></div><div id="rcart"></div>
   <label class="fld"><span id="shoplab">ชื่อลูกค้า</span> *<input id="shop" autocomplete="organization"></label>
   <label class="fld"><span id="wholab">เบอร์โทร / LINE</span><input id="who" autocomplete="name"></label>
   <label class="fld">หมายเหตุ (เช่น ที่อยู่จัดส่ง วันที่ต้องการ)<textarea id="note" rows="2"></textarea></label>
+  <div class="acts"><button class="btn g" id="send">✅ ส่งออเดอร์ถึงนาวาไบค์</button></div>
+  <div class="msg" id="msg"></div>
+  <div class="note" id="snote">กดปุ่มนี้ ออเดอร์จะถึงนาวาไบค์ทันที พร้อมเลขออเดอร์ไว้อ้างอิง ไม่ต้องส่ง LINE ซ้ำ</div>
+  <details class="alt" id="alt"><summary>หรือส่งออเดอร์ทาง LINE เอง</summary>
   <div class="acts">
     <a class="btn g" id="line" href="#" target="_blank" rel="noopener">ส่งออเดอร์ทาง LINE</a>
     <button class="btn o" id="copy">คัดลอกข้อความ</button>
   </div>
-  <div class="msg" id="msg"></div>
   <div class="note" id="lnote">กด "ส่งออเดอร์ทาง LINE" แล้วเลือกแชทของนาวาไบค์ แล้วกดส่ง ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้ววางในแชทแทน</div>
+  </details>
   <div class="acts"><button class="btn o" id="close">กลับไปเลือกสินค้า</button><button class="btn o" id="clear">ล้างออเดอร์</button></div>
 </div></div>
+<div class="lg rb" id="rb"><div class="bx" id="rbx"></div></div>
 <div class="lg" id="lg"><div class="bx"><h2>🔑 สำหรับร้านค้าตัวแทน</h2><div class="note" style="margin-top:0">ใส่รหัสร้านที่ได้รับจากนาวาไบค์ เพื่อดูราคาส่งและสั่งสินค้าแบบร้านค้า (ใส่ครั้งเดียว เครื่องนี้จะจำไว้)</div><input id="code" autocomplete="off" placeholder="รหัสร้าน" aria-label="รหัสร้าน"><div class="msg" id="lmsg"></div><div class="acts"><button class="btn g" id="lgo" style="background:var(--green)">เข้าสู่ระบบ</button><button class="btn o" id="lx">ยกเลิก</button></div></div></div>
 <div class="viewer" id="viewer"><button class="vx" id="vx" aria-label="ปิด">✕</button><div class="vtitle" id="vtitle"></div><div class="track" id="track"></div><button class="vnav vp" id="vp" aria-label="ก่อนหน้า">‹</button><button class="vnav vn" id="vn" aria-label="ถัดไป">›</button><div class="vcount" id="vcount"></div></div>
 <script>
@@ -342,7 +360,7 @@ function orderText(){const {L,c,s}=totals();
   {const pl=promoLines();if(pl.length)t+=pl.join('\n')+'\n\n'}t+=`รวม ${c} ชิ้น · ${fmt(s)} (${DEALER?'ราคาส่ง':'ราคาปลีก'})`;if(L.some(x=>!x.pr))t+=' + รายการสอบถามราคา';if($('note').value.trim())t+=`\nหมายเหตุ: ${$('note').value.trim()}`;return t}
 function sheet(){const {L,s}=totals();
   $('list').innerHTML=promoLines().map(x=>`<div class="li" style="color:#b45309;font-weight:600"><span>${x}</span></div>`).join('')+L.map(x=>`<div class="li"><span><small style="color:#008c45">${x.p.brand}</small> ${x.p.name}${x.lab=='มาตรฐาน'?'':' · '+x.lab} × ${x.n}</span><span>${x.pr?fmt(x.amt):'สอบถาม'} <button class="x" data-del="${x.k}" aria-label="ลบ">✕</button></span></div>`).join('')||'<p>ยังไม่ได้เลือกสินค้า</p>';
-  $('sum2').textContent=fmt(s);upd()}
+  $('sum2').textContent=fmt(s);{const rc=$('rcart');if(rc)rc.innerHTML=DEALER?rebCart():''}upd()}
 function upd(){$('line').href=(DEALER?'https://line.me/R/msg/text/?':'https://line.me/R/oaMessage/@navabike/?')+encodeURIComponent(orderText());const ok=$('shop').value.trim()&&lines().length;$('line').style.opacity=ok?1:.5;$('line').dataset.ok=ok?1:''}
 document.addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(pk){const [id,i]=pk.dataset.pick.split(':').map(Number);SEL[id]=SEL[id]===i?undefined:i;render();return}
   const pv=e.target.closest('[data-view]');if(pv){openV(Number(pv.dataset.view));return}
@@ -361,6 +379,23 @@ $('line').addEventListener('click',async e=>{if(DESK){e.preventDefault();if(!$('
 $('copy').onclick=async()=>{if(!$('shop').value.trim()){$('msg').style.color='#e2231a';$('msg').textContent='กรุณาใส่ชื่อก่อน';return}
   try{await navigator.clipboard.writeText(orderText());logOrder('คัดลอก');$('msg').style.color='#008c45';$('msg').textContent='คัดลอกแล้ว นำไปวางในแชท LINE ได้เลย'}catch(err){$('msg').style.color='#e2231a';$('msg').textContent='คัดลอกไม่ได้ ลองกด "ส่งออเดอร์ทาง LINE" แทน'}};
 $('clear').onclick=()=>{cart={};save();render();sheet()};
+let SENDING=false;
+function smsg(t){$('msg').style.color='#e2231a';$('msg').innerHTML=t}
+$('send').onclick=async()=>{if(SENDING)return;const L=lines();if(!L.length){smsg('ยังไม่ได้เลือกสินค้า');return}
+ const shop=$('shop').value.trim(),w=$('who').value.trim();
+ if(!shop){smsg(DEALER?'กรุณาใส่ชื่อร้านก่อนส่งออเดอร์':'กรุณาใส่ชื่อก่อนส่งออเดอร์');$('shop').focus();return}
+ if(!DEALER&&!w){smsg('กรุณาใส่เบอร์โทรหรือ LINE ID เพื่อให้ร้านติดต่อกลับ');$('who').focus();return}
+ SENDING=true;const b=$('send');b.disabled=true;b.textContent='กำลังส่งออเดอร์…';$('msg').textContent='';
+ const {c,s}=totals(),text=orderText();
+ try{const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'order',type:DEALER?'ร้านค้า':'ลูกค้าปลีก',code:DEALER?DEALER.shop:'',shop,who:w,n:c,t:s,items:text.split('\n').slice(DEALER?5:4).join('\n'),note:$('note').value.trim(),text,data:JSON.stringify(cart),v:DEV,k:DEALER?DEALER.ck:''})}).then(x=>x.json());
+  if(!r||!r.ok||!r.id)throw new Error('fail');
+  logOrder('ส่งในเว็บ '+r.id);
+  try{const H=JSON.parse(localStorage.getItem(K('nava_orders'))||'[]');H.unshift({id:r.id,t:Date.now(),n:c,s});localStorage.setItem(K('nava_orders'),JSON.stringify(H.slice(0,20)))}catch(_){}
+  cart={};$('note').value='';save();render();sheet();
+  $('msg').style.color='';$('msg').innerHTML=`<div class="okbox">✅ ส่งออเดอร์ถึงนาวาไบค์แล้ว<br>เลขออเดอร์ <b class="id">${r.id}</b><br>${DEALER?'นาวาไบค์จะเปิดบิลและแจ้งกลับทาง LINE ของร้าน':'ทางร้านจะติดต่อกลับทางเบอร์/LINE ที่ให้ไว้ เพื่อยืนยันออเดอร์'}</div>`;
+ }catch(e){smsg('ส่งออเดอร์ไม่สำเร็จ (อินเทอร์เน็ตอาจมีปัญหา) ลองกดอีกครั้ง หรือส่งทาง LINE ด้านล่างแทนได้');$('alt').open=true}
+ finally{SENDING=false;b.disabled=false;b.textContent='✅ ส่งออเดอร์ถึงนาวาไบค์'}};
+function applyStock(o){if(!o||!o.s)return;const B={};for(const p of P)B[p.id]=p;for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v&&p.v[i])p.v[i][1]=o.s[k]}if(o.d&&o.d.nava)$('asof').textContent=o.d.nava;render()}
 
 function openV(id){const p=P.find(x=>x.id==id);const gs=gal(p);const st=curIdx(p);
   $('vtitle').textContent=p.name;$('track').innerHTML=gs.map(s=>`<div class="slide"><img src="${s}" alt=""></div>`).join('');
@@ -374,6 +409,22 @@ $('vp').onclick=()=>{const t=$('track');t.scrollBy({left:-t.clientWidth,behavior
 $('vn').onclick=()=>{const t=$('track');t.scrollBy({left:t.clientWidth,behavior:'smooth'})};
 document.addEventListener('keydown',e=>{if(!$('viewer').classList.contains('on'))return;if(e.key=='Escape')$('vx').click();if(e.key=='ArrowRight')$('vn').click();if(e.key=='ArrowLeft')$('vp').click()});
 
+const REB=[{min:600000,pct:5},{min:300000,pct:3}];
+function rebPeriod(d){d=d||new Date();const y=d.getFullYear(),h=d.getMonth()<6;return{h,y,start:new Date(y,h?0:6,1),end:new Date(y,h?5:11,h?30:31,23,59,59),label:h?`1 ม.ค. – 30 มิ.ย. ${y+543}`:`1 ก.ค. – 31 ธ.ค. ${y+543}`}}
+function thd(s){const d=new Date(s+'T00:00:00');return isNaN(d)?s:`${d.getDate()} ${['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][d.getMonth()]} ${d.getFullYear()+543}`}
+function rebNow(){if(!DEALER||!DEALER.r)return null;const r=DEALER.r,P0=rebPeriod();const cur=r.p==(P0.y+(P0.h?'H1':'H2'));return{t:cur?r.t:0,d:r.d,P:P0}}
+function rebAt(t){const hit=REB.find(x=>t>=x.min);const next=[...REB].reverse().find(x=>t<x.min);return{hit,next,need:next?next.min-t:0}}
+function rebHTML(){const R=rebNow();if(!R)return'';const {t,d,P}=R,a=rebAt(t),max=REB[0].min*1.1,pc=v=>Math.min(100,v/max*100);
+ const days=Math.max(0,Math.ceil((P.end-new Date())/864e5));
+ let h=`<h2>🎯 ยอด rebate ร้าน ${DEALER.shop}</h2><div class="note" style="margin:0">รอบ ${P.label} · เหลืออีก ${days} วัน</div>
+ <div style="margin-top:12px;color:#5a6270;font-size:13px">ยอดสั่งจักรยาน DAHON สะสมรอบนี้</div><div class="big">${fmt(t)}</div>
+ <div class="bar"><i style="width:${pc(t)}%"></i>${REB.map(x=>`<b style="left:${pc(x.min)}%"></b><span style="left:${pc(x.min)}%">${fmt(x.min)} · ${x.pct}%</span>`).join('')}</div>`;
+ if(a.next)h+=`<div class="goal">${a.hit?`ตอนนี้ได้ rebate ${a.hit.pct}% แล้ว 🎉<br>`:''}สั่งเพิ่มอีก ${fmt(a.need)} จะได้ rebate ${a.next.pct}%</div>`;
+ else h+=`<div class="goal ok">ถึงขั้นสูงสุดแล้ว ได้ rebate ${a.hit.pct}% 🎉</div>`;
+ h+=`<table><tr><td>rebate ที่ได้ตอนนี้</td><td>${a.hit?`${a.hit.pct}% ≈ ${fmt(Math.round(t*a.hit.pct/100))}`:'ยังไม่ถึงขั้น'}</td></tr>${REB.slice().reverse().map(x=>`<tr><td>ยอดถึง ${fmt(x.min)}</td><td>rebate ${x.pct}%</td></tr>`).join('')}</table>
+ <div class="note">นับยอดรวม VAT หักคืนสินค้าแล้ว · นับเฉพาะจักรยาน DAHON (ไม่นับ DAHON SUV อะไหล่ และแบรนด์อื่น)<br>ยอดนับถึงวันที่ ${thd(d)} · ออเดอร์หลังจากนี้จะอัปเดตในรอบถัดไป · ตัวเลขนี้ใช้ดูคร่าว ๆ ยอดจริงตามบิลของนาวาไบค์</div>`;return h}
+const rebOK=p=>p.brand=='จักรยาน DAHON'&&!/SUV/i.test(p.name)&&!promoOf(p)&&!noWS(p);
+function rebCart(){const R=rebNow();if(!R)return'';const s=lines().filter(x=>x.pr&&rebOK(x.p)).reduce((a,b)=>a+b.amt,0);if(!s)return'';const t=R.t+s,a=rebAt(t);return `<div class="rcart">🎯 รวมออเดอร์นี้ (จักรยาน DAHON ที่นับ rebate ${fmt(s)}) ยอดรอบนี้จะเป็น ${fmt(t)} · ${a.next?`ขาดอีก ${fmt(a.need)} ถึง rebate ${a.next.pct}%`:`ได้ rebate ${a.hit.pct}% 🎉`}</div>`}
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const normc=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 let DJ=null;
@@ -384,7 +435,7 @@ async function unlock(code){code=normc(code);if(!code)return false;
   for(const e of DJ.keys){let o;try{o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.iv)},kek,ub(e.ct))))}catch(_){continue}
    const dk=await crypto.subtle.importKey('raw',ub(o.k),'AES-GCM',false,['decrypt']);
    const B=o.d?DJ.alt[o.d]:DJ.data;PRIV=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(B.iv)},dk,ub(B.ct))));
-   DEALER={shop:o.s,x:o.x||[],ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{sessionStorage.setItem('nava_code',code)}catch(_){}
+   DEALER={shop:o.s,x:o.x||[],r:o.r||null,ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{sessionStorage.setItem('nava_code',code)}catch(_){}
    applyPriv();return true}
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
@@ -394,10 +445,12 @@ async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true
 $('sbtn').onclick=()=>{const st=$('stick');st.classList.toggle('sopen');if(st.classList.contains('sopen'))setTimeout(()=>$('q').focus(),30);else if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'))}};
 function modeUI(){if(DESK){$('line').textContent='📋 คัดลอกออเดอร์ไปส่งทาง LINE';$('copy').style.display='none'}const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DESK?'<b>💻 คุณกำลังสั่งจากคอมพิวเตอร์</b><br>ระบบส่งออเดอร์เข้า LINE ให้อัตโนมัติไม่ได้ ต้องส่งเองตามนี้:<br>1. กดปุ่ม "คัดลอกออเดอร์ไปส่งทาง LINE" ด้านบน<br>2. เปิดโปรแกรม LINE บนคอม (หรือในมือถือ) เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b> (ถ้ายังไม่ได้แอด ให้ค้นหาไอดี @navabike แล้วแอดก่อน)')+'<br>3. กด Ctrl+V (Mac: ⌘+V) เพื่อวางข้อความ แล้วกดส่ง':DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
  document.querySelectorAll('.pl').forEach(e=>e.textContent=DEALER?'ราคาส่ง':'ราคาปลีก');
- $('shoplab').textContent=DEALER?'ชื่อร้าน':'ชื่อลูกค้า';$('wholab').textContent=DEALER?'ชื่อผู้สั่ง / เบอร์โทร':'เบอร์โทร / LINE';
- $('acct').innerHTML=DEALER?`<span class="who">✅ ร้าน ${DEALER.shop} · เห็นราคาส่ง</span><button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">🔑 ร้านค้าตัวแทน ใส่รหัสดูราคาส่ง</button>`}
+ $('shoplab').textContent=DEALER?'ชื่อร้าน':'ชื่อลูกค้า';$('wholab').textContent=DEALER?'ชื่อผู้สั่ง / เบอร์โทร':'เบอร์โทร / LINE ID *';
+ $('acct').innerHTML=DEALER?`<span class="who">✅ ร้าน ${DEALER.shop} · เห็นราคาส่ง</span>${DEALER.r?'<button class="rbtn" id="rbo">🎯 ยอด rebate</button>':''}<button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">🔑 ร้านค้าตัวแทน ใส่รหัสดูราคาส่ง</button>`}
 document.addEventListener('click',e=>{if(e.target.id=='lin'){$('lg').classList.add('on');$('lmsg').textContent='';setTimeout(()=>$('code').focus(),50)}
- if(e.target.id=='lout'){logout()} if(e.target.id=='lx'||e.target.id=='lg')$('lg').classList.remove('on')});
+ if(e.target.id=='lout'){logout()} if(e.target.id=='lx'||e.target.id=='lg')$('lg').classList.remove('on');
+ if(e.target.id=='rbo'){$('rbx').innerHTML=rebHTML()+'<button class="btn g" id="rbc" style="margin-top:12px;width:100%">ปิด</button>';$('rb').classList.add('on');logv('ดู rebate','')}
+ if(e.target.id=='rbc'||e.target.id=='rb')$('rb').classList.remove('on')});
 async function doLogin(){$('lmsg').style.color='#5a6270';$('lmsg').textContent='กำลังตรวจสอบ…';
  if(await unlock($('code').value)){save0();load();save();logv('เข้าสู่ระบบ','');pullCart();$('lg').classList.remove('on');$('code').value='';modeUI();render()}
  else{$('lmsg').style.color='#e2231a';$('lmsg').textContent='รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง หรือติดต่อนาวาไบค์'}}
@@ -408,7 +461,7 @@ async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-
  if(c&&await unlock(c)){load();save();pullCart()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}}
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render()}
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();modeUI();
-fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
+fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();fetch(LOGURL+'?a=stock').then(r=>r.json()).then(applyStock).catch(()=>{});return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
 </script>
 <script>function setHH(){var h=document.querySelector('.stick');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}addEventListener('resize',setHH);addEventListener('load',setHH);new ResizeObserver(setHH).observe(document.querySelector('.stick'));setHH();</script>
 </body>
