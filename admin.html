@@ -92,6 +92,23 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .cartl .ri input{width:48px;border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center;font:inherit}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:#fff;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}.seg button.on{background:var(--navy);color:#fff}
 .fab{position:fixed;right:16px;bottom:18px;z-index:10;box-shadow:0 8px 24px #00000033;border-radius:999px;padding:13px 20px;font-size:16px}
+.cfull{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--navy);color:#fff}.chead b{font-size:17px}.chead .btn.o{padding:7px 12px}.chead .upd{color:#c9d3e6;margin-left:auto;font-size:12px;text-align:right}
+.cbar{padding:8px 12px 0}.cbar input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;background:#fff}
+.cbr,.csub{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none;flex:none}.cbr::-webkit-scrollbar,.csub::-webkit-scrollbar{display:none}
+.cbr button{flex:none;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;background:#fff;color:var(--navy);box-shadow:0 1px 3px #0b2a5b1f;cursor:pointer}
+.cbr button small{display:block;font-weight:500;font-size:11.5px;color:var(--mut)}.cbr button.on{background:var(--navy);color:#fff}.cbr button.on small{color:#c9d3e6}
+.csub button{flex:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;background:#fff;cursor:pointer}.csub button.on{background:#e7efff;border-color:#9db6ef;color:#1d4ed8;font-weight:600}
+.cgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;padding:10px 12px 16px;align-content:start}
+.tile{background:#fff;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px;border:2px solid transparent;box-shadow:0 1px 3px #0b2a5b14;cursor:pointer;user-select:none}
+.tile.sel{border-color:var(--green);background:#f3fbf6}
+.ti{position:relative;aspect-ratio:1;border-radius:10px;background:#f4f6fa;display:grid;place-items:center;overflow:hidden}.ti img{width:100%;height:100%;object-fit:contain;background:#fff}
+.ti.nop{aspect-ratio:auto;height:56px}.ti.nop span{font-size:20px}.ti span{font-size:26px;font-weight:700;color:#b8c2d3}.ti em{position:absolute;top:6px;right:6px;background:var(--green);color:#fff;font-style:normal;font-weight:700;border-radius:999px;min-width:28px;height:28px;display:grid;place-items:center;padding:0 7px}
+.tn{font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.tc{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ts{font-size:12.5px;color:var(--mut)}.ts b{color:#1c2430}
+.tadd{text-align:center;background:var(--navy);color:#fff;border-radius:10px;padding:8px;font-weight:700;font-size:14px}
+.tq{display:flex;align-items:center;justify-content:space-between;background:#e3f5ea;border-radius:10px;padding:2px}.tq button{border:0;background:#fff;border-radius:8px;width:40px;height:34px;font-size:20px;cursor:pointer}.tq b{font-size:17px;color:#065f35}
+.cfoot{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 16px #0b2a5b1a;font-size:14.5px}.cfoot div{flex:1}.cfoot .btn{padding:12px 16px;font-size:15px}
 @media(max-width:600px){.grid,.rgrid{grid-template-columns:1fr}.wrap{padding:12px 10px 40px}}
 </style>
 </head>
@@ -292,58 +309,101 @@ async function doAct(id,act,btn){const q=R.find(x=>x.id==id);if(!q)return;const 
   const i=R.findIndex(x=>x.id==id);R[i]=r.req;delete RBUSY[id];if(act=='recv')RF='รอคีย์สต๊อกหน้าร้าน';SEEN=R.filter(myTurn).map(q=>q.id+'|'+q.st+'|'+(q.key?1:0));renderReqs()}
  catch(e){delete RBUSY[id];alert('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง');renderReqs()}}
 
-// ---- หน้าสั่งของ (หน้าร้าน) ----
+// ---- หน้าสั่งของ (หน้าร้าน) แบบเต็มจอ เลือกจากรูป ----
 function loadDraft(){try{DRAFT=JSON.parse(localStorage.getItem('cb_draft_'+ME.name)||'null')}catch(_){}DRAFT=DRAFT||{items:[],note:''}}
 function saveDraft(){try{localStorage.setItem('cb_draft_'+ME.name,JSON.stringify(DRAFT))}catch(_){}}
-let CQ='',CCO='';
-async function composer(){loadDraft();
- const el=document.createElement('div');el.className='sheet';el.id='comp';el.innerHTML=`<div class="pn">
-  <div style="display:flex;justify-content:space-between;align-items:center"><h3>🏪 สั่งของจากโกดัง</h3><button class="btn o" id="cx">ปิด</button></div>
-  <div class="bar" style="margin:6px 0"><input id="cq" placeholder="พิมพ์รหัส หรือชื่อสินค้า เช่น DHO, ยางใน 20, K3" value="${esc(CQ)}">
-   <span class="seg" id="cco"><button data-c="">ทั้งหมด</button><button data-c="nava">นาวาไบค์</button><button data-c="wan">หวานรถพับ</button></span></div>
-  <div class="upd" id="cdate"></div><div class="res" id="cres"><div class="empty">กำลังโหลดรายการสินค้า…</div></div>
-  <details style="margin:6px 0"><summary class="upd" style="cursor:pointer">➕ เพิ่มของที่ไม่มีในรายการ</summary>
+let CQ='',CB='',CS='',ITEMS=null;
+const BORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','KENDA','Litepro','G-PRO ONE','ONEGOO'];
+const PRE={DHO:'อุปกรณ์ DAHON',TUBE:'KENDA',LP:'Litepro',GPRO:'G-PRO ONE',OG:'ONEGOO',RY:'RoyalBaby',FK:'FIKA',FIKA:'FIKA'};
+function brandOf(code){const p=code.split('-')[0].toUpperCase();if(/^DH\d\d$/.test(p))return 'จักรยาน DAHON';return PRE[p]||'สินค้าอื่น'}
+// รวมสต๊อกทุกรหัส + ข้อมูลรูป/ชื่อจากหน้าเว็บ
+function buildItems(){const web={};
+ if(PROD&&CM){const byId={};PROD.forEach(p=>byId[p.id]=p);
+  for(const k in CM.m){const [id,i]=k.split(':').map(Number),p=byId[id];if(!p)continue;const v=p.v[i]?p.v[i][0]:'';
+   CM.m[k].forEach(c=>{if(!web[c])web[c]={b:p.brand,s:p.cat||'',n:p.name+(v&&v!='มาตรฐาน'?' · '+v:''),img:p.img||''}})}}
+ const out=[];['nava','wan'].forEach(co=>(CAT&&CAT[co]&&CAT[co].items||[]).forEach(x=>{const w=web[x[0]];
+  const b=w?w.b:brandOf(x[0]);out.push({c:x[0],en:x[1],n:w?w.n:x[1],b,s:w?w.s:(b=='สินค้าอื่น'?x[0].split('-')[0]:'อื่นๆ'),img:w?w.img:'',st:x[2],co})}));
+ out.sort((a,b)=>a.s.localeCompare(b.s,'th')||a.n.localeCompare(b.n,'th'));ITEMS=out}
+function brands(){const m={};ITEMS.forEach(x=>m[x.b]=(m[x.b]||0)+1);return Object.keys(m).sort((a,b)=>{const ia=BORDER.indexOf(a),ib=BORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,'th')}).map(b=>[b,m[b]])}
+const inCart=x=>DRAFT.items.find(y=>y.c==x.c&&y.co==x.co);
+
+async function composer(){loadDraft();CQ='';
+ const el=document.createElement('div');el.className='cfull';el.id='comp';el.innerHTML=`
+  <div class="chead"><button class="btn o" id="cx">← กลับ</button><b>🏪 สั่งของจากโกดัง</b><span class="upd" id="cdate"></span></div>
+  <div class="cbar"><input id="cq" placeholder="🔍 ค้นหาชื่อสินค้า (ไม่ต้องพิมพ์ก็ได้ กดเลือกจากรูปด้านล่าง)"></div>
+  <div class="cbr" id="cbr"></div><div class="csub" id="csub"></div>
+  <div class="cgrid" id="cgrid"><div class="empty">กำลังโหลดสินค้า…</div></div>
+  <div class="cfoot"><div id="csum">ยังไม่ได้เลือกสินค้า</div><button class="btn" id="cview" disabled>ดูรายการ / ส่งใบเบิก →</button></div>`;
+ document.body.appendChild(el);document.body.style.overflow='hidden';
+ const close=()=>{el.remove();document.body.style.overflow=''};
+ $('cx').onclick=close;
+ $('cq').oninput=e=>{CQ=e.target.value;drawGrid()};
+ $('cview').onclick=review;
+ drawFoot();
+ try{const jobs=[ensureData().catch(()=>{})];if(!CAT)jobs.push(api({op:'catalog'}).then(r=>{if(!r.ok){if(r.err=='auth'){close();authFail()}throw 0}CAT=r.cat}));await Promise.all(jobs)}
+ catch(e){$('cgrid').innerHTML='<div class="empty">โหลดรายการสินค้าไม่ได้ ลองกดกลับแล้วเข้าใหม่</div>';return}
+ buildItems();
+ const d=[CAT.nava?'นาวาไบค์ '+CAT.nava.d:'',CAT.wan?'หวานรถพับ '+CAT.wan.d:''].filter(String);
+ $('cdate').textContent=d.length?'สต๊อก ณ '+d.join(' · '):'';
+ if(!ITEMS.length){$('cgrid').innerHTML='<div class="empty">ยังไม่มีข้อมูลสต๊อกโกดัง<br>ให้คุณเปิ้ลอัปโหลดไฟล์สต๊อก Express ในเมนู 📦 อัปโหลดสต๊อก ก่อน<br><br>ระหว่างนี้กด "ดูรายการ / ส่งใบเบิก" แล้วเพิ่มสินค้าเองได้</div>';$('cview').disabled=false;return}
+ const B=brands();if(!B.find(x=>x[0]==CB))CB=B[0][0];CS='';drawBrands();drawGrid()}
+function drawBrands(){const B=brands();
+ $('cbr').innerHTML=B.map(([b,n])=>`<button data-b="${esc(b)}" class="${CB==b&&!CQ?'on':''}">${esc(b)}<small>${n}</small></button>`).join('');
+ $('cbr').querySelectorAll('button').forEach(x=>x.onclick=()=>{CB=x.dataset.b;CS='';CQ='';$('cq').value='';drawBrands();drawGrid();$('cgrid').scrollTop=0})}
+function drawGrid(){if(!ITEMS)return;const q=CQ.trim().toLowerCase().split(/\s+/).filter(String);let L,subs=[];
+ if(q.length){L=ITEMS.filter(x=>q.every(w=>(x.c+' '+x.n+' '+x.en+' '+x.b).toLowerCase().includes(w)));$('csub').innerHTML=`<span class="upd">ผลค้นหา ${L.length} รายการ</span>`}
+ else{const inB=ITEMS.filter(x=>x.b==CB);const m={};inB.forEach(x=>m[x.s]=(m[x.s]||0)+1);subs=Object.keys(m);
+  if(CS&&!m[CS])CS='';L=CS?inB.filter(x=>x.s==CS):inB;
+  $('csub').innerHTML=subs.length>1?[['',inB.length],...subs.map(s=>[s,m[s]])].map(([s,n])=>`<button data-s="${esc(s)}" class="${CS==s?'on':''}">${s?esc(s):'ทั้งหมด'} (${n})</button>`).join(''):'';
+  $('csub').querySelectorAll('button').forEach(x=>x.onclick=()=>{CS=x.dataset.s;drawGrid()})}
+ if(!q.length)$('cbr').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.b==CB));else $('cbr').querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+ if(!L.length){$('cgrid').innerHTML='<div class="empty">ไม่พบสินค้า</div>';return}
+ const show=L.slice(0,300);
+ $('cgrid').innerHTML=show.map((x,i)=>{const c=inCart(x);
+  return `<div class="tile ${c?'sel':''}" data-i="${i}">
+   <div class="ti${x.img?'':' nop'}">${x.img?`<img loading="lazy" src="${x.img}" alt="">`:`<span>${esc((x.n||x.c).slice(0,2))}</span>`}${c?`<em>${c.q}</em>`:''}</div>
+   <div class="tn">${esc(x.n)}</div><div class="tc"><span class="tag ${x.co}">${x.co=='nava'?'นาวา':'หวาน'}</span> ${esc(x.c)}</div>
+   <div class="ts">คงเหลือ <b>${x.st}</b></div>
+   ${c?`<div class="tq"><button data-d="-1">−</button><b>${c.q}</b><button data-d="1">+</button></div>`:`<div class="tadd">＋ เลือก</div>`}</div>`}).join('')+(L.length>300?`<div class="upd" style="grid-column:1/-1;padding:10px">แสดง 300 จาก ${L.length} รายการ เลือกหมวดหรือค้นหาเพื่อหาให้แคบลง</div>`:'');
+ $('cgrid').querySelectorAll('.tile').forEach(t=>t.onclick=e=>{const x=show[+t.dataset.i];const b=e.target.closest('button[data-d]');
+  setQty(x,(inCart(x)?inCart(x).q:0)+(b?+b.dataset.d:1));
+  if(!b&&inCart(x)&&inCart(x).q>1)return;})}
+function setQty(x,v){v=Math.max(0,Math.round(v)||0);let f=inCart(x);
+ if(!v){DRAFT.items=DRAFT.items.filter(y=>y!==f)}else if(f)f.q=v;else DRAFT.items.push({c:x.c,n:x.n,co:x.co,q:v});
+ saveDraft();drawGrid();drawFoot()}
+function drawFoot(){const C=DRAFT.items,n=C.reduce((a,x)=>a+x.q,0);
+ $('csum').innerHTML=C.length?`🛒 เลือกแล้ว <b>${C.length}</b> รายการ · <b>${n}</b> ชิ้น`:'ยังไม่ได้เลือกสินค้า';
+ $('cview').disabled=!C.length&&!!(ITEMS&&ITEMS.length)}
+
+function review(){const el=document.createElement('div');el.className='sheet';el.id='rev';el.style.zIndex=40;
+ el.innerHTML=`<div class="pn"><div style="display:flex;justify-content:space-between;align-items:center"><h3>รายการที่จะสั่ง</h3><button class="btn o" id="rx">← เลือกเพิ่ม</button></div>
+  <div class="cartl" id="ccart"></div>
+  <details style="margin:8px 0"><summary class="upd" style="cursor:pointer">➕ เพิ่มของที่ไม่มีในรายการ</summary>
    <div class="bar" style="margin-top:6px"><input id="fn" placeholder="ชื่อสินค้า"><select id="fco" style="flex:0 0 130px"><option value="nava">นาวาไบค์</option><option value="wan">หวานรถพับ</option></select>
    <input id="fq" type="number" min="1" value="1" style="flex:0 0 70px;min-width:70px"><button class="btn o" id="fadd">เพิ่ม</button></div></details>
-  <h3 style="margin-top:10px">รายการที่จะสั่ง <span class="upd" id="ccount"></span></h3><div class="cartl" id="ccart"></div>
-  <input id="cnote" placeholder="หมายเหตุ (ถ้ามี) เช่น ด่วน ลูกค้ารอ" value="${esc(DRAFT.note||'')}" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin-top:8px">
-  <div class="err" id="cerr"></div><button class="btn" id="csend" style="width:100%;padding:13px;font-size:16px">ส่งใบเบิกให้คนจัดของ</button></div>`;
+  <input id="cnote" placeholder="หมายเหตุ (ถ้ามี) เช่น ด่วน ลูกค้ารอ" value="${esc(DRAFT.note||'')}" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin-top:4px">
+  <div class="err" id="cerr"></div><button class="btn" id="csend" style="width:100%;padding:14px;font-size:17px">ส่งใบเบิกให้คนจัดของ</button></div>`;
  document.body.appendChild(el);
- $('cx').onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};
- $('cq').oninput=e=>{CQ=e.target.value;drawRes()};
- $('cco').querySelectorAll('button').forEach(b=>b.onclick=()=>{CCO=b.dataset.c;drawRes()});
+ const close=()=>{el.remove();if(ITEMS)drawGrid();drawFoot()};
+ $('rx').onclick=close;el.onclick=e=>{if(e.target===el)close()};
  $('cnote').oninput=e=>{DRAFT.note=e.target.value;saveDraft()};
- $('fadd').onclick=()=>{const n=$('fn').value.trim();if(!n)return;addItem({c:'',n,co:$('fco').value},Math.max(1,+$('fq').value||1));$('fn').value='';$('fq').value=1};
- $('csend').onclick=sendReq;drawCart();
- try{if(!CAT){const r=await api({op:'catalog'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}CAT=r.cat}}catch(e){$('cres').innerHTML='<div class="empty">โหลดรายการสินค้าไม่ได้ ลองปิดแล้วเปิดใหม่</div>';return}
- const d=[CAT.nava?'นาวาไบค์ ณ '+CAT.nava.d:'',CAT.wan?'หวานรถพับ ณ '+CAT.wan.d:''].filter(String);
- $('cdate').textContent=d.length?'สต๊อกโกดัง · '+d.join(' · '):'ยังไม่มีข้อมูลสต๊อก — ให้คุณเปิ้ลอัปโหลดไฟล์สต๊อก Express ในหน้าหลังร้านก่อน (ระหว่างนี้เพิ่มของเองได้ที่ ➕)';
- drawRes();setTimeout(()=>$('cq').focus(),50)}
-function allItems(){const out=[];['nava','wan'].forEach(co=>{(CAT&&CAT[co]&&CAT[co].items||[]).forEach(x=>out.push({c:x[0],n:x[1],s:x[2],co}))});return out}
-function drawRes(){if(!$('cres'))return;$('cco').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c==CCO));
- if(!CAT)return;const words=CQ.trim().toLowerCase().split(/\s+/).filter(String);
- const L=allItems().filter(x=>(!CCO||x.co==CCO)&&words.every(w=>(x.c+' '+x.n).toLowerCase().includes(w)));
- if(!words.length&&!CCO){$('cres').innerHTML=`<div class="empty" style="padding:16px">พิมพ์ค้นหาสินค้า (มีทั้งหมด ${allItems().length.toLocaleString()} รายการ)</div>`;return}
- if(!L.length){$('cres').innerHTML='<div class="empty" style="padding:16px">ไม่พบสินค้า ลองคำอื่น หรือกด ➕ เพิ่มของที่ไม่มีในรายการ</div>';return}
- $('cres').innerHTML=L.slice(0,60).map((x,i)=>{const inC=DRAFT.items.find(y=>y.c==x.c&&y.co==x.co);
-  return `<div class="ri"><span class="tag ${x.co}">${x.co=='nava'?'นาวา':'หวาน'}</span><span class="nm"><code>${esc(x.c)}</code>${esc(x.n)}</span><span class="sq">คงเหลือ ${x.s}</span><button data-k="${i}" class="${inC?'in':''}">${inC?inC.q:'+'}</button></div>`}).join('')+(L.length>60?`<div class="upd" style="padding:8px 10px">แสดง 60 จาก ${L.length} รายการ พิมพ์เพิ่มเพื่อหาให้แคบลง</div>`:'');
- $('cres').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.k];addItem({c:x.c,n:x.n,co:x.co},1)})}
-function addItem(it,n){const f=DRAFT.items.find(y=>y.c==it.c&&y.n==it.n&&y.co==it.co);if(f)f.q+=n;else DRAFT.items.push(Object.assign({q:n},it));saveDraft();drawCart();drawRes()}
-function drawCart(){const C=DRAFT.items;$('ccount').textContent=C.length?`(${C.length} รายการ · ${C.reduce((a,x)=>a+x.q,0)} ชิ้น)`:'';
+ $('fadd').onclick=()=>{const n=$('fn').value.trim();if(!n)return;DRAFT.items.push({c:'',n,co:$('fco').value,q:Math.max(1,+$('fq').value||1)});saveDraft();$('fn').value='';$('fq').value=1;drawCart()};
+ $('csend').onclick=sendReq;drawCart()}
+function drawCart(){const C=DRAFT.items;
  $('ccart').innerHTML=C.length?C.map((x,i)=>`<div class="ri"><span class="tag ${x.co}">${x.co=='nava'?'นาวา':'หวาน'}</span><span class="nm">${x.c?`<code>${esc(x.c)}</code>`:''}${esc(x.n)}</span>
   <button data-m="${i}">−</button><input data-q="${i}" type="number" min="0" inputmode="numeric" value="${x.q}"><button data-p="${i}">+</button></div>`).join(''):'<div class="upd" style="padding:6px 0">ยังไม่ได้เลือกสินค้า</div>';
- const set=(i,v)=>{v=Math.max(0,Math.round(v)||0);if(!v)C.splice(i,1);else C[i].q=v;saveDraft();drawCart();drawRes()};
+ const set=(i,v)=>{v=Math.max(0,Math.round(v)||0);if(!v)C.splice(i,1);else C[i].q=v;saveDraft();drawCart()};
  $('ccart').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>set(+b.dataset.m,C[+b.dataset.m].q-1));
  $('ccart').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>set(+b.dataset.p,C[+b.dataset.p].q+1));
  $('ccart').querySelectorAll('[data-q]').forEach(b=>b.onchange=()=>set(+b.dataset.q,+b.value))}
 async function sendReq(){if(!DRAFT.items.length){$('cerr').textContent='ยังไม่ได้เลือกสินค้า';return}
  const b=$('csend');b.disabled=true;b.textContent='กำลังส่ง…';$('cerr').textContent='';
  try{const r=await api({op:'reqnew',items:DRAFT.items,note:DRAFT.note});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
-  DRAFT={items:[],note:''};saveDraft();$('comp').remove();R.unshift(r.req);RF='รอจัดของ';renderReqs();alert(`ส่งใบเบิก ${r.req.id} แล้ว คุณมึด/คุณเนจะเห็นในหน้าจัดของ`)}
+  DRAFT={items:[],note:''};saveDraft();$('rev').remove();$('comp').remove();document.body.style.overflow='';R.unshift(r.req);RF='รอจัดของ';renderReqs();alert(`ส่งใบเบิก ${r.req.id} แล้ว คุณมึด/คุณเนจะเห็นในหน้าจัดของ`)}
  catch(e){b.disabled=false;b.textContent='ส่งใบเบิกให้คนจัดของ';$('cerr').textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (รายการยังอยู่ ไม่หาย)'}}
 
 // ---------- stock upload ----------
-let PROD=null,CM=null,CUR=null,FILES=[],CHG=null,DONE='';
+var PROD=null,CM=null,CUR=null,FILES=[],CHG=null,DONE='';
 async function ensureData(){if(!PROD){const [a,c,s]=await Promise.all([fetch('all.json').then(r=>r.json()),fetch('codemap.json').then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{},d:{}}))]);PROD=a;CM=c;CUR=s}}
 function stockView(){$('wrap').innerHTML=`<div class="help"><b>วิธีอัปเดตสต๊อกบนเว็บ</b><br>
  1. ใน Express ออกรายงาน <b>สินค้าคงเหลือ แยกตามคลังสินค้า</b> เป็นไฟล์ CSV (ไฟล์ของนาวาไบค์ และไฟล์ของหวานรถพับ)<br>
