@@ -411,7 +411,7 @@ function moRender(L,note){const TH=['ม.ค.','ก.พ.','มี.ค.','เม.
  if(note)h+=`<div class="note" style="color:#c2410c">${note}</div>`;
  if(!L.length)h+='<div class="note" style="text-align:center;padding:24px 0">ยังไม่มีออเดอร์ที่ส่งผ่านเว็บ</div>';
  h+=L.map(o=>{const st=OST[o.st]||null,k=st?st[1]:-1;return `<div class="it"><div class="h"><span class="id">${esc(o.id)}</span><span class="d">${dt(o.t)}</span></div>
-  <div>${o.n||''} ชิ้น · <b>${fmt(o.s??o.sum??0)}</b></div>
+  <div>${o.n||''} ชิ้น · <b>${fmt(o.s??o.sum??0)}</b></div>${o.ship?`<div style="font-size:14px">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}
   ${st?`<span class="st s${k}">${st[0]}</span>${k<3?`<div class="steps"><span class="on">ได้รับออเดอร์</span><span class="${k>=1?'on':''}">เปิดบิล</span><span class="${k>=2?'on':''}">ส่งของ</span></div>`:''}`:'<span class="st s3">เช็กสถานะไม่ได้ตอนนี้</span>'}
   ${o.items?`<details><summary>ดูรายการสินค้า</summary><pre>${esc(o.items)}</pre></details>`:''}${DEALER&&o.st=='ใหม่'&&o.data?`<div class="acts" style="margin-top:8px"><button class="btn o" data-oedit="${esc(o.id)}" style="padding:7px">✏️ แก้ไขออเดอร์</button><button class="btn o" data-ocancel="${esc(o.id)}" style="padding:7px;color:#e2231a">ยกเลิกออเดอร์</button></div><div class="note" style="margin-top:4px">แก้ไข/ยกเลิกได้จนกว่านาวาไบค์จะเปิดบิล</div>`:''}</div>`}).join('');
  $('mox').innerHTML=h+'<button class="btn g" id="moc" style="margin-top:14px;width:100%">ปิด</button>'}

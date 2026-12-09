@@ -110,6 +110,7 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .tq{display:flex;align-items:center;justify-content:space-between;background:#e3f5ea;border-radius:10px;padding:2px}.tq button{border:0;background:#fff;border-radius:8px;width:40px;height:34px;font-size:20px;cursor:pointer}.tq b{font-size:17px;color:#065f35}
 .cfoot{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 16px #0b2a5b1a;font-size:14.5px}.cfoot div{flex:1}.cfoot .btn{padding:12px 16px;font-size:15px}
 @media(max-width:600px){.grid,.rgrid{grid-template-columns:1fr}.wrap{padding:12px 10px 40px}}
+.ship{background:#eef6ff;border-radius:8px;padding:6px 8px;font-size:14px;color:#1d4ed8}.shipb{align-self:flex-start;border:1px dashed #93b4e8;background:#fff;color:#1d4ed8;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -192,12 +193,17 @@ function renderOrders(){if(!$('list'))return;const cnt={};STS.forEach(s=>cnt[s]=
   <div><span class="badge ${o.type=='ร้านค้า'?'b-shop':'b-ret'}">${esc(o.type)}${o.code?' · '+esc(o.code):''}</span></div>
   <div class="who">${esc(o.shop)}${o.who?` · <span style="font-weight:400">${esc(o.who)}</span>`:''}</div>
   <div class="sum">${fmt(o.sum)} <span class="t" style="font-weight:400">· ${o.n} ชิ้น</span></div>
-  <pre>${esc(o.items)}</pre>${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}
+  <pre>${esc(o.items)}</pre>${o.ship?`<div class="ship">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}
+  ${canShip()?`<button class="shipb" data-ship="${esc(o.id)}">🚚 ${o.ship?'แก้ค่าขนส่ง':'เพิ่มค่าขนส่ง'}</button>`:''}
   <div class="st">${STS.map((s,i)=>`<button class="k${i} ${o.st==s?'on':''}" data-id="${esc(o.id)}" data-s="${s}" ${BUSY[o.id]?'disabled':''}>${s}</button>`).join('')}<button class="cp" data-cp="${esc(o.id)}" title="คัดลอก">📋</button></div>
   ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}</div>`}).join('')+'</div>';
  $('list').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSt(b.dataset.id,b.dataset.s));
- $('list').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const o=O.find(x=>x.id==b.dataset.cp);const t=`ออเดอร์ ${o.id} (${o.type}${o.code?' '+o.code:''})\n${o.shop}${o.who?' · '+o.who:''}\n\n${o.items}${o.note?'\nหมายเหตุ: '+o.note:''}`;
+ $('list').querySelectorAll('[data-ship]').forEach(b=>b.onclick=()=>setShip(b.dataset.ship));
+ $('list').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const o=O.find(x=>x.id==b.dataset.cp);const t=`ออเดอร์ ${o.id} (${o.type}${o.code?' '+o.code:''})\n${o.shop}${o.who?' · '+o.who:''}\n\n${o.items}${o.ship?`\nค่าขนส่ง ${fmt(o.ship)}\nรวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}`:''}${o.note?'\nหมายเหตุ: '+o.note:''}`;
   try{await navigator.clipboard.writeText(t);b.textContent='✅'}catch(_){b.textContent='✖'}setTimeout(()=>b.textContent='📋',1500)})}
+function canShip(){return ME&&(ME.role=='all'||ME.role=='admin')}
+async function setShip(id){const o=O.find(x=>x.id==id);if(!o)return;const v=prompt(`ค่าขนส่งออเดอร์ ${id} (${o.shop})\nใส่จำนวนเงิน (บาท) · ใส่ 0 เพื่อลบ`,o.ship||'');if(v===null)return;const n=Math.round(Number(String(v).replace(/[^\d.]/g,''))||0);
+ const old=o.ship;o.ship=n;BUSY[id]=1;renderOrders();try{const r=await api({op:'ship',id,ship:n});if(!r.ok)throw 0}catch(e){o.ship=old;alert('บันทึกค่าขนส่งไม่สำเร็จ ลองใหม่อีกครั้ง')}delete BUSY[id];renderOrders()}
 async function setSt(id,s){const o=O.find(x=>x.id==id);if(!o||o.st==s)return;if(s=='ยกเลิก'&&!confirm(`ยกเลิกออเดอร์ ${id} ?`))return;
  const old=o.st;o.st=s;o.su=Date.now();BUSY[id]=1;renderOrders();
  try{const r=await api({op:'status',id,st:s});if(!r.ok)throw 0}catch(e){o.st=old;alert('บันทึกสถานะไม่สำเร็จ ลองใหม่อีกครั้ง')}
