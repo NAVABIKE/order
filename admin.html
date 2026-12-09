@@ -111,6 +111,7 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .cfoot{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 16px #0b2a5b1a;font-size:14.5px}.cfoot div{flex:1}.cfoot .btn{padding:12px 16px;font-size:15px}
 @media(max-width:600px){.grid,.rgrid{grid-template-columns:1fr}.wrap{padding:12px 10px 40px}}
 .ship{background:#eef6ff;border-radius:8px;padding:6px 8px;font-size:14px;color:#1d4ed8}.shipb{align-self:flex-start;border:1px dashed #93b4e8;background:#fff;color:#1d4ed8;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.pk{flex:none;display:flex;align-items:center;margin-right:6px;cursor:pointer}.pk input{width:24px;height:24px;accent-color:#008c45;cursor:pointer}.ln.pkd{background:#e8f6ee;border-radius:8px}.ln.pkd .nm{color:#065f35}.pkc{font-size:14px;font-weight:600;color:#065f35;margin:4px 0}
 </style>
 </head>
 <body>
@@ -257,9 +258,9 @@ function renderReqs(){const turn=R.filter(myTurn).length;
 
 function lineHtml(x,i,q,pickMode){
  const nm=`<span class="nm">${x.c?`<code>${esc(x.c)}</code>`:''}${esc(x.n)}</span>`;
- if(pickMode)return `<div class="ln" data-i="${i}">${nm}<span class="q">สั่ง ${x.q}</span>
+ if(pickMode){const pk=pickedOf(q.id).includes(i);return `<div class="ln ${pk?'pkd':''}" data-i="${i}"><label class="pk" title="หยิบแล้ว"><input type="checkbox" class="pk-i" ${pk?'checked':''}></label>${nm}<span class="q">สั่ง ${x.q}</span>
   <input class="gq" type="number" min="0" inputmode="numeric" value="${x.got!=null?x.got:x.q}" title="จัดได้">
-  <label class="nochk"><input type="checkbox" class="nochk-i" ${x.no?'checked':''}>ไม่มีของ</label></div>`;
+  <label class="nochk"><input type="checkbox" class="nochk-i" ${x.no?'checked':''}>ไม่มีของ</label></div>`}
  let r=`<span class="q">× ${x.q}</span>`;
  if(x.no)r=`<span class="q">× ${x.q}</span><span class="x">ไม่มีของ</span>`;
  else if(x.got!=null&&x.got!==x.q)r=`<span class="q">สั่ง ${x.q} · จัดได้ <span style="color:#b45309">${x.got}</span></span>`;
@@ -283,7 +284,7 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจ
  if(q.cancel)tl.push(`ยกเลิกโดย <b>คุณ${esc(q.cancel.by)}</b> ${tfmt(q.cancel.t)}`);
  const B=RBUSY[q.id]?'disabled':'';let acts='';
  if(pickMode)acts=`<input class="pnote" placeholder="หมายเหตุถึงหน้าร้าน (ถ้ามี)" style="border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;width:100%">
-  <div class="acts"><button class="btn" data-act="pick" data-id="${esc(q.id)}" ${B}>✅ จัดของเสร็จแล้ว</button></div>`;
+  <div class="pkc" data-pkc="${esc(q.id)}">${pkText(q)}</div><div class="acts"><button class="btn" data-act="pick" data-id="${esc(q.id)}" ${B}>✅ จัดของเสร็จแล้ว</button></div>`;
  else if(q.st=='รอจัดของ'&&isR('shop'))acts=`<div class="acts"><button class="btn red" data-act="cancel" data-id="${esc(q.id)}" ${B}>ยกเลิกใบนี้</button></div>`;
  if(q.st=='จัดของแล้ว'&&isR('pick'))acts+=`<div class="acts"><button class="btn o" data-act="repick" data-id="${esc(q.id)}" ${B}>✏️ แก้ไขการจัดของ</button></div>`;
  if(q.st=='จัดของแล้ว'&&isR('shop'))acts+=`<input class="rnote" placeholder="ของไม่ครบ/มีปัญหา พิมพ์ไว้ตรงนี้ (ถ้ามี)" style="border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;width:100%">
@@ -297,16 +298,21 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจ
   ${grp}<div class="tl">${tl.join('<br>')}</div>${acts}</div>`}
 
 let REPICK={};
+function pickedOf(id){try{return JSON.parse(localStorage.getItem('cb_pick_'+id)||'[]')}catch(_){return[]}}
+function setPicked(id,a){try{localStorage.setItem('cb_pick_'+id,JSON.stringify(a))}catch(_){}}
+function pkText(q){const a=pickedOf(q.id),n=q.items.length,d=a.length;return d>=n?`✅ หยิบครบ ${n}/${n} รายการแล้ว`:`☑️ หยิบแล้ว ${d}/${n} รายการ`}
 function bindCards(){
  $('rlist').querySelectorAll('.nochk-i').forEach(c=>c.onchange=()=>{const g=c.closest('.ln').querySelector('.gq');g.disabled=c.checked;if(c.checked)g.value=0;else if(g.value=='0'){const q=R.find(x=>x.id==c.closest('[data-card]').dataset.card);g.value=q.items[+c.closest('.ln').dataset.i].q}});
  $('rlist').querySelectorAll('.gq').forEach(g=>{const c=g.closest('.ln').querySelector('.nochk-i');if(c&&c.checked)g.disabled=true});
+ $('rlist').querySelectorAll('.pk-i').forEach(c=>c.onchange=()=>{const ln=c.closest('.ln'),card=c.closest('[data-card]'),id=card.dataset.card,i=+ln.dataset.i;let a=pickedOf(id).filter(x=>x!==i);if(c.checked)a.push(i);setPicked(id,a);ln.classList.toggle('pkd',c.checked);const q=R.find(x=>x.id==id),el=card.querySelector('[data-pkc]');if(q&&el)el.textContent=pkText(q)});
  $('rlist').querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{e.preventDefault();doAct(b.dataset.id,b.dataset.act,b)})}
 async function doAct(id,act,btn){const q=R.find(x=>x.id==id);if(!q)return;const card=btn.closest('[data-card]');const o={op:'reqact',id,act};
  if(act=='repick'){q.st='รอจัดของ';RF='รอจัดของ';renderReqs();return}
  if(act=='cancel'&&!confirm(`ยกเลิกใบเบิก ${id} ?`))return;
  if(act=='pick'){o.lines=[...card.querySelectorAll('.ln[data-i]')].map(l=>({got:Number(l.querySelector('.gq').value),no:l.querySelector('.nochk-i').checked}));
   const n=o.lines.filter(l=>l.no||!l.got).length;o.note=(card.querySelector('.pnote')||{}).value||'';
-  if(!confirm(`ยืนยันจัดของใบ ${id} เสร็จแล้ว?${n?`\n(ไม่มีของ ${n} รายการ)`:''}`))return}
+  const pk=pickedOf(id),left=o.lines.filter((l,j)=>!l.no&&l.got>0&&!pk.includes(+[...card.querySelectorAll('.ln[data-i]')][j].dataset.i)).length;
+  if(!confirm(`ยืนยันจัดของใบ ${id} เสร็จแล้ว?${n?`\n(ไม่มีของ ${n} รายการ)`:''}${left?`\n⚠️ ยังไม่ได้ติ๊กหยิบ ${left} รายการ`:''}`))return}
  if(act=='recv'){o.note=(card.querySelector('.rnote')||{}).value||'';if(!confirm(`ยืนยันรับของใบ ${id} เรียบร้อย?\nระบบจะบันทึกว่าคุณ${ME.name}เป็นคนรับ`))return}
  if(act=='bill'){o.no=(card.querySelector('[data-billno]')||{}).value||'';if(!o.no&&!confirm('ยังไม่ได้ใส่เลขที่บิล จะบันทึกเลยไหม?'))return}
  if((act=='unmv'||act=='unbill')&&!confirm('ยกเลิกสถานะนี้?'))return;
