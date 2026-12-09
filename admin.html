@@ -75,6 +75,7 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .ln .gq{width:58px;border:1px solid var(--line);border-radius:8px;padding:5px;font:inherit;text-align:center}
 .ln label.nochk{font-size:12.5px;white-space:nowrap;display:flex;gap:4px;align-items:center;color:var(--red)}
 .ppl{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}.ppl span{background:#eef3ff;border:1px solid #cfdcf5;border-radius:999px;padding:3px 10px;font-size:14px;color:#1c2430}.ppl span b{font-weight:700}.ppl span small{color:var(--mut);font-size:12px;margin-left:4px}.ppl span.wait{background:#fff;border-style:dashed;color:var(--mut)}.ppl span.cx{background:#fdecec;border-color:#f5c2c2}
+.hist{font-size:13px;color:var(--mut);margin-top:4px}.hist summary{cursor:pointer;color:var(--navy);font-weight:600}.hist ol{margin:6px 0 0;padding-left:20px;line-height:1.7}.hist b{color:#1c2430;font-weight:600}.hist .ed{color:#b45309;font-weight:600}
 .tl{font-size:13px;color:var(--mut);line-height:1.6}.tl b{color:#1c2430;font-weight:600}
 .acts{display:flex;gap:6px;flex-wrap:wrap}.acts .btn{flex:1;padding:9px 10px;font-size:14px}
 .btn.red{background:#fff;color:var(--red);border:1px solid #f3c2bf}.btn.amb{background:#f59e0b}.btn.navy{background:var(--navy)}
@@ -252,7 +253,7 @@ function renderReqs(){const turn=R.filter(myTurn).length;
  $('rchips').querySelectorAll('button').forEach(b=>b.onclick=()=>{RF=b.dataset.f;renderReqs()});
  $('rupd').textContent=RLAST?'อัปเดต '+new Date(RLAST).toTimeString().slice(0,5)+' · รีเฟรชเองทุก 1 นาที':'';
  const f=(RFILTERS.find(x=>x[0]==RF)||RFILTERS[6])[1],q=RQ.trim().toLowerCase();
- const L=R.filter(f).filter(x=>!q||[x.id,x.by,x.note,x.pick&&x.pick.by,x.recv&&x.recv.by,...x.items.map(i=>i.c+' '+i.n)].join(' ').toLowerCase().includes(q));
+ const L=R.filter(f).filter(x=>!q||[x.id,x.by,x.note,x.pick&&x.pick.by,x.recv&&x.recv.by,...(x.log||[]).map(e=>e.by),...x.items.map(i=>i.c+' '+i.n)].join(' ').toLowerCase().includes(q));
  if(!L.length){$('rlist').innerHTML=`<div class="empty">ไม่มีใบเบิกในหมวดนี้ 👍</div>`;return}
  $('rlist').innerHTML='<div class="rgrid">'+L.map(cardHtml).join('')+'</div>';
  bindCards()}
@@ -284,11 +285,15 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจ
  if(q.key)tl.push(`คีย์สต๊อกหน้าร้านโดย <b>คุณ${esc(q.key.by)}</b> ${tfmt(q.key.t)}`);
  if(q.cancel)tl.push(`ยกเลิกโดย <b>คุณ${esc(q.cancel.by)}</b> ${tfmt(q.cancel.t)}`);
  const P=[['🛒 สั่ง',{by:q.by,t:q.t}],['📦 จัด',q.pick],['✅ รับ',q.recv],['⌨️ คีย์',q.key]];
- let ppl=P.map(([l,v])=>v&&v.by?`<span>${l} <b>คุณ${esc(v.by)}</b><small>${tfmt(v.t)}</small></span>`:'');
+ const reP=(q.log||[]).some(e=>e.a=='repick');
+ let ppl=P.map(([l,v])=>v&&v.by?`<span>${l} <b>คุณ${esc(v.by)}</b><small>${tfmt(v.t)}${l=='📦 จัด'&&reP?' · แก้ไขแล้ว':''}</small></span>`:'');
  if(q.cancel)ppl.push(`<span class="cx">✖ ยกเลิก <b>คุณ${esc(q.cancel.by)}</b><small>${tfmt(q.cancel.t)}</small></span>`);
  else if(!q.pick)ppl.push('<span class="wait">📦 รอคนจัดของ</span>');
  else if(!q.recv)ppl.push('<span class="wait">✅ รอหน้าร้านรับของ</span>');
  const pplH=`<div class="ppl">${ppl.join('')}</div>`;
+ const LOGL={new:'สั่งของ',pick:'จัดของ',repick:'แก้ไขการจัดของ',recv:'รับของ',key:'คีย์สต๊อกหน้าร้าน',unkey:'ยกเลิกคีย์สต๊อก',mv:'ย้ายคลัง 02→30',unmv:'แก้ย้ายคลัง (ยกเลิก)',bill:'เปิดบิล',unbill:'แก้เปิดบิล (ยกเลิก)',cancel:'ยกเลิกใบเบิก'};
+ const LG=q.log||[],nEd=LG.filter(e=>e.a=='repick'||e.a=='unkey'||e.a=='unmv'||e.a=='unbill').length;
+ const histH=LG.length>1?`<details class="hist"><summary>🕘 ประวัติทั้งหมด ${LG.length} ครั้ง${nEd?` · <span class="ed">มีแก้ไข ${nEd} ครั้ง</span>`:''}</summary><ol>${LG.map(e=>`<li>${/^(repick|un)/.test(e.a)?`<span class="ed">${LOGL[e.a]||e.a}</span>`:(LOGL[e.a]||esc(e.a))} โดย <b>คุณ${esc(e.by)}</b> ${tfmt(e.t)}${e.note?' · '+esc(e.note):''}</li>`).join('')}</ol></details>`:'';
  const B=RBUSY[q.id]?'disabled':'';let acts='';
  if(pickMode)acts=`<input class="pnote" placeholder="หมายเหตุถึงหน้าร้าน (ถ้ามี)" style="border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;width:100%">
   <div class="pkc" data-pkc="${esc(q.id)}">${pkText(q)}</div><div class="acts"><button class="btn" data-act="pick" data-id="${esc(q.id)}" ${B}>✅ จัดของเสร็จแล้ว</button></div>`;
@@ -303,7 +308,7 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจ
   <div><span class="stb r${k}">${esc(q.st)}</span>${keyTag}</div>
   ${pplH}
   ${q.note?`<div class="note" style="font-size:14px;background:#fff7e6;border-radius:8px;padding:6px 8px">📝 ${esc(q.note)}</div>`:''}
-  ${grp}<div class="tl">${tl.join('<br>')}</div>${acts}</div>`}
+  ${grp}<div class="tl">${tl.join('<br>')}</div>${histH}${acts}</div>`}
 
 let REPICK={};
 function pickedOf(id){try{return JSON.parse(localStorage.getItem('cb_pick_'+id)||'[]')}catch(_){return[]}}
