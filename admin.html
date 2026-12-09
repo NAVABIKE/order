@@ -319,15 +319,19 @@ async function doAct(id,act,btn){const q=R.find(x=>x.id==id);if(!q)return;const 
 function loadDraft(){try{DRAFT=JSON.parse(localStorage.getItem('cb_draft_'+ME.name)||'null')}catch(_){}DRAFT=DRAFT||{items:[],note:''}}
 function saveDraft(){try{localStorage.setItem('cb_draft_'+ME.name,JSON.stringify(DRAFT))}catch(_){}}
 let CQ='',CB='',CS='',ITEMS=null;
-const BORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','KENDA','Litepro','G-PRO ONE','ONEGOO'];
-const PRE={DHO:'อุปกรณ์ DAHON',TUBE:'KENDA',LP:'Litepro',GPRO:'G-PRO ONE',OG:'ONEGOO',RY:'RoyalBaby',FK:'FIKA',FIKA:'FIKA'};
-function brandOf(code){const p=code.split('-')[0].toUpperCase();if(/^DH\d\d$/.test(p))return 'จักรยาน DAHON';return PRE[p]||'สินค้าอื่น'}
+const BORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','DAHON × DDL','RoyalBaby','FIKA','KENDA','ยางใน','ยางนอก','Litepro','G-PRO ONE','Gipsy','ONEGOO','GIOS','ODI','ODIN','Mint','VP','VELO','Com Sport','WWW','Santic','Dog Bus','YUYU'];
+const PRE={DHO:'อุปกรณ์ DAHON',DHO1:'อุปกรณ์ DAHON',DDL:'DAHON × DDL',TUBE:'ยางใน',TIRE:'ยางนอก',LP:'Litepro',GPRO:'G-PRO ONE',GIP:'Gipsy',GI:'GIOS',OG:'ONEGOO',RY:'RoyalBaby',RYB:'RoyalBaby',FK:'FIKA',FIKA:'FIKA',
+ ODI:'ODI',ODIN:'ODIN',MINT:'Mint',VP:'VP',VELO:'VELO',COM:'Com Sport',WWW:'WWW',SANTIC:'Santic',DL:'Dog Bus',YUYU:'YUYU'};
+// หวานรถพับ (คลัง 03): ให้เบิกได้เฉพาะรหัสที่ขึ้นต้นด้วยคำเหล่านี้ (ไม่สนตัวพิมพ์เล็ก/ใหญ่) · นาวาไบค์ คลัง 02 แสดงทุกรหัส
+const WAN_PREFIX=['com','ddl','dho','dho1','dl','gi','gip','gpro','lp','mint','odi','og','ryb','santic','tire','tube','vp','velo','www','yu'];
+const wanOk=c=>{c=c.toLowerCase();return WAN_PREFIX.some(p=>c.startsWith(p))};
+function brandOf(code){const C=code.toUpperCase(),p=C.split('-')[0];if(/^DH\d\d$/.test(p))return 'จักรยาน DAHON';if(/^TUBE-KEN/.test(C))return 'KENDA';return PRE[p]||'สินค้าอื่น'}
 // รวมสต๊อกทุกรหัส + ข้อมูลรูป/ชื่อจากหน้าเว็บ
 function buildItems(){const web={};
  if(PROD&&CM){const byId={};PROD.forEach(p=>byId[p.id]=p);
   for(const k in CM.m){const [id,i]=k.split(':').map(Number),p=byId[id];if(!p)continue;const v=p.v[i]?p.v[i][0]:'';
    CM.m[k].forEach(c=>{if(!web[c])web[c]={b:p.brand,s:p.cat||'',n:p.name+(v&&v!='มาตรฐาน'?' · '+v:''),img:p.img||''}})}}
- const out=[];['nava','wan'].forEach(co=>(CAT&&CAT[co]&&CAT[co].items||[]).forEach(x=>{const w=web[x[0]];
+ const out=[];['nava','wan'].forEach(co=>(CAT&&CAT[co]&&CAT[co].items||[]).forEach(x=>{if(co=='wan'&&!wanOk(x[0]))return;const w=web[x[0]];
   const b=w?w.b:brandOf(x[0]);out.push({c:x[0],en:x[1],n:w?w.n:x[1],b,s:w?w.s:(b=='สินค้าอื่น'?x[0].split('-')[0]:'อื่นๆ'),img:w?w.img:'',st:x[2],co})}));
  out.sort((a,b)=>a.s.localeCompare(b.s,'th')||a.n.localeCompare(b.n,'th'));ITEMS=out}
 function brands(){const m={};ITEMS.forEach(x=>m[x.b]=(m[x.b]||0)+1);return Object.keys(m).sort((a,b)=>{const ia=BORDER.indexOf(a),ib=BORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,'th')}).map(b=>[b,m[b]])}
