@@ -283,7 +283,7 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจ
  if(q.pick)tl.push(`จัดของโดย <b>คุณ${esc(q.pick.by)}</b> ${tfmt(q.pick.t)}${q.pick.note?' · '+esc(q.pick.note):''}`);
  if(q.recv)tl.push(`รับของโดย <b>คุณ${esc(q.recv.by)}</b> ${tfmt(q.recv.t)}${q.recv.note?' · '+esc(q.recv.note):''}`);
  if(q.key)tl.push(`คีย์สต๊อกหน้าร้านโดย <b>คุณ${esc(q.key.by)}</b> ${tfmt(q.key.t)}`);
- if(q.cancel)tl.push(`ยกเลิกโดย <b>คุณ${esc(q.cancel.by)}</b> ${tfmt(q.cancel.t)}`);
+ if(q.cancel)tl.push(`ยกเลิกโดย <b>คุณ${esc(q.cancel.by)}</b> ${tfmt(q.cancel.t)}${q.cancel.from&&q.cancel.from!='รอจัดของ'?' (ตอน'+esc(q.cancel.from)+')':''}${q.cancel.note?' · '+esc(q.cancel.note):''}`);
  const P=[['🛒 สั่ง',{by:q.by,t:q.t}],['📦 จัด',q.pick],['✅ รับ',q.recv],['⌨️ คีย์',q.key]];
  const reP=(q.log||[]).some(e=>e.a=='repick');
  let ppl=P.map(([l,v])=>v&&v.by?`<span>${l} <b>คุณ${esc(v.by)}</b><small>${tfmt(v.t)}${l=='📦 จัด'&&reP?' · แก้ไขแล้ว':''}</small></span>`:'');
@@ -303,6 +303,7 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจ
   <div class="acts"><button class="btn" data-act="recv" data-id="${esc(q.id)}" ${B}>📦 รับของเรียบร้อย</button></div>`;
  if(q.st=='รับของแล้ว'&&isR('shop'))acts+=q.key?`<div class="acts"><button class="btn o" data-act="unkey" data-id="${esc(q.id)}" ${B}>↩️ ยังไม่ได้คีย์สต๊อก</button></div>`
   :`<div class="acts"><button class="btn amb" data-act="key" data-id="${esc(q.id)}" ${B}>⌨️ คีย์สต๊อกเข้าระบบหน้าร้านแล้ว</button></div>`;
+ if(ME.role=='all'&&q.st!='ยกเลิก'&&q.st!='รอจัดของ')acts+=`<div class="acts"><button class="btn red" data-act="cancel" data-id="${esc(q.id)}" ${B}>✖ ยกเลิกใบนี้ (ผู้บริหาร)</button></div>`;
  const keyTag=q.st=='รับของแล้ว'?(q.key?' <span class="stb r2">คีย์สต๊อกแล้ว</span>':' <span class="stb r1">ยังไม่คีย์สต๊อก</span>'):'';
  return `<div class="rq r${k}" data-card="${esc(q.id)}"><div class="top"><span class="id">${esc(q.id)}</span><span class="t upd">${q.items.length} รายการ</span></div>
   <div><span class="stb r${k}">${esc(q.st)}</span>${keyTag}</div>
@@ -321,7 +322,9 @@ function bindCards(){
  $('rlist').querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{e.preventDefault();doAct(b.dataset.id,b.dataset.act,b)})}
 async function doAct(id,act,btn){const q=R.find(x=>x.id==id);if(!q)return;const card=btn.closest('[data-card]');const o={op:'reqact',id,act};
  if(act=='repick'){q.st='รอจัดของ';RF='รอจัดของ';renderReqs();return}
- if(act=='cancel'&&!confirm(`ยกเลิกใบเบิก ${id} ?`))return;
+ if(act=='cancel'){if(q.st=='รอจัดของ'){if(!confirm(`ยกเลิกใบเบิก ${id} ?`))return}
+  else{const w=[q.st=='รับของแล้ว'?'⚠️ หน้าร้านรับของไปแล้ว':'⚠️ คนจัดของจัดของไปแล้ว',q.key?'⚠️ คีย์สต๊อกหน้าร้านไปแล้ว':'',q.mv?'⚠️ บัญชีย้ายคลัง 02→30 ไปแล้ว (ต้องแก้ใน Express)':'',q.bill?'⚠️ บัญชีเปิดบิลไปแล้ว (ต้องแก้ใน Express)':''].filter(String).join('\n');
+   const why=prompt(`ยกเลิกใบเบิก ${id} (สถานะ: ${q.st})\n${w}\n\nเหตุผล (ถ้ามี) แล้วกด OK เพื่อยืนยันยกเลิก`,'');if(why===null)return;o.note=why}}
  if(act=='pick'){o.lines=[...card.querySelectorAll('.ln[data-i]')].map(l=>({got:Number(l.querySelector('.gq').value),no:l.querySelector('.nochk-i').checked}));
   const n=o.lines.filter(l=>l.no||!l.got).length;o.note=(card.querySelector('.pnote')||{}).value||'';
   const pk=pickedOf(id),left=o.lines.filter((l,j)=>!l.no&&l.got>0&&!pk.includes(+[...card.querySelectorAll('.ln[data-i]')][j].dataset.i)).length;
