@@ -299,12 +299,18 @@ async function pullCart(){if(!DEALER||!DEALER.ck)return;try{const r=await fetch(
   cart=nc;LASTJ=JSON.stringify(cart);CTS=r.ts;try{localStorage.setItem(K('nava_cart'),LASTJ);localStorage.setItem(K('nava_cart_ts'),CTS)}catch(_){}render();if($('sheet').classList.contains('on'))sheet()}
  else if(Object.keys(cart).length&&(!r||!r.ts||r.ts<CTS||!CTS)){if(!CTS){CTS=Date.now();try{localStorage.setItem(K('nava_cart_ts'),CTS)}catch(_){}}pushCart()}}catch(_){}}
 
-const PROMOS=[{ids:[18],buy:6,free:1,start:'2026-12-01T00:00:00+07:00',end:'2027-01-01T00:00:00+07:00',name:'ตะแกรงหลังปรับได้ DAHON',txt:'ซื้อ 6 แถม 1 · คละรุ่น/สีได้ · 1–31 ธ.ค. 2569'}];
+const PROMOS=[{ids:[18],buy:6,free:1,start:'2026-12-01T00:00:00+07:00',end:'2027-01-01T00:00:00+07:00',name:'ตะแกรงหลังปรับได้ DAHON',txt:'ซื้อ 6 แถม 1 · คละรุ่น/สีได้ · 1–31 ธ.ค. 2569'},
+ {ids:[172,173,174,175,176,177,178,179,180,181,182,183,184],buy:10,free:1,cheap:true,unit:'คัน',start:'2026-12-09T00:00:00+07:00',end:'2099-01-01T00:00:00+07:00',name:'จักรยาน RoyalBaby (ELF / Astro / EZ Freestyle / EZ Space Shark)',txt:'ซื้อ 10 แถม 1 · คละรุ่นได้ · คันแถมคือคันที่ราคาถูกที่สุด'}];
+function promoOn(o){const t=Date.now();return t>=Date.parse(o.start)&&t<Date.parse(o.end)}
+function promoFree(o,L){const u=[];for(const x of L)if(o.ids.includes(x.p.id)&&x.pr)for(let j=0;j<x.n;j++)u.push({pr:x.pr,nm:sname(x.p.name)+(x.lab=='มาตรฐาน'?'':' ('+x.lab+')')});u.sort((a,b)=>a.pr-b.pr);const f=Math.floor(u.length/(o.buy+o.free))*o.free;return u.slice(0,f)}
+function promoDisc(L){let d=0;for(const o of PROMOS)if(o.cheap&&promoOn(o))for(const x of promoFree(o,L))d+=x.pr;return d}
 function promoOf(p){const t=Date.now();return PROMOS.find(o=>o.ids.includes(p.id)&&t>=Date.parse(o.start)&&t<Date.parse(o.end))}
 function promoQty(o){let n=0;for(const [k,q] of Object.entries(cart)){const id=+k.split(':')[0];if(o.ids.includes(id)&&q>0)n+=q}return n}
-function promoBox(p){const o=promoOf(p);if(!o)return'';const n=promoQty(o),f=Math.floor(n/o.buy)*o.free,need=o.buy-(n%o.buy);
+function promoBox(p){const o=promoOf(p);if(!o)return'';const n=promoQty(o);
+ if(o.cheap){const g=o.buy+o.free,f=Math.floor(n/g)*o.free,need=g-(n%g);return `<div class="promo">🎁 โปรโมชั่น ${o.txt}<br><small>${n?`ใส่แล้ว ${n} ${o.unit}${f?` · ได้ฟรี ${f} ${o.unit} (หักราคาให้แล้ว)`:''} · อีก ${need} ${o.unit} ได้ฟรีเพิ่ม 1`:`ใส่ครบ ${g} ${o.unit} จ่ายแค่ ${o.buy} ${o.unit} (${o.unit}ที่ถูกที่สุดฟรี)`}</small></div>`}
+ const f=Math.floor(n/o.buy)*o.free,need=o.buy-(n%o.buy);
  return `<div class="promo">🎁 โปรโมชั่น ${o.txt}<br><small>${n?`ใส่แล้ว ${n} ชิ้น · ${f?`ได้แถม ${f} ชิ้น · `:''}อีก ${need} ชิ้นได้แถมเพิ่ม 1`:`ซื้อครบ ${o.buy} ชิ้น แถมฟรี ${o.free} ชิ้น`}</small></div>`}
-function promoLines(){const out=[];for(const o of PROMOS){const t=Date.now();if(t<Date.parse(o.start)||t>=Date.parse(o.end))continue;const n=promoQty(o),f=Math.floor(n/o.buy)*o.free;if(f)out.push(`🎁 โปร ${o.name} ซื้อ ${o.buy} แถม ${o.free}: ซื้อ ${n} ชิ้น ได้แถม ${f} ชิ้น (แจ้งรุ่น/สีของแถมในหมายเหตุ)`)}return out}
+function promoLines(){const out=[];for(const o of PROMOS){if(!promoOn(o))continue;if(o.cheap){const fr=promoFree(o,lines());if(fr.length)out.push(`🎁 โปร ${o.name} ซื้อ ${o.buy} แถม ${o.free}: ได้ฟรี ${fr.length} ${o.unit} = `+fr.map(x=>`${x.nm} −${fmt(x.pr)}`).join(', '));continue}const n=promoQty(o),f=Math.floor(n/o.buy)*o.free;if(f)out.push(`🎁 โปร ${o.name} ซื้อ ${o.buy} แถม ${o.free}: ซื้อ ${n} ชิ้น ได้แถม ${f} ชิ้น (แจ้งรุ่น/สีของแถมในหมายเหตุ)`)}return out}
 function render(){setTimeout(logBrand,0);
   const q=$('q').value.trim().toLowerCase();
   const ORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','G-PRO ONE','ONEGOO','KENDA','Litepro'];const brands=[...new Set(P.map(p=>p.brand))].filter(b=>DEALER||b!='KENDA').sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
@@ -357,7 +363,7 @@ function render(){setTimeout(logBrand,0);
   totals();
 }
 function lines(){const L=[];for(const [k,n] of Object.entries(cart)){if(n<=0)continue;const [id,i]=k.split(':').map(Number);const p=P.find(x=>x.id==id);if(!p||!p.v[i])continue;const pr=unitPrice(p,i);L.push({k,p,lab:p.v[i][0],n,pr,amt:n*(pr||0)})}return L}
-function totals(){const L=lines(),c=L.reduce((a,b)=>a+b.n,0),s=L.reduce((a,b)=>a+b.amt,0);
+function totals(){const L=lines(),c=L.reduce((a,b)=>a+b.n,0),s=L.reduce((a,b)=>a+b.amt,0)-promoDisc(L);
   $('cnt').textContent=c+' ชิ้น';$('sum').textContent=fmt(s);$('open').disabled=!c;return {L,c,s}}
 function setQty(k,n){const [id,i]=k.split(':').map(Number);const p=P.find(x=>x.id==id);const st=p.v[i][1];
   n=Math.max(0,Math.min(st,Math.floor(Number(n)||0)));if(n)cart[k]=n;else delete cart[k];save();}
