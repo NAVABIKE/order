@@ -230,7 +230,7 @@ main{max-width:none;margin:0;padding:14px 0}
 <div class="sheet" id="sheet"><div class="panel">
   <h2>สรุปออเดอร์</h2>
   <div id="list"></div>
-  <div class="li" style="font-weight:600;border:0"><span>รวม (<span class="pl">ราคาปลีก</span>)</span><span id="sum2"></span></div><div id="rcart"></div>
+  <div class="li" style="font-weight:600;border:0"><span><span id="sumlab">รวม</span> (<span class="pl">ราคาปลีก</span>)</span><span id="sum2"></span></div><div id="rcart"></div>
   <label class="fld"><span id="shoplab">ชื่อลูกค้า</span> *<input id="shop" autocomplete="organization"></label>
   <label class="fld"><span id="wholab">เบอร์โทร / LINE</span><input id="who" autocomplete="name"></label>
   <label class="fld">หมายเหตุ (เช่น ที่อยู่จัดส่ง วันที่ต้องการ)<textarea id="note" rows="2"></textarea></label>
@@ -303,6 +303,7 @@ const PROMOS=[{ids:[18],buy:6,free:1,start:'2026-12-01T00:00:00+07:00',end:'2027
  {ids:[172,173,174,175,176,177,178,179,180,181,182,183,184],buy:10,free:1,cheap:true,dealer:true,unit:'คัน',start:'2026-12-09T00:00:00+07:00',end:'2099-01-01T00:00:00+07:00',name:'จักรยาน RoyalBaby (ELF / Astro / EZ Freestyle / EZ Space Shark)',txt:'ซื้อ 10 แถม 1 · คละรุ่นได้ · คันแถมคือคันที่ราคาถูกที่สุด'}];
 function promoOn(o){const t=Date.now();return (!o.dealer||!!DEALER)&&t>=Date.parse(o.start)&&t<Date.parse(o.end)}
 function promoFree(o,L){const u=[];for(const x of L)if(o.ids.includes(x.p.id)&&x.pr)for(let j=0;j<x.n;j++)u.push({pr:x.pr,nm:sname(x.p.name)+(x.lab=='มาตรฐาน'?'':' ('+x.lab+')')});u.sort((a,b)=>a.pr-b.pr);const f=Math.floor(u.length/(o.buy+o.free))*o.free;return u.slice(0,f)}
+function freeAll(L){const r=[];for(const o of PROMOS)if(o.cheap&&promoOn(o))for(const x of promoFree(o,L))r.push(Object.assign({o},x));return r}
 function promoDisc(L){let d=0;for(const o of PROMOS)if(o.cheap&&promoOn(o))for(const x of promoFree(o,L))d+=x.pr;return d}
 function promoOf(p){return PROMOS.find(o=>o.ids.includes(p.id)&&promoOn(o))}
 function promoQty(o){let n=0;for(const [k,q] of Object.entries(cart)){const id=+k.split(':')[0];if(o.ids.includes(id)&&q>0)n+=q}return n}
@@ -310,7 +311,7 @@ function promoBox(p){const o=promoOf(p);if(!o)return'';const n=promoQty(o);
  if(o.cheap){const g=o.buy+o.free,f=Math.floor(n/g)*o.free,need=g-(n%g);return `<div class="promo">🎁 โปรโมชั่น ${o.txt}<br><small>${n?`ใส่แล้ว ${n} ${o.unit}${f?` · ได้ฟรี ${f} ${o.unit} (หักราคาให้แล้ว)`:''} · อีก ${need} ${o.unit} ได้ฟรีเพิ่ม 1`:`ใส่ครบ ${g} ${o.unit} จ่ายแค่ ${o.buy} ${o.unit} (${o.unit}ที่ถูกที่สุดฟรี)`}</small></div>`}
  const f=Math.floor(n/o.buy)*o.free,need=o.buy-(n%o.buy);
  return `<div class="promo">🎁 โปรโมชั่น ${o.txt}<br><small>${n?`ใส่แล้ว ${n} ชิ้น · ${f?`ได้แถม ${f} ชิ้น · `:''}อีก ${need} ชิ้นได้แถมเพิ่ม 1`:`ซื้อครบ ${o.buy} ชิ้น แถมฟรี ${o.free} ชิ้น`}</small></div>`}
-function promoLines(){const out=[];for(const o of PROMOS){if(!promoOn(o))continue;if(o.cheap){const fr=promoFree(o,lines());if(fr.length)out.push(`🎁 โปร ${o.name} ซื้อ ${o.buy} แถม ${o.free}: ได้ฟรี ${fr.length} ${o.unit} = `+fr.map(x=>`${x.nm} −${fmt(x.pr)}`).join(', '));continue}const n=promoQty(o),f=Math.floor(n/o.buy)*o.free;if(f)out.push(`🎁 โปร ${o.name} ซื้อ ${o.buy} แถม ${o.free}: ซื้อ ${n} ชิ้น ได้แถม ${f} ชิ้น (แจ้งรุ่น/สีของแถมในหมายเหตุ)`)}return out}
+function promoLines(){const out=[];for(const o of PROMOS){if(!promoOn(o))continue;if(o.cheap)continue;const n=promoQty(o),f=Math.floor(n/o.buy)*o.free;if(f)out.push(`🎁 โปร ${o.name} ซื้อ ${o.buy} แถม ${o.free}: ซื้อ ${n} ชิ้น ได้แถม ${f} ชิ้น (แจ้งรุ่น/สีของแถมในหมายเหตุ)`)}return out}
 function render(){setTimeout(logBrand,0);
   const q=$('q').value.trim().toLowerCase();
   const ORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','G-PRO ONE','ONEGOO','KENDA','Litepro'];const brands=[...new Set(P.map(p=>p.brand))].filter(b=>DEALER||b!='KENDA').sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
@@ -370,9 +371,10 @@ function setQty(k,n){const [id,i]=k.split(':').map(Number);const p=P.find(x=>x.i
 function orderText(){const {L,c,s}=totals();
   let t=DEALER?`📦 ออเดอร์ร้านค้า นาวาไบค์\nรหัสร้าน: ${DEALER.shop}\nร้าน: ${$('shop').value||'-'}\nผู้สั่ง: ${$('who').value||'-'}\n\n`:`🛒 ออเดอร์ลูกค้าปลีก นาวาไบค์\nชื่อ: ${$('shop').value||'-'}\nติดต่อ: ${$('who').value||'-'}\n\n`;
   let j=0;for(const b of [...new Set(L.map(x=>x.p.brand))]){t+=`【${b}】\n`;L.filter(x=>x.p.brand==b).forEach(x=>{const lab=x.lab=='มาตรฐาน'?'':` (${x.lab})`;t+=`${++j}. ${sname(x.p.name)}${lab} x${x.n} = ${x.pr?fmt(x.amt):'สอบถามราคา'}${DEALER&&noWS(x.p)?' (ราคาปลีก)':''}\n`});t+='\n'}
-  {const pl=promoLines();if(pl.length)t+=pl.join('\n')+'\n\n'}t+=`รวม ${c} ชิ้น · ${fmt(s)} (${DEALER?'ราคาส่ง':'ราคาปลีก'})`;if(L.some(x=>!x.pr))t+=' + รายการสอบถามราคา';if($('note').value.trim())t+=`\nหมายเหตุ: ${$('note').value.trim()}`;return t}
+  {const pl=promoLines();if(pl.length)t+=pl.join('\n')+'\n\n'}{const F=freeAll(L);if(F.length){t+=`รวมสินค้า ${c} ชิ้น · ${fmt(L.reduce((a,b)=>a+b.amt,0))}\n`+F.map(x=>`🎁 คันแถม (โปร RoyalBaby ซื้อ ${x.o.buy} แถม ${x.o.free}): ${x.nm} −${fmt(x.pr)}`).join('\n')+`\nยอดสุทธิ ${fmt(s)} (${DEALER?'ราคาส่ง':'ราคาปลีก'})`}else t+=`รวม ${c} ชิ้น · ${fmt(s)} (${DEALER?'ราคาส่ง':'ราคาปลีก'})`}if(L.some(x=>!x.pr))t+=' + รายการสอบถามราคา';if($('note').value.trim())t+=`\nหมายเหตุ: ${$('note').value.trim()}`;return t}
 function sheet(){const {L,s}=totals();
   $('list').innerHTML=promoLines().map(x=>`<div class="li" style="color:#b45309;font-weight:600"><span>${x}</span></div>`).join('')+L.map(x=>`<div class="li"><span><small style="color:#008c45">${x.p.brand}</small> ${x.p.name}${x.lab=='มาตรฐาน'?'':' · '+x.lab} × ${x.n}</span><span>${x.pr?fmt(x.amt):'สอบถาม'} <button class="x" data-del="${x.k}" aria-label="ลบ">✕</button></span></div>`).join('')||'<p>ยังไม่ได้เลือกสินค้า</p>';
+  {const F=freeAll(L);$('sumlab').textContent=F.length?'ยอดสุทธิ':'รวม';if(F.length){const g=L.reduce((a,b)=>a+b.amt,0),c=L.reduce((a,b)=>a+b.n,0);$('list').innerHTML+=`<div class="li" style="font-weight:600;border-bottom:0"><span>รวมสินค้า ${c} ชิ้น</span><span>${fmt(g)}</span></div>`+F.map(x=>`<div class="li" style="color:#b45309;font-weight:600"><span>🎁 คันแถม (โปร RoyalBaby ซื้อ ${x.o.buy} แถม ${x.o.free}) · ${x.nm}</span><span style="white-space:nowrap">−${fmt(x.pr)}</span></div>`).join('')}}
   $('sum2').textContent=fmt(s);{const rc=$('rcart');if(rc)rc.innerHTML=DEALER?rebCart():''}upd()}
 function upd(){$('line').href=(DEALER?'https://line.me/R/msg/text/?':'https://line.me/R/oaMessage/@navabike/?')+encodeURIComponent(orderText());const ok=$('shop').value.trim()&&lines().length;$('line').style.opacity=ok?1:.5;$('line').dataset.ok=ok?1:''}
 document.addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(pk){const [id,i]=pk.dataset.pick.split(':').map(Number);SEL[id]=SEL[id]===i?undefined:i;render();return}
