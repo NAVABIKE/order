@@ -22,7 +22,7 @@ header h1{font-size:18px;margin:0;flex:1}header button{background:transparent;co
 .bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 .bar input,.bar select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;flex:1;min-width:160px}
 .upd{color:var(--mut);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.grid,.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 .card{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;border-left:6px solid #cbd3df}
 .card.s0{border-left-color:var(--red);background:#fffafa}.card.s1{border-left-color:#f5a623}.card.s2{border-left-color:var(--green)}.card.s3{opacity:.55}
 .card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -51,7 +51,48 @@ table.ch th{text-align:left;background:var(--bg);padding:6px;position:sticky;top
 td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}.dn{color:var(--red);font-weight:600}
 .help{background:#f0f6ff;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.7;margin-bottom:12px}
 .ok{background:#e8f6ee;color:#065f35;border-radius:12px;padding:12px;font-weight:600;margin-top:12px}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.wrap{padding:12px 10px 40px}}
+/* ใบเบิกหน้าร้าน */
+.who-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.who-row button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-size:15px;cursor:pointer;text-align:left;line-height:1.25}
+.who-row button small{display:block;color:var(--mut);font-size:12px}
+.who-row button.on{border-color:var(--navy);background:#eef3ff;box-shadow:0 0 0 2px #0b2a5b33}
+.me{font-size:13px;opacity:.85}
+.rq{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;border-left:6px solid #cbd3df;background:#fff}
+.rq.r0{border-left-color:var(--red)}.rq.r1{border-left-color:#f59e0b}.rq.r2{border-left-color:var(--green)}.rq.r3{opacity:.55}
+.rq .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.rq .id{font-weight:700;color:var(--navy);font-size:16px}
+.stb{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
+.stb.r0{background:#fde8e7;color:#b3140d}.stb.r1{background:#fff3d6;color:#8a5a00}.stb.r2{background:#e3f5ea;color:#065f35}.stb.r3{background:#eceff3;color:#5a6270}
+.co{border-radius:10px;background:var(--bg);padding:8px 10px}
+.co h4{margin:0 0 6px;font-size:13.5px;display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap}
+.co h4 .tag{font-weight:600;font-size:12px;border-radius:6px;padding:1px 7px}
+.tag.nava{background:#e7efff;color:#1d4ed8}.tag.wan{background:#fdeee6;color:#c2410c}
+.ln{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px dashed #d8dde6;font-size:14px}
+.ln:first-of-type{border-top:0}
+.ln .nm{flex:1;min-width:0}.ln .nm code{font-size:12px;color:var(--mut);font-family:inherit;display:block}
+.ln .q{font-weight:700;white-space:nowrap}
+.ln.no .nm{text-decoration:line-through;color:#9aa1ad}.ln .x{color:var(--red);font-weight:700;font-size:12.5px;white-space:nowrap}
+.ln .gq{width:58px;border:1px solid var(--line);border-radius:8px;padding:5px;font:inherit;text-align:center}
+.ln label.nochk{font-size:12.5px;white-space:nowrap;display:flex;gap:4px;align-items:center;color:var(--red)}
+.tl{font-size:13px;color:var(--mut);line-height:1.6}.tl b{color:#1c2430;font-weight:600}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts .btn{flex:1;padding:9px 10px;font-size:14px}
+.btn.red{background:#fff;color:var(--red);border:1px solid #f3c2bf}.btn.amb{background:#f59e0b}.btn.navy{background:var(--navy)}
+.acc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+.acc input{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;width:140px}
+.ok-s{color:var(--green);font-weight:700}
+.sheet{position:fixed;inset:0;background:#0b1730a6;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet .pn{background:#fff;width:100%;max-width:720px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+.sheet h3{margin:0 0 8px}
+.res{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.ri{display:flex;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid var(--line);font-size:14px}
+.ri:first-child{border-top:0}.ri .nm{flex:1;min-width:0}.ri .nm code{display:block;font-size:12px;color:var(--mut);font-family:inherit}
+.ri .sq{font-size:12px;color:var(--mut);white-space:nowrap}.ri button{border:0;background:var(--navy);color:#fff;border-radius:8px;width:34px;height:32px;font-size:18px;cursor:pointer}
+.ri button.in{background:var(--green)}
+.cartl .ri button{width:30px;height:28px;font-size:16px;background:#eef1f6;color:#1c2430}
+.cartl .ri input{width:48px;border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center;font:inherit}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:#fff;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}.seg button.on{background:var(--navy);color:#fff}
+.fab{position:fixed;right:16px;bottom:18px;z-index:10;box-shadow:0 8px 24px #00000033;border-radius:999px;padding:13px 20px;font-size:16px}
+@media(max-width:600px){.grid,.rgrid{grid-template-columns:1fr}.wrap{padding:12px 10px 40px}}
 </style>
 </head>
 <body>
@@ -66,24 +107,48 @@ const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.�
 function tfmt(ms){if(!ms)return'';const d=new Date(ms),now=new Date(),hm=d.toTimeString().slice(0,5);
  if(d.toDateString()==now.toDateString())return'วันนี้ '+hm;const y=new Date(now-864e5);if(d.toDateString()==y.toDateString())return'เมื่อวาน '+hm;
  return `${d.getDate()} ${TH[d.getMonth()]} ${hm}`}
-let PW=null;try{PW=sessionStorage.getItem('nava_admin')}catch(_){}
-async function api(o){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a:'admin',pw:PW},o))});return r.json()}
+let PW=null,SU=null,ME=null;try{PW=sessionStorage.getItem('nava_admin');SU=JSON.parse(localStorage.getItem('nava_staff')||'null')}catch(_){}
+// SU = {u,pin} พนักงาน (จำไว้ในเครื่อง) · PW = รหัสแอดมินเดิม
+async function api(o){const b=SU?Object.assign({a:'staff',u:SU.u,pin:SU.pin},o):Object.assign({a:'admin',pw:PW},o);
+ const r=await fetch(API,{method:'POST',body:JSON.stringify(b)});return r.json()}
+const ROLE_T={all:'ผู้บริหาร',acct:'บัญชี',shop:'หน้าร้าน Citybike',pick:'จัดของ'};
+function authFail(){try{localStorage.removeItem('nava_staff');sessionStorage.removeItem('nava_admin')}catch(_){}SU=null;PW=null;ME=null;clearInterval(TIMER);clearInterval(RTIMER);loginView('กรุณาเข้าสู่ระบบอีกครั้ง')}
+let ACTX=null;function beep(){try{ACTX=ACTX||new (window.AudioContext||window.webkitAudioContext)();const t=ACTX.currentTime;[0,.25].forEach((d,i)=>{const o=ACTX.createOscillator(),g=ACTX.createGain();o.frequency.value=i?1046:784;o.connect(g);g.connect(ACTX.destination);g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.22);o.start(t+d);o.stop(t+d+.25)})}catch(_){}}
 
 // ---------- login ----------
-function loginView(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลังร้าน นาวาไบค์</h2><div class="upd">ดูออเดอร์จากเว็บ และอัปโหลดสต๊อก</div>
- <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password"><div class="err" id="lerr">${esc(msg||'')}</div><button class="btn" id="lgo" style="width:100%">เข้าสู่ระบบ</button></div>`;
+let STAFF=null,PICK='';
+function loginView(msg){$('app').innerHTML=`<div class="login" style="max-width:440px"><h2>🔒 หลังร้าน นาวาไบค์</h2><div class="upd">เลือกชื่อของคุณ แล้วใส่ PIN</div>
+ <div class="who-row" id="who"><span class="upd">กำลังโหลดรายชื่อ…</span></div>
+ <input id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off"><div class="err" id="lerr">${esc(msg||'')}</div>
+ <button class="btn" id="sgo" style="width:100%">เข้าสู่ระบบ</button>
+ <div style="margin-top:14px;text-align:center"><a href="#" id="old" class="upd">เข้าด้วยรหัสผ่านแอดมินเดิม</a></div></div>`;
+ const drawWho=()=>{$('who').innerHTML=STAFF.length?STAFF.map(s=>`<button data-n="${esc(s.name)}" class="${PICK==s.name?'on':''}">คุณ${esc(s.name)}<small>${esc(ROLE_T[s.role]||s.title)}</small></button>`).join(''):'<span class="err">ยังไม่มีรายชื่อพนักงาน</span>';
+  $('who').querySelectorAll('button').forEach(b=>b.onclick=()=>{PICK=b.dataset.n;drawWho();$('pin').focus()})};
+ (STAFF?Promise.resolve():fetch(API+'?a=staffnames').then(r=>r.json()).then(j=>{STAFF=j.staff||[]})).then(drawWho).catch(()=>{$('who').innerHTML='<span class="err">โหลดรายชื่อไม่ได้ ลองรีเฟรช</span>'});
+ const go=async()=>{const v=$('pin').value.trim();if(!PICK){$('lerr').textContent='เลือกชื่อก่อน';return}if(!v)return;$('sgo').disabled=true;$('lerr').style.color='#5a6270';$('lerr').textContent='กำลังตรวจสอบ…';
+  SU={u:PICK,pin:v};PW=null;
+  try{const r=await api({op:'login'});if(r.ok){ME=r.me;try{localStorage.setItem('nava_staff',JSON.stringify(SU))}catch(_){}beep();main()}else{SU=null;$('lerr').style.color='';$('lerr').textContent='PIN ไม่ถูกต้อง';$('sgo').disabled=false}}
+  catch(e){SU=null;$('lerr').style.color='';$('lerr').textContent='เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';$('sgo').disabled=false}};
+ $('sgo').onclick=go;$('pin').onkeydown=e=>{if(e.key=='Enter')go()};$('old').onclick=e=>{e.preventDefault();oldLogin(msg)}}
+function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลังร้าน นาวาไบค์</h2><div class="upd">รหัสผ่านแอดมินเดิม (ดูออเดอร์เว็บ และอัปโหลดสต๊อก)</div>
+ <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password"><div class="err" id="lerr">${esc(msg||'')}</div><button class="btn" id="lgo" style="width:100%">เข้าสู่ระบบ</button><div style="margin-top:14px;text-align:center"><a href="#" id="back" class="upd">← เข้าด้วยชื่อ + PIN</a></div></div>`;
+ $('back').onclick=e=>{e.preventDefault();loginView()};
  const go=async()=>{const v=$('pw').value;if(!v)return;$('lgo').disabled=true;$('lerr').style.color='#5a6270';$('lerr').textContent='กำลังตรวจสอบ…';PW=v;
-  try{const r=await api({op:'login'});if(r.ok){try{sessionStorage.setItem('nava_admin',v)}catch(_){}main()}else{PW=null;$('lerr').style.color='';$('lerr').textContent='รหัสผ่านไม่ถูกต้อง';$('lgo').disabled=false}}
+  SU=null;try{const r=await api({op:'login'});if(r.ok){ME={name:'แอดมิน',role:'admin'};try{sessionStorage.setItem('nava_admin',v)}catch(_){}main()}else{PW=null;$('lerr').style.color='';$('lerr').textContent='รหัสผ่านไม่ถูกต้อง';$('lgo').disabled=false}}
   catch(e){PW=null;$('lerr').style.color='';$('lerr').textContent='เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';$('lgo').disabled=false}};
  $('lgo').onclick=go;$('pw').onkeydown=e=>{if(e.key=='Enter')go()};setTimeout(()=>$('pw').focus(),50)}
 
 // ---------- shell ----------
-let TAB='orders';
-function main(){$('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์</h1><button id="out">ออกจากระบบ</button></header>
- <div class="tabs"><button data-t="orders">📋 ออเดอร์</button><button data-t="stock">📦 อัปโหลดสต๊อก</button></div><div class="wrap" id="wrap"></div>`;
- $('out').onclick=()=>{try{sessionStorage.removeItem('nava_admin')}catch(_){}PW=null;clearInterval(TIMER);loginView()};
- document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});show()}
-function show(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));TAB=='orders'?ordersView():stockView()}
+let TAB='';
+const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดสต๊อก'};
+function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','stock']:(r=='all'||r=='acct')?['reqs','orders','stock']:['reqs']}
+function main(){const T=myTabs();if(!T.includes(TAB))TAB=T[0];
+ $('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์ <span class="me">· คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1><button id="out">ออกจากระบบ</button></header>
+ <div class="tabs">${T.length>1?T.map(t=>`<button data-t="${t}">${TABS[t]}</button>`).join(''):''}</div><div class="wrap" id="wrap"></div>`;
+ $('out').onclick=()=>{try{sessionStorage.removeItem('nava_admin');localStorage.removeItem('nava_staff')}catch(_){}PW=null;SU=null;ME=null;clearInterval(TIMER);clearInterval(RTIMER);loginView()};
+ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});show();
+ if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000)}}
+function show(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));TAB=='orders'?ordersView():TAB=='stock'?stockView():reqsView()}
 
 // ---------- orders ----------
 let O=[],FIL='ใหม่',Q='',TY='',TIMER=null,LAST=0,BUSY={};
@@ -92,7 +157,7 @@ function ordersView(){$('wrap').innerHTML=`<div class="chips" id="chips"></div>
  <button class="btn o" id="rf">🔄 รีเฟรช</button><span class="upd" id="upd"></span></div><div id="list"><div class="empty">กำลังโหลดออเดอร์…</div></div>`;
  $('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;renderOrders()};$('ty').onchange=e=>{TY=e.target.value;renderOrders()};$('rf').onclick=()=>loadOrders(true);
  loadOrders(true);clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden)loadOrders()},60000)}
-async function loadOrders(force){try{const r=await api({op:'orders',days:60});if(!r.ok){if(r.err=='auth'){try{sessionStorage.removeItem('nava_admin')}catch(_){}clearInterval(TIMER);return loginView('กรุณาเข้าสู่ระบบอีกครั้ง')}throw 0}
+async function loadOrders(force){try{const r=await api({op:'orders',days:60});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   const newIds=r.orders.filter(o=>o.st=='ใหม่').map(o=>o.id);const before=O.filter(o=>o.st=='ใหม่').map(o=>o.id);
   O=r.orders;LAST=Date.now();renderOrders();
   if(!force&&newIds.some(i=>!before.includes(i))){try{new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=').play()}catch(_){}document.title='🔴 ออเดอร์ใหม่ · หลังร้าน'}
@@ -121,6 +186,162 @@ async function setSt(id,s){const o=O.find(x=>x.id==id);if(!o||o.st==s)return;if(
  try{const r=await api({op:'status',id,st:s});if(!r.ok)throw 0}catch(e){o.st=old;alert('บันทึกสถานะไม่สำเร็จ ลองใหม่อีกครั้ง')}
  delete BUSY[id];renderOrders()}
 
+// ---------- ใบเบิกหน้าร้าน Citybike ----------
+let R=[],RF='',RQ='',RTIMER=null,RLAST=0,RBUSY={},CAT=null,SEEN=null,DRAFT=null;
+const CO={nava:'นาวาไบค์',wan:'หวานรถพับ'};
+const isR=r=>ME&&(ME.role=='all'||ME.role==r);
+const live=x=>!x.no&&(x.got==null||x.got>0);
+const hasCo=(q,co)=>q.items.some(x=>x.co==co&&live(x));
+const needAcct=q=>q.st!='ยกเลิก'&&q.st!='รอจัดของ'&&((hasCo(q,'nava')&&!q.mv)||(hasCo(q,'wan')&&!q.bill));
+const RK={'รอจัดของ':0,'จัดของแล้ว':1,'รับของแล้ว':2,'ยกเลิก':3};
+const RFILTERS=[
+ ['รอจัดของ',q=>q.st=='รอจัดของ'],
+ ['จัดของแล้ว รอรับ',q=>q.st=='จัดของแล้ว'],
+ ['รอคีย์สต๊อกหน้าร้าน',q=>q.st=='รับของแล้ว'&&!q.key],
+ ['รอบัญชี (ย้ายคลัง/เปิดบิล)',needAcct],
+ ['เสร็จแล้ว',q=>q.st=='รับของแล้ว'&&q.key&&!needAcct(q)],
+ ['ยกเลิก',q=>q.st=='ยกเลิก'],
+ ['ทั้งหมด',()=>true]];
+function defFilter(){return ME.role=='pick'?'รอจัดของ':ME.role=='acct'?'รอบัญชี (ย้ายคลัง/เปิดบิล)':ME.role=='shop'?'จัดของแล้ว รอรับ':'รอจัดของ'}
+// อะไรที่ "ถึงตาฉัน" → ใช้ทำเสียง/ตัวเลขแจ้งเตือน
+function myTurn(q){const r=ME.role;return (r=='pick'||r=='all')&&q.st=='รอจัดของ'||(r=='shop'||r=='all')&&(q.st=='จัดของแล้ว'||(q.st=='รับของแล้ว'&&!q.key))||(r=='acct')&&needAcct(q)}
+
+function reqsView(){if(!RF)RF=defFilter();
+ $('wrap').innerHTML=`<div class="chips" id="rchips"></div>
+ <div class="bar"><input id="rq" placeholder="ค้นหา เลขที่ / ชื่อคน / รหัส / ชื่อสินค้า" value="${esc(RQ)}"><button class="btn o" id="rrf">🔄 รีเฟรช</button><span class="upd" id="rupd"></span></div>
+ <div id="rlist"><div class="empty">กำลังโหลดใบเบิก…</div></div>
+ ${isR('shop')?'<button class="btn fab" id="rnew">＋ สั่งของจากโกดัง</button>':''}`;
+ $('rq').oninput=e=>{RQ=e.target.value;renderReqs()};$('rrf').onclick=()=>loadReqs(true);
+ if($('rnew'))$('rnew').onclick=composer;
+ loadReqs(true)}
+async function loadReqs(force){try{const r=await api({op:'reqs',days:45});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
+  const mine=r.reqs.filter(myTurn).map(q=>q.id+'|'+q.st+'|'+(q.key?1:0));
+  if(SEEN&&!force&&mine.some(k=>!SEEN.includes(k)))beep();
+  SEEN=mine;R=r.reqs;RLAST=Date.now();renderReqs()}
+ catch(e){const u=$('rupd');if(u)u.textContent='โหลดไม่สำเร็จ จะลองใหม่อัตโนมัติ'}}
+const RSHOW={pick:['รอจัดของ','จัดของแล้ว รอรับ','ทั้งหมด'],shop:['รอจัดของ','จัดของแล้ว รอรับ','รอคีย์สต๊อกหน้าร้าน','เสร็จแล้ว','ยกเลิก','ทั้งหมด'],acct:['รอบัญชี (ย้ายคลัง/เปิดบิล)','รอจัดของ','จัดของแล้ว รอรับ','ยกเลิก','ทั้งหมด']};
+function renderReqs(){const turn=R.filter(myTurn).length;
+ document.title=(turn?`(${turn}) `:'')+'หลังร้าน · นาวาไบค์';
+ if(!$('rlist'))return;
+ $('rchips').innerHTML=RFILTERS.filter(([n])=>!RSHOW[ME.role]||RSHOW[ME.role].includes(n)).map(([n,f])=>{const c=R.filter(f).length;return `<button data-f="${esc(n)}" class="${RF==n?'on':''}">${esc(n)}${n=='ทั้งหมด'?'':(c?`<b>${c}</b>`:' (0)')}</button>`}).join('');
+ $('rchips').querySelectorAll('button').forEach(b=>b.onclick=()=>{RF=b.dataset.f;renderReqs()});
+ $('rupd').textContent=RLAST?'อัปเดต '+new Date(RLAST).toTimeString().slice(0,5)+' · รีเฟรชเองทุก 1 นาที':'';
+ const f=(RFILTERS.find(x=>x[0]==RF)||RFILTERS[6])[1],q=RQ.trim().toLowerCase();
+ const L=R.filter(f).filter(x=>!q||[x.id,x.by,x.note,x.pick&&x.pick.by,x.recv&&x.recv.by,...x.items.map(i=>i.c+' '+i.n)].join(' ').toLowerCase().includes(q));
+ if(!L.length){$('rlist').innerHTML=`<div class="empty">ไม่มีใบเบิกในหมวดนี้ 👍</div>`;return}
+ $('rlist').innerHTML='<div class="rgrid">'+L.map(cardHtml).join('')+'</div>';
+ bindCards()}
+
+function lineHtml(x,i,q,pickMode){
+ const nm=`<span class="nm">${x.c?`<code>${esc(x.c)}</code>`:''}${esc(x.n)}</span>`;
+ if(pickMode)return `<div class="ln" data-i="${i}">${nm}<span class="q">สั่ง ${x.q}</span>
+  <input class="gq" type="number" min="0" inputmode="numeric" value="${x.got!=null?x.got:x.q}" title="จัดได้">
+  <label class="nochk"><input type="checkbox" class="nochk-i" ${x.no?'checked':''}>ไม่มีของ</label></div>`;
+ let r=`<span class="q">× ${x.q}</span>`;
+ if(x.no)r=`<span class="q">× ${x.q}</span><span class="x">ไม่มีของ</span>`;
+ else if(x.got!=null&&x.got!==x.q)r=`<span class="q">สั่ง ${x.q} · จัดได้ <span style="color:#b45309">${x.got}</span></span>`;
+ return `<div class="ln ${x.no?'no':''}">${nm}${r}</div>`}
+
+function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจัดของ');
+ const grp=['nava','wan'].filter(co=>q.items.some(x=>x.co==co)).map(co=>{
+  const idx=q.items.map((x,i)=>[x,i]).filter(([x])=>x.co==co);
+  let acc='';
+  if(q.st!='รอจัดของ'&&q.st!='ยกเลิก'&&hasCo(q,co)){
+   if(co=='nava')acc=q.mv?`<span class="ok-s">✅ ย้ายคลัง 02→30 แล้ว</span> <span class="upd">${esc(q.mv.by)} ${tfmt(q.mv.t)}</span>${isR('acct')?` <a href="#" data-act="unmv" data-id="${esc(q.id)}" class="upd">แก้</a>`:''}`
+    :(isR('acct')?`<button class="btn navy" style="padding:5px 10px;font-size:13px" data-act="mv" data-id="${esc(q.id)}">ย้ายคลัง 02→30 แล้ว</button>`:'<span class="upd">⏳ รอบัญชีย้ายคลัง</span>');
+   else acc=q.bill?`<span class="ok-s">✅ เปิดบิลแล้ว ${esc(q.bill.no||'')}</span> <span class="upd">${esc(q.bill.by)} ${tfmt(q.bill.t)}</span>${isR('acct')?` <a href="#" data-act="unbill" data-id="${esc(q.id)}" class="upd">แก้</a>`:''}`
+    :(isR('acct')?`<span class="acc"><input placeholder="เลขที่บิล" data-billno="${esc(q.id)}"><button class="btn navy" style="padding:5px 10px;font-size:13px" data-act="bill" data-id="${esc(q.id)}">เปิดบิลแล้ว</button></span>`:'<span class="upd">⏳ รอบัญชีเปิดบิล</span>');
+  }
+  return `<div class="co"><h4><span><span class="tag ${co}">${CO[co]}</span> ${co=='nava'?'คลัง 02 → ย้ายไปคลัง 30':'คลัง 03 → เปิดบิลขาย'}</span>${acc}</h4>${idx.map(([x,i])=>lineHtml(x,i,q,pickMode)).join('')}</div>`}).join('');
+ const tl=[`สั่งโดย <b>คุณ${esc(q.by)}</b> ${tfmt(q.t)}`];
+ if(q.pick)tl.push(`จัดของโดย <b>คุณ${esc(q.pick.by)}</b> ${tfmt(q.pick.t)}${q.pick.note?' · '+esc(q.pick.note):''}`);
+ if(q.recv)tl.push(`รับของโดย <b>คุณ${esc(q.recv.by)}</b> ${tfmt(q.recv.t)}${q.recv.note?' · '+esc(q.recv.note):''}`);
+ if(q.key)tl.push(`คีย์สต๊อกหน้าร้านโดย <b>คุณ${esc(q.key.by)}</b> ${tfmt(q.key.t)}`);
+ if(q.cancel)tl.push(`ยกเลิกโดย <b>คุณ${esc(q.cancel.by)}</b> ${tfmt(q.cancel.t)}`);
+ const B=RBUSY[q.id]?'disabled':'';let acts='';
+ if(pickMode)acts=`<input class="pnote" placeholder="หมายเหตุถึงหน้าร้าน (ถ้ามี)" style="border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;width:100%">
+  <div class="acts"><button class="btn" data-act="pick" data-id="${esc(q.id)}" ${B}>✅ จัดของเสร็จแล้ว</button></div>`;
+ else if(q.st=='รอจัดของ'&&isR('shop'))acts=`<div class="acts"><button class="btn red" data-act="cancel" data-id="${esc(q.id)}" ${B}>ยกเลิกใบนี้</button></div>`;
+ if(q.st=='จัดของแล้ว'&&isR('pick'))acts+=`<div class="acts"><button class="btn o" data-act="repick" data-id="${esc(q.id)}" ${B}>✏️ แก้ไขการจัดของ</button></div>`;
+ if(q.st=='จัดของแล้ว'&&isR('shop'))acts+=`<input class="rnote" placeholder="ของไม่ครบ/มีปัญหา พิมพ์ไว้ตรงนี้ (ถ้ามี)" style="border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;width:100%">
+  <div class="acts"><button class="btn" data-act="recv" data-id="${esc(q.id)}" ${B}>📦 รับของเรียบร้อย</button></div>`;
+ if(q.st=='รับของแล้ว'&&isR('shop'))acts+=q.key?`<div class="acts"><button class="btn o" data-act="unkey" data-id="${esc(q.id)}" ${B}>↩️ ยังไม่ได้คีย์สต๊อก</button></div>`
+  :`<div class="acts"><button class="btn amb" data-act="key" data-id="${esc(q.id)}" ${B}>⌨️ คีย์สต๊อกเข้าระบบหน้าร้านแล้ว</button></div>`;
+ const keyTag=q.st=='รับของแล้ว'?(q.key?' <span class="stb r2">คีย์สต๊อกแล้ว</span>':' <span class="stb r1">ยังไม่คีย์สต๊อก</span>'):'';
+ return `<div class="rq r${k}" data-card="${esc(q.id)}"><div class="top"><span class="id">${esc(q.id)}</span><span class="t upd">${q.items.length} รายการ</span></div>
+  <div><span class="stb r${k}">${esc(q.st)}</span>${keyTag}</div>
+  ${q.note?`<div class="note" style="font-size:14px;background:#fff7e6;border-radius:8px;padding:6px 8px">📝 ${esc(q.note)}</div>`:''}
+  ${grp}<div class="tl">${tl.join('<br>')}</div>${acts}</div>`}
+
+let REPICK={};
+function bindCards(){
+ $('rlist').querySelectorAll('.nochk-i').forEach(c=>c.onchange=()=>{const g=c.closest('.ln').querySelector('.gq');g.disabled=c.checked;if(c.checked)g.value=0;else if(g.value=='0'){const q=R.find(x=>x.id==c.closest('[data-card]').dataset.card);g.value=q.items[+c.closest('.ln').dataset.i].q}});
+ $('rlist').querySelectorAll('.gq').forEach(g=>{const c=g.closest('.ln').querySelector('.nochk-i');if(c&&c.checked)g.disabled=true});
+ $('rlist').querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{e.preventDefault();doAct(b.dataset.id,b.dataset.act,b)})}
+async function doAct(id,act,btn){const q=R.find(x=>x.id==id);if(!q)return;const card=btn.closest('[data-card]');const o={op:'reqact',id,act};
+ if(act=='repick'){q.st='รอจัดของ';RF='รอจัดของ';renderReqs();return}
+ if(act=='cancel'&&!confirm(`ยกเลิกใบเบิก ${id} ?`))return;
+ if(act=='pick'){o.lines=[...card.querySelectorAll('.ln[data-i]')].map(l=>({got:Number(l.querySelector('.gq').value),no:l.querySelector('.nochk-i').checked}));
+  const n=o.lines.filter(l=>l.no||!l.got).length;o.note=(card.querySelector('.pnote')||{}).value||'';
+  if(!confirm(`ยืนยันจัดของใบ ${id} เสร็จแล้ว?${n?`\n(ไม่มีของ ${n} รายการ)`:''}`))return}
+ if(act=='recv'){o.note=(card.querySelector('.rnote')||{}).value||'';if(!confirm(`ยืนยันรับของใบ ${id} เรียบร้อย?\nระบบจะบันทึกว่าคุณ${ME.name}เป็นคนรับ`))return}
+ if(act=='bill'){o.no=(card.querySelector('[data-billno]')||{}).value||'';if(!o.no&&!confirm('ยังไม่ได้ใส่เลขที่บิล จะบันทึกเลยไหม?'))return}
+ if((act=='unmv'||act=='unbill')&&!confirm('ยกเลิกสถานะนี้?'))return;
+ RBUSY[id]=1;btn.disabled=true;
+ try{const r=await api(o);if(!r.ok){if(r.err=='auth')return authFail();alert(r.msg||'บันทึกไม่สำเร็จ');delete RBUSY[id];return loadReqs(true)}
+  const i=R.findIndex(x=>x.id==id);R[i]=r.req;delete RBUSY[id];if(act=='recv')RF='รอคีย์สต๊อกหน้าร้าน';SEEN=R.filter(myTurn).map(q=>q.id+'|'+q.st+'|'+(q.key?1:0));renderReqs()}
+ catch(e){delete RBUSY[id];alert('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง');renderReqs()}}
+
+// ---- หน้าสั่งของ (หน้าร้าน) ----
+function loadDraft(){try{DRAFT=JSON.parse(localStorage.getItem('cb_draft_'+ME.name)||'null')}catch(_){}DRAFT=DRAFT||{items:[],note:''}}
+function saveDraft(){try{localStorage.setItem('cb_draft_'+ME.name,JSON.stringify(DRAFT))}catch(_){}}
+let CQ='',CCO='';
+async function composer(){loadDraft();
+ const el=document.createElement('div');el.className='sheet';el.id='comp';el.innerHTML=`<div class="pn">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h3>🏪 สั่งของจากโกดัง</h3><button class="btn o" id="cx">ปิด</button></div>
+  <div class="bar" style="margin:6px 0"><input id="cq" placeholder="พิมพ์รหัส หรือชื่อสินค้า เช่น DHO, ยางใน 20, K3" value="${esc(CQ)}">
+   <span class="seg" id="cco"><button data-c="">ทั้งหมด</button><button data-c="nava">นาวาไบค์</button><button data-c="wan">หวานรถพับ</button></span></div>
+  <div class="upd" id="cdate"></div><div class="res" id="cres"><div class="empty">กำลังโหลดรายการสินค้า…</div></div>
+  <details style="margin:6px 0"><summary class="upd" style="cursor:pointer">➕ เพิ่มของที่ไม่มีในรายการ</summary>
+   <div class="bar" style="margin-top:6px"><input id="fn" placeholder="ชื่อสินค้า"><select id="fco" style="flex:0 0 130px"><option value="nava">นาวาไบค์</option><option value="wan">หวานรถพับ</option></select>
+   <input id="fq" type="number" min="1" value="1" style="flex:0 0 70px;min-width:70px"><button class="btn o" id="fadd">เพิ่ม</button></div></details>
+  <h3 style="margin-top:10px">รายการที่จะสั่ง <span class="upd" id="ccount"></span></h3><div class="cartl" id="ccart"></div>
+  <input id="cnote" placeholder="หมายเหตุ (ถ้ามี) เช่น ด่วน ลูกค้ารอ" value="${esc(DRAFT.note||'')}" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin-top:8px">
+  <div class="err" id="cerr"></div><button class="btn" id="csend" style="width:100%;padding:13px;font-size:16px">ส่งใบเบิกให้คนจัดของ</button></div>`;
+ document.body.appendChild(el);
+ $('cx').onclick=()=>el.remove();el.onclick=e=>{if(e.target===el)el.remove()};
+ $('cq').oninput=e=>{CQ=e.target.value;drawRes()};
+ $('cco').querySelectorAll('button').forEach(b=>b.onclick=()=>{CCO=b.dataset.c;drawRes()});
+ $('cnote').oninput=e=>{DRAFT.note=e.target.value;saveDraft()};
+ $('fadd').onclick=()=>{const n=$('fn').value.trim();if(!n)return;addItem({c:'',n,co:$('fco').value},Math.max(1,+$('fq').value||1));$('fn').value='';$('fq').value=1};
+ $('csend').onclick=sendReq;drawCart();
+ try{if(!CAT){const r=await api({op:'catalog'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}CAT=r.cat}}catch(e){$('cres').innerHTML='<div class="empty">โหลดรายการสินค้าไม่ได้ ลองปิดแล้วเปิดใหม่</div>';return}
+ const d=[CAT.nava?'นาวาไบค์ ณ '+CAT.nava.d:'',CAT.wan?'หวานรถพับ ณ '+CAT.wan.d:''].filter(String);
+ $('cdate').textContent=d.length?'สต๊อกโกดัง · '+d.join(' · '):'ยังไม่มีข้อมูลสต๊อก — ให้คุณเปิ้ลอัปโหลดไฟล์สต๊อก Express ในหน้าหลังร้านก่อน (ระหว่างนี้เพิ่มของเองได้ที่ ➕)';
+ drawRes();setTimeout(()=>$('cq').focus(),50)}
+function allItems(){const out=[];['nava','wan'].forEach(co=>{(CAT&&CAT[co]&&CAT[co].items||[]).forEach(x=>out.push({c:x[0],n:x[1],s:x[2],co}))});return out}
+function drawRes(){if(!$('cres'))return;$('cco').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c==CCO));
+ if(!CAT)return;const words=CQ.trim().toLowerCase().split(/\s+/).filter(String);
+ const L=allItems().filter(x=>(!CCO||x.co==CCO)&&words.every(w=>(x.c+' '+x.n).toLowerCase().includes(w)));
+ if(!words.length&&!CCO){$('cres').innerHTML=`<div class="empty" style="padding:16px">พิมพ์ค้นหาสินค้า (มีทั้งหมด ${allItems().length.toLocaleString()} รายการ)</div>`;return}
+ if(!L.length){$('cres').innerHTML='<div class="empty" style="padding:16px">ไม่พบสินค้า ลองคำอื่น หรือกด ➕ เพิ่มของที่ไม่มีในรายการ</div>';return}
+ $('cres').innerHTML=L.slice(0,60).map((x,i)=>{const inC=DRAFT.items.find(y=>y.c==x.c&&y.co==x.co);
+  return `<div class="ri"><span class="tag ${x.co}">${x.co=='nava'?'นาวา':'หวาน'}</span><span class="nm"><code>${esc(x.c)}</code>${esc(x.n)}</span><span class="sq">คงเหลือ ${x.s}</span><button data-k="${i}" class="${inC?'in':''}">${inC?inC.q:'+'}</button></div>`}).join('')+(L.length>60?`<div class="upd" style="padding:8px 10px">แสดง 60 จาก ${L.length} รายการ พิมพ์เพิ่มเพื่อหาให้แคบลง</div>`:'');
+ $('cres').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.k];addItem({c:x.c,n:x.n,co:x.co},1)})}
+function addItem(it,n){const f=DRAFT.items.find(y=>y.c==it.c&&y.n==it.n&&y.co==it.co);if(f)f.q+=n;else DRAFT.items.push(Object.assign({q:n},it));saveDraft();drawCart();drawRes()}
+function drawCart(){const C=DRAFT.items;$('ccount').textContent=C.length?`(${C.length} รายการ · ${C.reduce((a,x)=>a+x.q,0)} ชิ้น)`:'';
+ $('ccart').innerHTML=C.length?C.map((x,i)=>`<div class="ri"><span class="tag ${x.co}">${x.co=='nava'?'นาวา':'หวาน'}</span><span class="nm">${x.c?`<code>${esc(x.c)}</code>`:''}${esc(x.n)}</span>
+  <button data-m="${i}">−</button><input data-q="${i}" type="number" min="0" inputmode="numeric" value="${x.q}"><button data-p="${i}">+</button></div>`).join(''):'<div class="upd" style="padding:6px 0">ยังไม่ได้เลือกสินค้า</div>';
+ const set=(i,v)=>{v=Math.max(0,Math.round(v)||0);if(!v)C.splice(i,1);else C[i].q=v;saveDraft();drawCart();drawRes()};
+ $('ccart').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>set(+b.dataset.m,C[+b.dataset.m].q-1));
+ $('ccart').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>set(+b.dataset.p,C[+b.dataset.p].q+1));
+ $('ccart').querySelectorAll('[data-q]').forEach(b=>b.onchange=()=>set(+b.dataset.q,+b.value))}
+async function sendReq(){if(!DRAFT.items.length){$('cerr').textContent='ยังไม่ได้เลือกสินค้า';return}
+ const b=$('csend');b.disabled=true;b.textContent='กำลังส่ง…';$('cerr').textContent='';
+ try{const r=await api({op:'reqnew',items:DRAFT.items,note:DRAFT.note});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
+  DRAFT={items:[],note:''};saveDraft();$('comp').remove();R.unshift(r.req);RF='รอจัดของ';renderReqs();alert(`ส่งใบเบิก ${r.req.id} แล้ว คุณมึด/คุณเนจะเห็นในหน้าจัดของ`)}
+ catch(e){b.disabled=false;b.textContent='ส่งใบเบิกให้คนจัดของ';$('cerr').textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (รายการยังอยู่ ไม่หาย)'}}
+
 // ---------- stock upload ----------
 let PROD=null,CM=null,CUR=null,FILES=[],CHG=null,DONE='';
 async function ensureData(){if(!PROD){const [a,c,s]=await Promise.all([fetch('all.json').then(r=>r.json()),fetch('codemap.json').then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{},d:{}}))]);PROD=a;CM=c;CUR=s}}
@@ -138,10 +359,11 @@ function parseExpress(text){const lines=text.split(/\r?\n/);const head=(lines[0]
  if(!/สินค้าคงเหลือ/.test(head))return{err:'ไม่ใช่ไฟล์ "สินค้าคงเหลือ แยกตามคลังสินค้า"'};
  const src=/หวาน/.test(lines[0])?'wan':/นาวาไบค์/.test(lines[0])?'nava':null;if(!src)return{err:'ไม่รู้ว่าเป็นไฟล์ของบริษัทไหน'};
  const asof=((lines[1]||'').match(/ณ วันที่\s*([^"]+)/)||[])[1]||'';
- let wh=null;const st={},seen=new Set();let n=0;
+ let wh=null;const st={},nm={},seen=new Set();let n=0;
  for(const ln of lines){let m=ln.match(/^"","(\d\d)","/);if(m){wh=m[1];continue}
-  m=ln.match(/^"","","","([^"]+)",".*?",(?:"",){5}(-?\d+),/);if(m&&wh){const k=wh+'|'+m[1].trim()+'|'+m[2];if(seen.has(k))continue;seen.add(k);const c=m[1].trim();(st[wh]=st[wh]||{})[c]=(st[wh][c]||0)+Number(m[2]);n++}}
- return{src,asof:asof.replace(/\s+/g,' ').trim(),st,n}}
+  m=ln.match(/^"","","","([^"]+)","(.*?)",(?:"",){5}(-?\d+),/);if(m&&wh){const k=wh+'|'+m[1].trim()+'|'+m[3];if(seen.has(k))continue;seen.add(k);const c=m[1].trim();(st[wh]=st[wh]||{})[c]=(st[wh][c]||0)+Number(m[3]);(nm[c]=nm[c]||m[2].replace(/""/g,'"').trim());n++}}
+ const cw=src=='nava'?'02':'03',items=Object.keys(st[cw]||{}).filter(c=>st[cw][c]>0).sort().map(c=>[c,nm[c]||'',st[cw][c]]);
+ return{src,asof:asof.replace(/\s+/g,' ').trim(),st,n,items}}
 async function addFiles(fl){for(const f of fl){const p=parseExpress(decode(await f.arrayBuffer()));p.name=f.name;FILES=FILES.filter(x=>x.src!=p.src||p.err);FILES.push(p)}CHG=null;renderFiles()}
 function renderFiles(){if(!$('files'))return;$('files').innerHTML=FILES.map((f,i)=>`<div class="fi">${f.err?`❌ <span>${esc(f.name)} — ${esc(f.err)}</span>`:`✅ <span><b>${f.src=='wan'?'หวานรถพับ':'นาวาไบค์'}</b> · สต๊อก ณ ${esc(f.asof)} · ${f.n} รายการ</span>`}<a href="#" class="x" data-rm="${i}">ลบ</a></div>`).join('');
  $('files').querySelectorAll('[data-rm]').forEach(a=>a.onclick=e=>{e.preventDefault();FILES.splice(+a.dataset.rm,1);CHG=null;renderFiles()});
@@ -158,11 +380,14 @@ function renderFiles(){if(!$('files'))return;$('files').innerHTML=FILES.map((f,i
  $('go').onclick=upload}
 async function upload(){if(!CHG)return;const b=$('go');b.disabled=true;b.textContent='กำลังอัปเดต…';
  try{for(const f of CHG.ok){const s={};const srcOf=c=>/^(DHO|LP-|GPRO|OG-|TUBE-KEN)/.test(c)?'wan':'nava';for(const k in CHG.out)if(srcOf(CM.m[k][0])==f.src)s[k]=CHG.out[k];
-   const r=await api({op:'stock',src:f.src,d:f.asof,s});if(!r.ok){if(r.err=='auth')return loginView('กรุณาเข้าสู่ระบบอีกครั้ง');throw 0}CUR=r.stock}
-  FILES=[];CHG=null;DONE='✅ อัปเดตสต๊อกขึ้นเว็บแล้ว ลูกค้าจะเห็นสต๊อกใหม่ภายในไม่กี่นาที';stockView()}
+   const r=await api({op:'stock',src:f.src,d:f.asof,s});if(!r.ok){if(r.err=='auth')return authFail();throw 0}CUR=r.stock;
+   if(f.items&&f.items.length)await api({op:'catsave',src:f.src,d:f.asof,items:f.items}).catch(()=>{})}
+  FILES=[];CHG=null;CAT=null;DONE='✅ อัปเดตสต๊อกขึ้นเว็บแล้ว ลูกค้าจะเห็นสต๊อกใหม่ภายในไม่กี่นาที · รายการให้หน้าร้านเลือกเบิกก็อัปเดตแล้ว';stockView()}
  catch(e){b.disabled=false;b.textContent='⬆️ อัปเดตขึ้นเว็บ';alert('อัปเดตไม่สำเร็จ ลองใหม่อีกครั้ง')}}
 
-PW?api({op:'login'}).then(r=>r.ok?main():loginView()).catch(()=>loginView('เชื่อมต่อไม่ได้ ลองรีเฟรช')):loginView();
+if(SU)api({op:'login'}).then(r=>{if(r.ok){ME=r.me;main()}else{SU=null;try{localStorage.removeItem('nava_staff')}catch(_){}loginView()}}).catch(()=>loginView('เชื่อมต่อไม่ได้ ลองรีเฟรช'));
+else if(PW)api({op:'login'}).then(r=>{if(r.ok){ME={name:'แอดมิน',role:'admin'};main()}else loginView()}).catch(()=>loginView('เชื่อมต่อไม่ได้ ลองรีเฟรช'));
+else loginView();
 </script>
 </body>
 </html>
