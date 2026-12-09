@@ -38,6 +38,12 @@ details.alt{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}de
 .rb .goal{background:#fff7e6;border-radius:10px;padding:10px 12px;font-weight:600;color:#b45309;margin:8px 0}
 .rb .ok{background:#e8f6ee;color:#008c45}
 .rb table{width:100%;font-size:13px;border-collapse:collapse;margin-top:8px}.rb td{padding:4px 0;border-top:1px solid #eef1f5}.rb td:last-child{text-align:right}
+.mo .it{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.mo .it .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.mo .it .id{font-weight:700;color:#0b2a5b}
+.mo .it .d{color:#5a6270;font-size:13px}.mo .st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-top:4px}
+.mo .s0{background:#fff1e6;color:#c2410c}.mo .s1{background:#e7efff;color:#1d4ed8}.mo .s2{background:#e8f6ee;color:#008c45}.mo .s3{background:#eef1f5;color:#6b7280}
+.mo .steps{display:flex;gap:4px;margin-top:8px;font-size:12px;color:#9aa3af}.mo .steps span{flex:1;text-align:center;border-top:4px solid #e3e7ee;padding-top:4px}.mo .steps span.on{border-color:#008c45;color:#008c45;font-weight:600}
+.mo details{margin-top:6px}.mo details summary{cursor:pointer;color:#0b2a5b;font-size:14px}.mo pre{white-space:pre-wrap;font:inherit;font-size:13px;background:#f4f6fa;border-radius:8px;padding:8px;margin:6px 0 0}
 .rcart{font-size:13px;color:#b45309;background:#fff7e6;border-radius:8px;padding:6px 10px;margin:6px 0}
 .lg input{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:18px;letter-spacing:2px;text-transform:uppercase}
 .gtabs{display:flex;gap:8px;max-width:1200px;margin:12px auto 0}
@@ -240,6 +246,7 @@ main{max-width:none;margin:0;padding:14px 0}
   </details>
   <div class="acts"><button class="btn o" id="close">กลับไปเลือกสินค้า</button><button class="btn o" id="clear">ล้างออเดอร์</button></div>
 </div></div>
+<div class="lg mo" id="mo"><div class="bx" id="mox"></div></div>
 <div class="lg rb" id="rb"><div class="bx" id="rbx"></div></div>
 <div class="lg" id="lg"><div class="bx"><h2>🔑 สำหรับร้านค้าตัวแทน</h2><div class="note" style="margin-top:0">ใส่รหัสร้านที่ได้รับจากนาวาไบค์ เพื่อดูราคาส่งและสั่งสินค้าแบบร้านค้า (ใส่ครั้งเดียว เครื่องนี้จะจำไว้)</div><input id="code" autocomplete="off" placeholder="รหัสร้าน" aria-label="รหัสร้าน"><div class="msg" id="lmsg"></div><div class="acts"><button class="btn g" id="lgo" style="background:var(--green)">เข้าสู่ระบบ</button><button class="btn o" id="lx">ยกเลิก</button></div></div></div>
 <div class="viewer" id="viewer"><button class="vx" id="vx" aria-label="ปิด">✕</button><div class="vtitle" id="vtitle"></div><div class="track" id="track"></div><button class="vnav vp" id="vp" aria-label="ก่อนหน้า">‹</button><button class="vnav vn" id="vn" aria-label="ถัดไป">›</button><div class="vcount" id="vcount"></div></div>
@@ -380,6 +387,23 @@ $('copy').onclick=async()=>{if(!$('shop').value.trim()){$('msg').style.color='#e
   try{await navigator.clipboard.writeText(orderText());logOrder('คัดลอก');$('msg').style.color='#008c45';$('msg').textContent='คัดลอกแล้ว นำไปวางในแชท LINE ได้เลย'}catch(err){$('msg').style.color='#e2231a';$('msg').textContent='คัดลอกไม่ได้ ลองกด "ส่งออเดอร์ทาง LINE" แทน'}};
 $('clear').onclick=()=>{cart={};save();render();sheet()};
 let SENDING=false;
+function myKey(){if(DEALER)return DEALER.ck;let k='';try{k=localStorage.getItem('nava_rk')||'';if(!k){k='r'+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('nava_rk',k)}}catch(_){k=''}return k}
+function myHist(){try{return JSON.parse(localStorage.getItem(K('nava_orders'))||'[]')}catch(_){return[]}}
+const OST={'ใหม่':['ได้รับออเดอร์แล้ว · รอเปิดบิล',0],'เปิดบิลแล้ว':['เปิดบิลแล้ว · รอส่งของ',1],'ส่งของแล้ว':['ส่งของแล้ว',2],'ยกเลิก':['ยกเลิกแล้ว',3]};
+function moRender(L,note){const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];const dt=ms=>{const d=new Date(ms);return `${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear()+543} · ${d.toTimeString().slice(0,5)}`};
+ const esc=x=>String(x??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ let h=`<h2>📋 ออเดอร์ของฉัน</h2><div class="note" style="margin:0">${DEALER?'ร้าน '+DEALER.shop+' · ':''}ออเดอร์ที่ส่งผ่านเว็บ ย้อนหลัง 30 รายการล่าสุด</div>`;
+ if(note)h+=`<div class="note" style="color:#c2410c">${note}</div>`;
+ if(!L.length)h+='<div class="note" style="text-align:center;padding:24px 0">ยังไม่มีออเดอร์ที่ส่งผ่านเว็บ</div>';
+ h+=L.map(o=>{const st=OST[o.st]||null,k=st?st[1]:-1;return `<div class="it"><div class="h"><span class="id">${esc(o.id)}</span><span class="d">${dt(o.t)}</span></div>
+  <div>${o.n||''} ชิ้น · <b>${fmt(o.s??o.sum??0)}</b></div>
+  ${st?`<span class="st s${k}">${st[0]}</span>${k<3?`<div class="steps"><span class="on">ได้รับออเดอร์</span><span class="${k>=1?'on':''}">เปิดบิล</span><span class="${k>=2?'on':''}">ส่งของ</span></div>`:''}`:'<span class="st s3">เช็กสถานะไม่ได้ตอนนี้</span>'}
+  ${o.items?`<details><summary>ดูรายการสินค้า</summary><pre>${esc(o.items)}</pre></details>`:''}</div>`}).join('');
+ $('mox').innerHTML=h+'<button class="btn g" id="moc" style="margin-top:14px;width:100%">ปิด</button>'}
+async function openMy(){$('mo').classList.add('on');const loc=myHist();moRender(loc,'กำลังโหลดสถานะล่าสุด…');logv('ดูออเดอร์ของฉัน','');
+ try{const k=myKey();if(!k)throw 0;const r=await fetch(LOGURL+'?a=myorders&k='+encodeURIComponent(k)).then(x=>x.json());if(!r||!Array.isArray(r.orders))throw 0;
+  const M={};r.orders.forEach(o=>M[o.id]=o);const L=r.orders.slice();loc.forEach(o=>{if(!M[o.id])L.push(o)});L.sort((a,b)=>b.t-a.t);moRender(L.slice(0,30))}
+ catch(e){moRender(loc,'เช็กสถานะล่าสุดไม่ได้ (อินเทอร์เน็ตอาจมีปัญหา) แสดงจากเครื่องนี้แทน')}}
 function smsg(t){$('msg').style.color='#e2231a';$('msg').innerHTML=t}
 $('send').onclick=async()=>{if(SENDING)return;const L=lines();if(!L.length){smsg('ยังไม่ได้เลือกสินค้า');return}
  const shop=$('shop').value.trim(),w=$('who').value.trim();
@@ -387,12 +411,12 @@ $('send').onclick=async()=>{if(SENDING)return;const L=lines();if(!L.length){smsg
  if(!DEALER&&!w){smsg('กรุณาใส่เบอร์โทรหรือ LINE ID เพื่อให้ร้านติดต่อกลับ');$('who').focus();return}
  SENDING=true;const b=$('send');b.disabled=true;b.textContent='กำลังส่งออเดอร์…';$('msg').textContent='';
  const {c,s}=totals(),text=orderText();
- try{const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'order',type:DEALER?'ร้านค้า':'ลูกค้าปลีก',code:DEALER?DEALER.shop:'',shop,who:w,n:c,t:s,items:text.split('\n').slice(DEALER?5:4).join('\n'),note:$('note').value.trim(),text,data:JSON.stringify(cart),v:DEV,k:DEALER?DEALER.ck:''})}).then(x=>x.json());
+ try{const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'order',type:DEALER?'ร้านค้า':'ลูกค้าปลีก',code:DEALER?DEALER.shop:'',shop,who:w,n:c,t:s,items:text.split('\n').slice(DEALER?5:4).join('\n'),note:$('note').value.trim(),text,data:JSON.stringify(cart),v:DEV,k:myKey()})}).then(x=>x.json());
   if(!r||!r.ok||!r.id)throw new Error('fail');
   logOrder('ส่งในเว็บ '+r.id);
-  try{const H=JSON.parse(localStorage.getItem(K('nava_orders'))||'[]');H.unshift({id:r.id,t:Date.now(),n:c,s});localStorage.setItem(K('nava_orders'),JSON.stringify(H.slice(0,20)))}catch(_){}
+  try{const H=JSON.parse(localStorage.getItem(K('nava_orders'))||'[]');H.unshift({id:r.id,t:Date.now(),n:c,s,items:text.split('\n').slice(DEALER?5:4).join('\n'),st:'ใหม่'});localStorage.setItem(K('nava_orders'),JSON.stringify(H.slice(0,20)))}catch(_){}
   cart={};$('note').value='';save();render();sheet();
-  $('msg').style.color='';$('msg').innerHTML=`<div class="okbox">✅ ส่งออเดอร์ถึงนาวาไบค์แล้ว<br>เลขออเดอร์ <b class="id">${r.id}</b><br>${DEALER?'นาวาไบค์จะเปิดบิลและแจ้งกลับทาง LINE ของร้าน':'ทางร้านจะติดต่อกลับทางเบอร์/LINE ที่ให้ไว้ เพื่อยืนยันออเดอร์'}</div>`;
+  $('msg').style.color='';$('msg').innerHTML=`<div class="okbox">✅ ส่งออเดอร์ถึงนาวาไบค์แล้ว<br>เลขออเดอร์ <b class="id">${r.id}</b><br>${DEALER?'นาวาไบค์จะเปิดบิลและแจ้งกลับทาง LINE ของร้าน':'ทางร้านจะติดต่อกลับทางเบอร์/LINE ที่ให้ไว้ เพื่อยืนยันออเดอร์'}<br><a href="#" id="mylink" style="color:#065f35;font-weight:700">📋 ดูสถานะออเดอร์</a></div>`;acctUI();
  }catch(e){smsg('ส่งออเดอร์ไม่สำเร็จ (อินเทอร์เน็ตอาจมีปัญหา) ลองกดอีกครั้ง หรือส่งทาง LINE ด้านล่างแทนได้');$('alt').open=true}
  finally{SENDING=false;b.disabled=false;b.textContent='✅ ส่งออเดอร์ถึงนาวาไบค์'}};
 function applyStock(o){if(!o||!o.s)return;const B={};for(const p of P)B[p.id]=p;for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v&&p.v[i])p.v[i][1]=o.s[k]}if(o.d&&o.d.nava)$('asof').textContent=o.d.nava;render()}
@@ -446,9 +470,12 @@ $('sbtn').onclick=()=>{const st=$('stick');st.classList.toggle('sopen');if(st.cl
 function modeUI(){if(DESK){$('line').textContent='📋 คัดลอกออเดอร์ไปส่งทาง LINE';$('copy').style.display='none'}const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DESK?'<b>💻 คุณกำลังสั่งจากคอมพิวเตอร์</b><br>ระบบส่งออเดอร์เข้า LINE ให้อัตโนมัติไม่ได้ ต้องส่งเองตามนี้:<br>1. กดปุ่ม "คัดลอกออเดอร์ไปส่งทาง LINE" ด้านบน<br>2. เปิดโปรแกรม LINE บนคอม (หรือในมือถือ) เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b> (ถ้ายังไม่ได้แอด ให้ค้นหาไอดี @navabike แล้วแอดก่อน)')+'<br>3. กด Ctrl+V (Mac: ⌘+V) เพื่อวางข้อความ แล้วกดส่ง':DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
  document.querySelectorAll('.pl').forEach(e=>e.textContent=DEALER?'ราคาส่ง':'ราคาปลีก');
  $('shoplab').textContent=DEALER?'ชื่อร้าน':'ชื่อลูกค้า';$('wholab').textContent=DEALER?'ชื่อผู้สั่ง / เบอร์โทร':'เบอร์โทร / LINE ID *';
- $('acct').innerHTML=DEALER?`<span class="who">✅ ร้าน ${DEALER.shop} · เห็นราคาส่ง</span>${DEALER.r?'<button class="rbtn" id="rbo">🎯 ยอด rebate</button>':''}<button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">🔑 ร้านค้าตัวแทน ใส่รหัสดูราคาส่ง</button>`}
+ acctUI()}
+function acctUI(){const my=(DEALER||myHist().length)?'<button class="rbtn" id="myo">📋 ออเดอร์ของฉัน</button>':'';$('acct').innerHTML=DEALER?`<span class="who">✅ ร้าน ${DEALER.shop} · เห็นราคาส่ง</span>${DEALER.r?'<button class="rbtn" id="rbo">🎯 ยอด rebate</button>':''}${my}<button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">🔑 ร้านค้าตัวแทน ใส่รหัสดูราคาส่ง</button>${my}`}
 document.addEventListener('click',e=>{if(e.target.id=='lin'){$('lg').classList.add('on');$('lmsg').textContent='';setTimeout(()=>$('code').focus(),50)}
  if(e.target.id=='lout'){logout()} if(e.target.id=='lx'||e.target.id=='lg')$('lg').classList.remove('on');
+ if(e.target.id=='myo'||e.target.id=='mylink'){e.preventDefault();if(e.target.id=='mylink')$('sheet').classList.remove('on');openMy()}
+ if(e.target.id=='moc'||e.target.id=='mo')$('mo').classList.remove('on');
  if(e.target.id=='rbo'){$('rbx').innerHTML=rebHTML()+'<button class="btn g" id="rbc" style="margin-top:12px;width:100%">ปิด</button>';$('rb').classList.add('on');logv('ดู rebate','')}
  if(e.target.id=='rbc'||e.target.id=='rb')$('rb').classList.remove('on')});
 async function doLogin(){$('lmsg').style.color='#5a6270';$('lmsg').textContent='กำลังตรวจสอบ…';
