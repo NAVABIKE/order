@@ -74,6 +74,7 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .ln.no .nm{text-decoration:line-through;color:#9aa1ad}.ln .x{color:var(--red);font-weight:700;font-size:12.5px;white-space:nowrap}
 .ln .gq{width:58px;border:1px solid var(--line);border-radius:8px;padding:5px;font:inherit;text-align:center}
 .ln label.nochk{font-size:12.5px;white-space:nowrap;display:flex;gap:4px;align-items:center;color:var(--red)}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}.ppl span{background:#eef3ff;border:1px solid #cfdcf5;border-radius:999px;padding:3px 10px;font-size:14px;color:#1c2430}.ppl span b{font-weight:700}.ppl span small{color:var(--mut);font-size:12px;margin-left:4px}.ppl span.wait{background:#fff;border-style:dashed;color:var(--mut)}.ppl span.cx{background:#fdecec;border-color:#f5c2c2}
 .tl{font-size:13px;color:var(--mut);line-height:1.6}.tl b{color:#1c2430;font-weight:600}
 .acts{display:flex;gap:6px;flex-wrap:wrap}.acts .btn{flex:1;padding:9px 10px;font-size:14px}
 .btn.red{background:#fff;color:var(--red);border:1px solid #f3c2bf}.btn.amb{background:#f59e0b}.btn.navy{background:var(--navy)}
@@ -282,6 +283,12 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจ
  if(q.recv)tl.push(`รับของโดย <b>คุณ${esc(q.recv.by)}</b> ${tfmt(q.recv.t)}${q.recv.note?' · '+esc(q.recv.note):''}`);
  if(q.key)tl.push(`คีย์สต๊อกหน้าร้านโดย <b>คุณ${esc(q.key.by)}</b> ${tfmt(q.key.t)}`);
  if(q.cancel)tl.push(`ยกเลิกโดย <b>คุณ${esc(q.cancel.by)}</b> ${tfmt(q.cancel.t)}`);
+ const P=[['🛒 สั่ง',{by:q.by,t:q.t}],['📦 จัด',q.pick],['✅ รับ',q.recv],['⌨️ คีย์',q.key]];
+ let ppl=P.map(([l,v])=>v&&v.by?`<span>${l} <b>คุณ${esc(v.by)}</b><small>${tfmt(v.t)}</small></span>`:'');
+ if(q.cancel)ppl.push(`<span class="cx">✖ ยกเลิก <b>คุณ${esc(q.cancel.by)}</b><small>${tfmt(q.cancel.t)}</small></span>`);
+ else if(!q.pick)ppl.push('<span class="wait">📦 รอคนจัดของ</span>');
+ else if(!q.recv)ppl.push('<span class="wait">✅ รอหน้าร้านรับของ</span>');
+ const pplH=`<div class="ppl">${ppl.join('')}</div>`;
  const B=RBUSY[q.id]?'disabled':'';let acts='';
  if(pickMode)acts=`<input class="pnote" placeholder="หมายเหตุถึงหน้าร้าน (ถ้ามี)" style="border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;width:100%">
   <div class="pkc" data-pkc="${esc(q.id)}">${pkText(q)}</div><div class="acts"><button class="btn" data-act="pick" data-id="${esc(q.id)}" ${B}>✅ จัดของเสร็จแล้ว</button></div>`;
@@ -294,6 +301,7 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจ
  const keyTag=q.st=='รับของแล้ว'?(q.key?' <span class="stb r2">คีย์สต๊อกแล้ว</span>':' <span class="stb r1">ยังไม่คีย์สต๊อก</span>'):'';
  return `<div class="rq r${k}" data-card="${esc(q.id)}"><div class="top"><span class="id">${esc(q.id)}</span><span class="t upd">${q.items.length} รายการ</span></div>
   <div><span class="stb r${k}">${esc(q.st)}</span>${keyTag}</div>
+  ${pplH}
   ${q.note?`<div class="note" style="font-size:14px;background:#fff7e6;border-radius:8px;padding:6px 8px">📝 ${esc(q.note)}</div>`:''}
   ${grp}<div class="tl">${tl.join('<br>')}</div>${acts}</div>`}
 
