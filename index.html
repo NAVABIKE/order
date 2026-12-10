@@ -259,9 +259,9 @@ main{max-width:none;margin:0;padding:14px 0}
 <script>
 let DEALER=null,PRIV=null;
 let P=[],G={},SEL={},cart={},curCat='ทั้งหมด',curBrand='จักรยาน DAHON';
-function sname(n){return n.replace(/\b(RoyalBaby|FIKA|DAHON|Dahon|G-PRO ONE|ONEGOO|Litepro|LP|Kenda)\b/g,'').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').trim()}
+function sname(n){return n.replace(/\b(RoyalBaby|FIKA|BICECO|DAHON|Dahon|G-PRO ONE|ONEGOO|Litepro|LP|Kenda)\b/g,'').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').trim()}
 const LAST={};
-const BIKE=['จักรยาน DAHON','RoyalBaby','FIKA'];
+const BIKE=['จักรยาน DAHON','RoyalBaby','FIKA','BICECO'];
 const NONUM=['อุปกรณ์ DAHON'];function stTxt(p,st){if(BIKE.includes(p.brand)||NONUM.includes(p.brand))return st<=0?'หมด':st<(p.brand=='RoyalBaby'||NONUM.includes(p.brand)?10:5)?'เหลือน้อย':'มีสินค้า';return st<=0?'สินค้าหมด':'คงเหลือ '+st}
 function noWS(p){return !!(DEALER&&DEALER.x&&DEALER.x.includes(p.brand))}
 function unitPrice(p,i){return DEALER&&!noWS(p)?(p.vp?p.vp[i]:p.ws):(p.retail||null)}
@@ -320,7 +320,7 @@ function promoBox(p){const o=promoOf(p);if(!o)return'';const n=promoQty(o);
 function promoLines(){const out=[];for(const o of PROMOS){if(!promoOn(o))continue;if(o.cheap)continue;const n=promoQty(o),f=Math.floor(n/o.buy)*o.free;if(f)out.push(`🎁 โปร ${o.name} ซื้อ ${o.buy} แถม ${o.free}: ซื้อ ${n} ชิ้น ได้แถม ${f} ชิ้น (แจ้งรุ่น/สีของแถมในหมายเหตุ)`)}return out}
 function render(){setTimeout(logBrand,0);
   const q=$('q').value.trim().toLowerCase();
-  const ORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','G-PRO ONE','ONEGOO','KENDA','Litepro'];const brands=[...new Set(P.map(p=>p.brand))].filter(b=>DEALER||b!='KENDA').sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
+  const ORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','BICECO','G-PRO ONE','ONEGOO','KENDA','Litepro'];const brands=[...new Set(P.map(p=>p.brand))].filter(b=>DEALER||b!='KENDA').sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
   const cnt=bs=>lines().filter(x=>bs.includes(x.p.brand)).reduce((a,x)=>a+x.n,0);
   const grp=b=>BIKE.includes(b)?0:1, cg=grp(curBrand);
   $('gtabs').innerHTML=[['🚲 จักรยาน',0],['🔧 อะไหล่ & อุปกรณ์',1]].map(([t,g])=>{const n=cnt(brands.filter(b=>grp(b)==g));return `<button class="${g==cg?'on':''}" data-g="${g}">${t}${n?`<span class="bn">${n}</span>`:''}</button>`}).join('');
