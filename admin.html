@@ -433,8 +433,8 @@ async function doAct(id,act,btn){const q=R.find(x=>x.id==id);if(!q)return;const 
 function loadDraft(){try{DRAFT=JSON.parse(localStorage.getItem('cb_draft_'+ME.name)||'null')}catch(_){}DRAFT=DRAFT||{items:[],note:''}}
 function saveDraft(){try{localStorage.setItem('cb_draft_'+ME.name,JSON.stringify(DRAFT))}catch(_){}}
 let CQ='',CB='',CS='',ITEMS=null;
-const BORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','DAHON × DDL','RoyalBaby','FIKA','KENDA','ยางใน','ยางนอก','Litepro','G-PRO ONE','Gipsy','ONEGOO','GIOS','ODI','ODIN','Mint','VP','VELO','Com Sport','WWW','Santic','Dog Bus','YUYU'];
-const PRE={DHO:'อุปกรณ์ DAHON',DHO1:'อุปกรณ์ DAHON',DDL:'DAHON × DDL',TUBE:'ยางใน',TIRE:'ยางนอก',LP:'Litepro',GPRO:'G-PRO ONE',GIP:'Gipsy',GI:'GIOS',OG:'ONEGOO',RY:'RoyalBaby',RYB:'RoyalBaby',FK:'FIKA',FIKA:'FIKA',
+const BORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','DAHON × DDL','RoyalBaby','FIKA','BICECO','KENDA','ยางใน','ยางนอก','Litepro','G-PRO ONE','Gipsy','ONEGOO','GIOS','ODI','ODIN','Mint','VP','VELO','Com Sport','WWW','Santic','Dog Bus','YUYU'];
+const PRE={DHO:'อุปกรณ์ DAHON',DHO1:'อุปกรณ์ DAHON',DDL:'DAHON × DDL',TUBE:'ยางใน',TIRE:'ยางนอก',LP:'Litepro',GPRO:'G-PRO ONE',GIP:'Gipsy',GI:'GIOS',OG:'ONEGOO',RY:'RoyalBaby',RYB:'RoyalBaby',FK:'FIKA',FIKA:'FIKA',BICECO:'BICECO',
  ODI:'ODI',ODIN:'ODIN',MINT:'Mint',VP:'VP',VELO:'VELO',COM:'Com Sport',WWW:'WWW',SANTIC:'Santic',DL:'Dog Bus',YUYU:'YUYU'};
 // หวานรถพับ (คลัง 03): ให้เบิกได้เฉพาะรหัสที่ขึ้นต้นด้วยคำเหล่านี้ (ไม่สนตัวพิมพ์เล็ก/ใหญ่) · นาวาไบค์ คลัง 02 แสดงทุกรหัส
 const WAN_PREFIX=['com','ddl','dho','dho1','dl','gi','gip','gpro','lp','mint','odi','og','ryb','santic','tire','tube','vp','velo','www','yu'];
