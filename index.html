@@ -563,7 +563,7 @@ function prePhaseTxt(L){return L.phase=='book'?`รับจองถึง ${pd
 function preBanner(){if(!PRE)return;const L=PRE.lot,m=PRE.mine,n=m?Object.values(m.req||{}).reduce((a,b)=>a+b,0):0;
  $('prebn_t').textContent=L.phase=='book'?'📅 เปิดจองรถ DAHON ล็อตใหม่ (เข้าสิ้นเดือนนี้)':L.phase=='open'?'🚲 รถ DAHON ล็อตใหม่ · สั่งเพิ่มได้แล้ว':'📅 รถ DAHON ล็อตใหม่';
  $('prebn_s').textContent=prePhaseTxt(L)+(n?` · ร้านจองไว้ ${n} คัน`:'');$('prebn_go').textContent=L.phase=='book'?(n?'ดู/แก้การจอง →':'จองเลย →'):L.phase=='open'?'สั่งเพิ่ม / ดูที่ได้ →':'ดูการจองของฉัน →';$('prebn').style.display='block'}
-function preImg(it){const p=P.find(x=>x.id==it.pid);if(!p)return'';const g=gal(p);let s=p.img;if(it.vi!=null&&p.vimg&&p.vimg[it.vi]!=null&&g[p.vimg[it.vi]])s=g[p.vimg[it.vi]];return s||''}
+function preImg(it){if(it.img)return it.img;const p=P.find(x=>x.id==it.pid);if(!p)return'';const g=gal(p);let s=p.img;if(it.vi!=null&&p.vimg&&p.vimg[it.vi]!=null&&g[p.vimg[it.vi]])s=g[p.vimg[it.vi]];return s||''}
 function preMax(it){const L=PRE.lot;if(L.phase=='book')return it.q;if(L.phase=='open')return Math.max(0,(PRE.remain||{})[it.k]||0);return 0}
 function preOpen(){if(!PRE)return;$('pre').classList.add('on');document.body.style.overflow='hidden';const L=PRE.lot,m=PRE.mine;PQ=L.phase=='book'&&m?Object.assign({},m.req):{};
  try{$('pre_who').value=(m&&m.who)||$('who').value||'';$('pre_note').value=L.phase=='book'&&m&&m.note||''}catch(_){}$('pre_m').textContent='';preDraw();logv('ดูจองรถ',L.id)}
@@ -587,7 +587,7 @@ function preDraw(){const L=PRE.lot,m=PRE.mine,ph=L.phase;
   for(const md of M){const I=L.items.filter(it=>it.m==md),a=I[0];const ps=[...new Set(I.map(i=>i.w))];
    h+=`<div class="md"><img class="pimg" src="${preImg(a)}" alt="" data-pimg="${a.pid}" loading="lazy"><div style="flex:1;min-width:0"><div class="nm">DAHON ${pesc(md)}</div><div class="pr">ราคาส่ง <b>${ps.map(fmt).join(' / ')}</b> · ปลีก ${[...new Set(I.map(i=>i.r))].map(fmt).join(' / ')}</div>`;
    for(const it of I){const mx=preMax(it),q=PQ[it.k]||0;const qt=ph=='book'?`เข้า ${it.q} คัน`:(mx>0?`เหลือ ${mx} คัน`:'หมดแล้ว');
-    h+=`<div class="cl${q?' sel':''}"><span class="cn">${pesc(it.c)}${ps.length>1?` <span style="font-size:12px;color:#5a6270">${fmt(it.w)}</span>`:''}</span><span class="cq${mx>0?'':' z'}">${qt}</span><div class="qty"><button data-pq="${it.k}" data-pd="-1">−</button><input value="${q}" inputmode="numeric" data-pqi="${it.k}" style="width:38px;text-align:center;border:0;font:inherit;font-size:16px"><button data-pq="${it.k}" data-pd="1" ${q>=mx?'disabled style="opacity:.35"':''}>+</button></div></div>`}
+    h+=`<div class="cl${q?' sel':''}"><span class="cn">${(it.img||it.vi!=null)&&preImg(it)?`<img src="${preImg(it)}" alt="" data-pbig="${preImg(it)}" style="width:40px;height:30px;object-fit:contain;vertical-align:middle;margin-right:6px;cursor:zoom-in;background:#fff;border-radius:4px">`:''}${pesc(it.c)}${ps.length>1?` <span style="font-size:12px;color:#5a6270">${fmt(it.w)}</span>`:''}</span><span class="cq${mx>0?'':' z'}">${qt}</span><div class="qty"><button data-pq="${it.k}" data-pd="-1">−</button><input value="${q}" inputmode="numeric" data-pqi="${it.k}" style="width:38px;text-align:center;border:0;font:inherit;font-size:16px"><button data-pq="${it.k}" data-pd="1" ${q>=mx?'disabled style="opacity:.35"':''}>+</button></div></div>`}
    h+='</div></div>'}}
  $('pre_b').innerHTML=h;$('pre_f').style.display=(ph=='book'||ph=='open')?'block':'none';preFoot()}
 function preFoot(){const L=PRE.lot;let n=0,s=0;for(const it of L.items){const q=PQ[it.k]||0;n+=q;s+=q*it.w}
@@ -612,7 +612,7 @@ async function preGo(){if(PBUSY)return;const L=PRE.lot,n=Object.values(PQ).reduc
   else msg('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง')}catch(_){msg('บันทึกไม่สำเร็จ (เน็ตหลุด?) ลองใหม่อีกครั้ง')}
  PBUSY=false;$('pre_go').disabled=false}
 $('prebn_in').onclick=preOpen;$('pre_x').onclick=preClose;$('pre_go').onclick=preGo;
-$('pre_b').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-pq]');if(b){preSet(b.dataset.pq,(PQ[b.dataset.pq]||0)+(+b.dataset.pd));return}const im=e.target.closest('[data-pimg]');if(im&&typeof openV=='function'){openV(+im.dataset.pimg)}});
+$('pre_b').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-pq]');if(b){preSet(b.dataset.pq,(PQ[b.dataset.pq]||0)+(+b.dataset.pd));return}const bg=e.target.closest('[data-pbig]');if(bg){$('vtitle').textContent='';$('track').innerHTML=`<div class="slide"><img src="${bg.dataset.pbig}" alt=""></div>`;$('viewer').classList.add('on');$('vp').style.display=$('vn').style.display='none';$('vcount').textContent='';return}const im=e.target.closest('[data-pimg]');if(im&&typeof openV=='function'){openV(+im.dataset.pimg)}});
 $('pre_b').addEventListener('change',e=>{e.stopPropagation();const i=e.target.closest('[data-pqi]');if(i)preSet(i.dataset.pqi,i.value)});
 document.addEventListener('click',e=>{if(e.target.id=='preo')preOpen()});
 </script>
