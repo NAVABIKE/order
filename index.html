@@ -239,6 +239,16 @@ main{max-width:none;margin:0;padding:14px 0}
   <label class="fld"><span id="shoplab">ชื่อลูกค้า</span> *<input id="shop" autocomplete="organization"></label>
   <label class="fld"><span id="wholab">เบอร์โทร / LINE</span><input id="who" autocomplete="name"></label>
   <label class="fld">หมายเหตุ (เช่น ที่อยู่จัดส่ง วันที่ต้องการ)<textarea id="note" rows="2"></textarea></label>
+  <div id="dsbox" style="display:none;margin-top:10px;border:2px dashed #f59e0b;border-radius:12px;padding:10px 12px;background:#fffaf0">
+   <label style="display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer"><input type="checkbox" id="dson" style="width:20px;height:20px"> 📦 ออเดอร์ส่งแทน (ลูกค้า Shopee / Lazada)</label>
+   <div id="dsf" style="display:none;margin-top:8px">
+    <div style="font-size:13px;color:#7c5a10;margin-bottom:6px">นาวาไบค์แพ็กและส่งให้ลูกค้าของร้านแทน · สั่งได้เฉพาะสินค้า RoyalBaby · คิดราคาส่ง วางบิลตามปกติ</div>
+    <label class="fld">ช่องทางขาย *<select id="dsplat" style="font:inherit;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:10px"><option>Shopee</option><option>Lazada</option><option>TikTok Shop</option><option>อื่นๆ</option></select></label>
+    <label class="fld">เลขออเดอร์ของแพลตฟอร์ม *<input id="dspno" placeholder="เช่น 2412105ABCDEF"></label>
+    <label class="fld">แนบใบปะหน้า (PDF หรือรูป) *<input id="dsfile" type="file" accept="application/pdf,image/*" multiple style="font-size:14px"></label>
+    <div id="dslist" style="font-size:13px;color:#5a6270"></div>
+   </div>
+  </div>
   <div id="editbox" class="promo" style="display:none;margin-top:10px"></div>
   <div class="acts"><button class="btn g" id="send">✅ ส่งออเดอร์ถึงนาวาไบค์</button></div>
   <div class="msg" id="msg"></div>
@@ -615,6 +625,39 @@ $('prebn_in').onclick=preOpen;$('pre_x').onclick=preClose;$('pre_go').onclick=pr
 $('pre_b').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-pq]');if(b){preSet(b.dataset.pq,(PQ[b.dataset.pq]||0)+(+b.dataset.pd));return}const bg=e.target.closest('[data-pbig]');if(bg){$('vtitle').textContent='';$('track').innerHTML=`<div class="slide"><img src="${bg.dataset.pbig}" alt=""></div>`;$('viewer').classList.add('on');$('vp').style.display=$('vn').style.display='none';$('vcount').textContent='';return}const im=e.target.closest('[data-pimg]');if(im&&typeof openV=='function'){openV(+im.dataset.pimg)}});
 $('pre_b').addEventListener('change',e=>{e.stopPropagation();const i=e.target.closest('[data-pqi]');if(i)preSet(i.dataset.pqi,i.value)});
 document.addEventListener('click',e=>{if(e.target.id=='preo')preOpen()});
+</script>
+<script>
+// ===== ส่งแทน (Dropship) RoyalBaby — 10 ธ.ค. 2569 =====
+const DSH=['JIRA','REAL'];
+function dsOn(){return !!(DEALER&&DSH.includes(String(DEALER.shop).toUpperCase())&&!EDIT)}
+function dsUI(){const ok=dsOn();$('dsbox').style.display=ok?'block':'none';if(!ok)$('dson').checked=false;const on=$('dson').checked;$('dsf').style.display=on?'block':'none';
+ $('send').textContent=on?'📦 ส่งออเดอร์ส่งแทนถึงนาวาไบค์':(EDIT?$('send').textContent:'✅ ส่งออเดอร์ถึงนาวาไบค์')}
+{const _sheet=sheet;sheet=function(){const r=_sheet.apply(this,arguments);try{dsUI()}catch(_){}return r}}
+$('dson').onchange=dsUI;
+$('dsfile').onchange=()=>{const F=[...$('dsfile').files];$('dslist').innerHTML=F.map(f=>`📄 ${f.name.replace(/[<>&]/g,'')} · ${(f.size/1024).toFixed(0)} KB`).join('<br>')};
+const dsB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
+async function dsSend(){if(SENDING)return;const L=lines();if(!L.length){smsg('ยังไม่ได้เลือกสินค้า');return}
+ const bad=L.filter(x=>x.p.brand!='RoyalBaby');if(bad.length){smsg('ออเดอร์ส่งแทนสั่งได้เฉพาะสินค้า RoyalBaby · กรุณาเอาออก: '+bad.map(x=>sname(x.p.name)).join(', '));return}
+ const shop=$('shop').value.trim(),w=$('who').value.trim(),plat=$('dsplat').value,pno=$('dspno').value.trim(),F=[...$('dsfile').files];
+ if(!shop){smsg('กรุณาใส่ชื่อร้านก่อนส่งออเดอร์');$('shop').focus();return}
+ if(!pno){smsg('กรุณาใส่เลขออเดอร์ของ '+plat);$('dspno').focus();return}
+ if(!F.length){smsg('กรุณาแนบไฟล์ใบปะหน้า');return}
+ if(F.length>5){smsg('แนบได้ไม่เกิน 5 ไฟล์');return}
+ if(F.reduce((a,f)=>a+f.size,0)>10e6){smsg('ไฟล์ใหญ่เกินไป (รวมไม่เกิน 10 MB)');return}
+ SENDING=true;const b=$('send');b.disabled=true;b.textContent='กำลังส่งออเดอร์และแนบใบปะหน้า…';$('msg').textContent='';
+ try{const files=[];for(const f of F)files.push({name:f.name,mime:f.type||'application/octet-stream',b64:await dsB64(f)});
+  const {c,s}=totals();let text=orderText()+`\n🚚 ส่งแทน ${plat} · เลขออเดอร์ ${pno} · ใบปะหน้า ${F.length} ไฟล์`;
+  const note=`[ส่งแทน ${plat} ${pno}]`+($('note').value.trim()?' '+$('note').value.trim():'');
+  const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'order',type:'ส่งแทน',code:DEALER.shop,shop,who:w,n:c,t:s,items:text.split('\n').slice(5).join('\n'),note,text,data:JSON.stringify(cart),v:DEV,k:myKey(),ds:{plat,pno,files}})}).then(x=>x.json());
+  if(r&&!r.ok&&r.err=='ds'){smsg(r.msg||'ส่งไม่สำเร็จ');return}
+  if(!r||!r.ok||!r.id)throw new Error('fail');
+  logOrder('ส่งแทน '+r.id);
+  try{const H=JSON.parse(localStorage.getItem(K('nava_orders'))||'[]').filter(x=>x.id!=r.id);H.unshift({id:r.id,t:Date.now(),n:c,s,items:text.split('\n').slice(5).join('\n'),st:'ใหม่'});localStorage.setItem(K('nava_orders'),JSON.stringify(H.slice(0,20)))}catch(_){}
+  cart={};$('note').value='';$('dspno').value='';$('dsfile').value='';$('dslist').innerHTML='';$('dson').checked=false;save();render();sheet();
+  $('msg').style.color='';$('msg').innerHTML=`<div class="okbox">✅ ส่งออเดอร์ส่งแทนถึงนาวาไบค์แล้ว<br>เลขออเดอร์ <b class="id">${r.id}</b> (${plat} ${pno.replace(/[<>&]/g,'')})<br>นาวาไบค์จะพิมพ์ใบปะหน้าและส่งของให้ลูกค้าของร้าน<br><a href="#" id="mylink" style="color:#065f35;font-weight:700">📋 ดูสถานะออเดอร์</a></div>`;acctUI();
+ }catch(e){smsg('ส่งออเดอร์ไม่สำเร็จ (อินเทอร์เน็ตอาจมีปัญหา) ลองกดอีกครั้ง')}
+ finally{SENDING=false;b.disabled=false;editUI();dsUI()}}
+{const _send=$('send').onclick;$('send').onclick=e=>($('dson').checked&&dsOn())?dsSend():_send(e)}
 </script>
 <script>function setHH(){var h=document.querySelector('.stick');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}addEventListener('resize',setHH);addEventListener('load',setHH);new ResizeObserver(setHH).observe(document.querySelector('.stick'));setHH();</script>
 </body>
