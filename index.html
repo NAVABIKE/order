@@ -217,6 +217,7 @@ main{max-width:none;margin:0;padding:14px 0}
   <div class="sub" style="max-width:1200px;margin:2px auto 0"><span id="mode">ราคาขายปลีก</span> · สต๊อก ณ <span id="asof" style="white-space:nowrap">29 พ.ย. 2569</span></div>
   <div class="acct" id="acct"></div>
 </header>
+<div id="prebn"><div class="in" id="prebn_in"><div><b id="prebn_t">📅 เปิดจองรถ DAHON ล็อตใหม่</b><br><span id="prebn_s"></span></div><span class="go" id="prebn_go">จองเลย →</span></div></div>
 <div class="layout">
 <div class="stick" id="stick">
   <div class="gtabs" id="gtabs"></div>
@@ -484,7 +485,7 @@ async function unlock(code){code=normc(code);if(!code)return false;
    applyPriv();return true}
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
-function logout(){save();DEALER=null;PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA')curBrand='จักรยาน DAHON';modeUI();render()}
+function logout(){save();DEALER=null;window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA')curBrand='จักรยาน DAHON';modeUI();render()}
 const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
 $('sbtn').onclick=()=>{const st=$('stick');st.classList.toggle('sopen');if(st.classList.contains('sopen'))setTimeout(()=>$('q').focus(),30);else if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'))}};
@@ -496,7 +497,7 @@ let PPOP=false;
 function promoPop(){if(!DEALER||PPOP)return;const A=PROMOS.filter(promoOn);if(!A.length)return;const k=K('nava_promo_seen');let last=0;try{last=+localStorage.getItem(k)||0}catch(_){}if(Date.now()-last<7*864e5)return;PPOP=true;try{localStorage.setItem(k,Date.now())}catch(_){}
  $('mox').innerHTML=`<h2>🎁 โปรโมชั่นเดือนนี้</h2><div class="note" style="margin:0">สำหรับร้าน ${DEALER.shop}</div>`+A.map((o,i)=>`<div class="it"><div style="font-weight:700;color:#b45309">${o.name}</div><div style="font-size:14px;margin-top:2px">${o.txt}</div><button class="btn o" data-pgo="${i}" style="margin-top:8px;width:100%;padding:8px">ดูสินค้าในโปรนี้</button></div>`).join('')+'<button class="btn g" id="moc" style="margin-top:14px;width:100%">ปิด</button>';$('mo').classList.add('on');
  $('mox').querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{const o=A[+b.dataset.pgo];$('mo').classList.remove('on');curBrand=o.brand;curCat='ทั้งหมด';$('q').value=o.q||'';render();window.scrollTo(0,0)});logv('เห็นป๊อปอัปโปร','')}
-function acctUI(){const my=(DEALER||myHist().length)?'<button class="rbtn" id="myo">📋 ออเดอร์ของฉัน</button>':'';$('acct').innerHTML=DEALER?`<span class="who">✅ ร้าน ${DEALER.shop} · เห็นราคาส่ง</span>${DEALER.r?'<button class="rbtn" id="rbo">🎯 ยอด rebate</button>':''}${my}<button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">🔑 ร้านค้าตัวแทน ใส่รหัสดูราคาส่ง</button>${my}`}
+function acctUI(){const my=(DEALER||myHist().length)?'<button class="rbtn" id="myo">📋 ออเดอร์ของฉัน</button>':'';$('acct').innerHTML=DEALER?`<span class="who">✅ ร้าน ${DEALER.shop} · เห็นราคาส่ง</span>${window.PRE?'<button class="rbtn pbtn" id="preo">📅 จองรถล็อตใหม่</button>':''}${DEALER.r?'<button class="rbtn" id="rbo">🎯 ยอด rebate</button>':''}${my}<button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">🔑 ร้านค้าตัวแทน ใส่รหัสดูราคาส่ง</button>${my}`}
 document.addEventListener('click',e=>{if(e.target.id=='lin'){$('lg').classList.add('on');$('lmsg').textContent='';setTimeout(()=>$('code').focus(),50)}
  if(e.target.id=='lout'){logout()} if(e.target.id=='lx'||e.target.id=='lg')$('lg').classList.remove('on');
  if(e.target.id=='myo'||e.target.id=='mylink'){e.preventDefault();if(e.target.id=='mylink')$('sheet').classList.remove('on');openMy()}
@@ -507,16 +508,113 @@ document.addEventListener('click',e=>{if(e.target.id=='lin'){$('lg').classList.a
  if(e.target.id=='rbo'){$('rbx').innerHTML=rebHTML()+'<button class="btn g" id="rbc" style="margin-top:12px;width:100%">ปิด</button>';$('rb').classList.add('on');logv('ดู rebate','')}
  if(e.target.id=='rbc'||e.target.id=='rb')$('rb').classList.remove('on')});
 async function doLogin(){$('lmsg').style.color='#5a6270';$('lmsg').textContent='กำลังตรวจสอบ…';
- if(await unlock($('code').value)){save0();load();save();logv('เข้าสู่ระบบ','');pullCart();$('lg').classList.remove('on');$('code').value='';modeUI();render()}
+ if(await unlock($('code').value)){save0();load();save();logv('เข้าสู่ระบบ','');pullCart();if(window.preInit)preInit();$('lg').classList.remove('on');$('code').value='';modeUI();render()}
  else{$('lmsg').style.color='#e2231a';$('lmsg').textContent='รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง หรือติดต่อนาวาไบค์'}}
 $('lgo').onclick=doLogin;$('code').addEventListener('keydown',e=>{if(e.key=='Enter')doLogin()});
 async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-]+)/);
  if(m){c=m[1];history.replaceState(null,'',location.pathname+location.search)}
  if(!c){try{c=sessionStorage.getItem('nava_code')}catch(_){}}
- if(c&&await unlock(c)){load();save();pullCart()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}}
+ if(c&&await unlock(c)){load();save();pullCart();if(window.preInit)preInit()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}}
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render()}
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();modeUI();
 fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();fetch(LOGURL+'?a=stock').then(r=>r.json()).then(applyStock).catch(()=>{});return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
+</script>
+<style>
+#prebn{display:none;max-width:1200px;margin:10px auto 0;padding:0 12px}
+#prebn .in{background:linear-gradient(90deg,#0b2a5b,#13457f);color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;flex-wrap:wrap}
+#prebn .in b{font-size:16px}#prebn .in span{font-size:13px;opacity:.9}#prebn .go{margin-left:auto;background:#ffd34d;color:#0b2a5b;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.pbtn{background:#e7efff!important;color:#0b2a5b!important;border:1px solid #9db7ef!important}
+#pre{position:fixed;inset:0;background:var(--bg);z-index:19;display:none;flex-direction:column}
+#pre.on{display:flex}
+#pre .ph{background:#fff;border-top:6px solid #0b2a5b;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+#pre .ph h2{margin:0;font-size:19px}#pre .ph .x{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
+#pre .pst{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-top:4px}
+#pre .pst.b{background:#e8f6ee;color:#008c45}#pre .pst.w{background:#fff1e6;color:#c2410c}#pre .pst.o{background:#e7efff;color:#1d4ed8}#pre .pst.c{background:#eef1f5;color:#6b7280}
+#pre .pb{flex:1;overflow:auto;padding:12px 12px 160px}
+#pre .wrap{max-width:900px;margin:0 auto}
+#pre .info{background:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;margin-bottom:10px}
+#pre .mine{background:#fffbea;border:1px solid #f5d77a;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px}
+#pre .mine h3{margin:0 0 6px;font-size:16px}#pre .mine table{width:100%;border-collapse:collapse}#pre .mine td{padding:3px 0;border-top:1px solid #f3e6b5}#pre .mine td.n{text-align:right;white-space:nowrap;font-weight:600}
+#pre .md{background:#fff;border-radius:14px;margin-bottom:10px;display:flex;gap:12px;padding:10px;align-items:flex-start}
+#pre .md img{width:110px;height:82px;object-fit:contain;background:#f5f6f8;border-radius:10px;flex:none}
+#pre .md .nm{font-weight:700;font-size:17px}#pre .md .pr{font-size:13px;color:var(--muted)}#pre .md .pr b{color:var(--red);font-size:15px}
+#pre .cl{display:flex;align-items:center;gap:8px;border-top:1px dashed var(--line);padding:7px 0 0;margin-top:7px}
+#pre .cl .cn{flex:1;font-weight:500}#pre .cl .cq{font-size:12px;color:var(--muted);white-space:nowrap}#pre .cl .cq.z{color:var(--red);font-weight:600}
+#pre .cl.sel{background:#f0fbf4;border-radius:8px}
+#pre .pf{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:2;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+#pre .pf .wrap{display:flex;flex-direction:column;gap:6px}
+#pre .pf input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;width:100%;box-sizing:border-box}
+#pre .pf .row{display:flex;gap:8px;align-items:center}#pre .pf .sum{font-weight:700;font-size:16px;flex:1}
+#pre .pf .btn{padding:10px 16px}#pre .pm{font-size:14px}
+#pre .pimg{cursor:zoom-in}
+</style>
+<div id="pre"><div class="ph"><div><h2 id="pre_t">📅 จองรถ DAHON</h2><div id="pre_s"></div></div><button class="x" id="pre_x">✕ ปิด</button></div>
+<div class="pb"><div class="wrap" id="pre_b"><p>กำลังโหลด…</p></div></div>
+<div class="pf" id="pre_f" style="display:none"><div class="wrap"><div class="row"><input id="pre_who" placeholder="ชื่อผู้จอง / เบอร์โทร"><input id="pre_note" placeholder="หมายเหตุ (ถ้ามี)"></div><div class="row"><div class="sum" id="pre_sum"></div><button class="btn g" id="pre_go">บันทึกการจอง</button></div><div class="pm" id="pre_m"></div></div></div></div>
+<script>
+var PRE=null,PQ={},PBUSY=false;
+const pesc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function pdt(s,tm){const d=new Date(s);if(isNaN(d))return s;return `${d.getDate()} ${PTH[d.getMonth()]} ${d.getFullYear()+543}`+(tm?` เวลา ${d.toTimeString().slice(0,5)} น.`:'')}
+async function preApi(o){const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify(Object.assign({a:'pre',k:DEALER&&DEALER.ck},o))});return r.json()}
+async function preInit(){PRE=null;$('prebn').style.display='none';if(!DEALER||!DEALER.ck)return;
+ try{const r=await preApi({op:'get'});if(!r.ok||!r.lot||r.lot.phase=='closed'||r.lot.phase=='none')return;PRE=r;preBanner();acctUI()}catch(_){}}
+function prePhaseTxt(L){return L.phase=='book'?`รับจองถึง ${pdt(L.deadline,true)}`:L.phase=='wait'?'ปิดรับจองแล้ว · รอนาวาไบค์สรุปจำนวน':L.phase=='open'?'สรุปจำนวนแล้ว · สั่งเพิ่มได้จากรถที่เหลือ':'ปิดล็อตแล้ว'}
+function preBanner(){if(!PRE)return;const L=PRE.lot,m=PRE.mine,n=m?Object.values(m.req||{}).reduce((a,b)=>a+b,0):0;
+ $('prebn_t').textContent=L.phase=='book'?'📅 เปิดจองรถ DAHON ล็อตใหม่ (เข้าสิ้นเดือนนี้)':L.phase=='open'?'🚲 รถ DAHON ล็อตใหม่ · สั่งเพิ่มได้แล้ว':'📅 รถ DAHON ล็อตใหม่';
+ $('prebn_s').textContent=prePhaseTxt(L)+(n?` · ร้านจองไว้ ${n} คัน`:'');$('prebn_go').textContent=L.phase=='book'?(n?'ดู/แก้การจอง →':'จองเลย →'):L.phase=='open'?'สั่งเพิ่ม / ดูที่ได้ →':'ดูการจองของฉัน →';$('prebn').style.display='block'}
+function preImg(it){const p=P.find(x=>x.id==it.pid);if(!p)return'';const g=gal(p);let s=p.img;if(it.vi!=null&&p.vimg&&p.vimg[it.vi]!=null&&g[p.vimg[it.vi]])s=g[p.vimg[it.vi]];return s||''}
+function preMax(it){const L=PRE.lot;if(L.phase=='book')return it.q;if(L.phase=='open')return Math.max(0,(PRE.remain||{})[it.k]||0);return 0}
+function preOpen(){if(!PRE)return;$('pre').classList.add('on');document.body.style.overflow='hidden';const L=PRE.lot,m=PRE.mine;PQ=L.phase=='book'&&m?Object.assign({},m.req):{};
+ try{$('pre_who').value=(m&&m.who)||$('who').value||'';$('pre_note').value=L.phase=='book'&&m&&m.note||''}catch(_){}$('pre_m').textContent='';preDraw();logv('ดูจองรถ',L.id)}
+function preClose(){$('pre').classList.remove('on');document.body.style.overflow=''}
+function preGot(m){const g={};if(!m)return g;for(const k in (m.alloc||{}))g[k]=(g[k]||0)+m.alloc[k];for(const e of (m.extra||[]))for(const k in e.items)g[k]=(g[k]||0)+e.items[k];return g}
+function preTbl(L,o){const rows=L.items.filter(it=>o[it.k]>0);if(!rows.length)return'<div style="color:#8a6d1a">— ไม่มี —</div>';let n=0,s=0;const h=rows.map(it=>{n+=o[it.k];s+=o[it.k]*it.w;return `<tr><td>${pesc(it.m)} · ${pesc(it.c)}</td><td class="n">× ${o[it.k]}</td></tr>`}).join('');return `<table>${h}<tr><td><b>รวม ${n} คัน</b></td><td class="n">${fmt(s)}</td></tr></table>`}
+function preDraw(){const L=PRE.lot,m=PRE.mine,ph=L.phase;
+ $('pre_t').textContent='📅 '+L.name;$('pre_s').innerHTML=`<span class="pst ${ph=='book'?'b':ph=='wait'?'w':ph=='open'?'o':'c'}">${prePhaseTxt(L)}</span>${L.eta?` <span style="font-size:13px;color:#5a6270">· ของเข้าประมาณ ${pesc(L.eta)}</span>`:''}`;
+ let h='';
+ if(ph=='book')h+=`<div class="info">ร้าน <b>${pesc(DEALER.shop)}</b> กดจองได้ทุกรุ่น/สี <b>ไม่เกินจำนวนที่จะเข้า</b> · แก้ไขหรือยกเลิกการจองได้จนถึง <b>${pdt(L.deadline,true)}</b><br>ถ้ามียอดจองรวมเกินจำนวนรถที่เข้า นาวาไบค์จะสรุปจำนวนที่แต่ละร้านได้ แล้วแจ้งในหน้านี้ · ยังไม่ต้องโอนเงิน</div>`;
+ if(ph=='wait')h+=`<div class="info">⏳ ปิดรับจองแล้ว นาวาไบค์กำลังสรุปว่าแต่ละร้านได้กี่คัน กลับมาดูที่หน้านี้อีกครั้งได้เลย</div>`;
+ if(ph=='open')h+=`<div class="info">✅ นาวาไบค์สรุปจำนวนแล้ว ดูจำนวนที่ร้านได้ด้านล่าง · ต้องการเพิ่ม กดสั่งจากรถที่ยังเหลือได้เลย (ใครสั่งก่อนได้ก่อน หมดแล้วสั่งไม่ได้)</div>`;
+ if(m&&(Object.keys(m.req||{}).length||m.alloc||(m.extra||[]).length)){h+=`<div class="mine"><h3>📋 การจองของร้าน ${pesc(DEALER.shop)}</h3>`;
+  if(Object.keys(m.req||{}).length)h+=`<div style="font-weight:600;margin-top:4px">ที่จองไว้</div>`+preTbl(L,m.req);
+  if(m.alloc)h+=`<div style="font-weight:600;margin-top:10px;color:#008c45">✅ จำนวนที่ร้านได้ (นาวาไบค์สรุปแล้ว)</div>`+preTbl(L,m.alloc);
+  if((m.extra||[]).length)h+=`<div style="font-weight:600;margin-top:10px;color:#1d4ed8">🛒 สั่งเพิ่มหลังสรุป</div>`+m.extra.map(e=>`<div style="font-size:12px;color:#5a6270;margin-top:4px">${pdt(e.t,true)}</div>`+preTbl(L,e.items)).join('');
+  if(m.alloc||(m.extra||[]).length)h+=`<div style="font-weight:700;margin-top:10px">รวมรถที่ร้านจะได้รับ</div>`+preTbl(L,preGot(m));
+  h+='</div>'}
+ if(ph=='book'||ph=='open'){if(ph=='open')h+=`<h3 style="margin:14px 2px 8px">🛒 สั่งเพิ่มจากรถที่เหลือ</h3>`;
+  const M=[...new Set(L.items.map(it=>it.m))];
+  for(const md of M){const I=L.items.filter(it=>it.m==md),a=I[0];const ps=[...new Set(I.map(i=>i.w))];
+   h+=`<div class="md"><img class="pimg" src="${preImg(a)}" alt="" data-pimg="${a.pid}" loading="lazy"><div style="flex:1;min-width:0"><div class="nm">DAHON ${pesc(md)}</div><div class="pr">ราคาส่ง <b>${ps.map(fmt).join(' / ')}</b> · ปลีก ${[...new Set(I.map(i=>i.r))].map(fmt).join(' / ')}</div>`;
+   for(const it of I){const mx=preMax(it),q=PQ[it.k]||0;const qt=ph=='book'?`เข้า ${it.q} คัน`:(mx>0?`เหลือ ${mx} คัน`:'หมดแล้ว');
+    h+=`<div class="cl${q?' sel':''}"><span class="cn">${pesc(it.c)}${ps.length>1?` <span style="font-size:12px;color:#5a6270">${fmt(it.w)}</span>`:''}</span><span class="cq${mx>0?'':' z'}">${qt}</span><div class="qty"><button data-pq="${it.k}" data-d="-1">−</button><input value="${q}" inputmode="numeric" data-pqi="${it.k}" style="width:38px;text-align:center;border:0;font:inherit;font-size:16px"><button data-pq="${it.k}" data-d="1" ${q>=mx?'disabled style="opacity:.35"':''}>+</button></div></div>`}
+   h+='</div></div>'}}
+ $('pre_b').innerHTML=h;$('pre_f').style.display=(ph=='book'||ph=='open')?'block':'none';preFoot()}
+function preFoot(){const L=PRE.lot;let n=0,s=0;for(const it of L.items){const q=PQ[it.k]||0;n+=q;s+=q*it.w}
+ const had=L.phase=='book'&&PRE.mine&&Object.keys(PRE.mine.req||{}).length;
+ $('pre_sum').textContent=n?`${n} คัน · ${fmt(s)}`:(had?'ยังไม่ได้เลือก (กดบันทึก = ยกเลิกการจอง)':'ยังไม่ได้เลือก');
+ $('pre_go').textContent=L.phase=='book'?(had?(n?'💾 บันทึกการแก้ไข':'ยกเลิกการจองทั้งหมด'):'📅 ยืนยันการจอง'):'🛒 ยืนยันสั่งเพิ่ม';
+ $('pre_go').style.background=L.phase=='book'&&had&&!n?'#e2231a':''}
+function preSet(k,v){const it=PRE.lot.items.find(x=>x.k==k);if(!it)return;const mx=preMax(it);v=Math.max(0,Math.min(mx,Math.round(+v||0)));if(v)PQ[k]=v;else delete PQ[k];const y=$('pre_b').scrollTop;preDraw()}
+async function preGo(){if(PBUSY)return;const L=PRE.lot,n=Object.values(PQ).reduce((a,b)=>a+b,0),who=$('pre_who').value.trim();
+ const msg=(t,c)=>{$('pre_m').style.color=c||'#e2231a';$('pre_m').innerHTML=t};
+ if(!who){msg('กรุณาใส่ชื่อผู้จอง / เบอร์โทร');$('pre_who').focus();return}
+ if(L.phase=='open'&&!n){msg('ยังไม่ได้เลือกรถที่จะสั่งเพิ่ม');return}
+ if(L.phase=='book'&&!n&&!(PRE.mine&&Object.keys(PRE.mine.req||{}).length)){msg('ยังไม่ได้เลือกรถที่จะจอง');return}
+ if(L.phase=='book'&&!n&&!confirm('ยกเลิกการจองทั้งหมดของร้าน?'))return;
+ if(L.phase=='open'&&!confirm(`ยืนยันสั่งเพิ่ม ${n} คัน?\nสั่งแล้วแก้ไขเองไม่ได้ ถ้าต้องการเปลี่ยนกรุณาติดต่อนาวาไบค์ทาง LINE`))return;
+ PBUSY=true;$('pre_go').disabled=true;msg('กำลังบันทึก…','#5a6270');
+ try{const r=await preApi({op:L.phase=='book'?'book':'extra',items:PQ,who,note:$('pre_note').value.trim(),shop:$('shop').value.trim()||DEALER.shop});
+  if(r.ok){logv(L.phase=='book'?'จองรถ':'สั่งเพิ่มรถ',`${L.id} · ${n} คัน`);await preInit();if(PRE){PQ=PRE.lot.phase=='book'&&PRE.mine?Object.assign({},PRE.mine.req):{};preDraw()}
+   msg(L.phase=='book'?(n?`✅ บันทึกการจอง ${n} คันแล้ว · แก้ไขได้ถึง ${pdt(L.deadline,true)}`:'✅ ยกเลิกการจองแล้ว'):`✅ สั่งเพิ่ม ${n} คันแล้ว นาวาไบค์จะแจ้งกลับทาง LINE`,'#008c45')}
+  else if(r.err=='short'){PRE.remain=r.remain;for(const k in r.short){if(r.short[k])PQ[k]=r.short[k];else delete PQ[k]}preDraw();msg('⚠️ มีบางรุ่นถูกร้านอื่นสั่งไปก่อน จำนวนเหลือไม่พอ ระบบปรับจำนวนให้เท่าที่เหลือแล้ว กรุณาตรวจแล้วกดยืนยันอีกครั้ง')}
+  else if(r.err=='closed'||r.err=='notopen'){await preInit();if(PRE)preDraw();msg(r.err=='closed'?'หมดเวลารับจองแล้ว แก้ไขการจองไม่ได้ กรุณาติดต่อนาวาไบค์ทาง LINE':'ยังสั่งเพิ่มไม่ได้ในตอนนี้')}
+  else msg('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง')}catch(_){msg('บันทึกไม่สำเร็จ (เน็ตหลุด?) ลองใหม่อีกครั้ง')}
+ PBUSY=false;$('pre_go').disabled=false}
+$('prebn_in').onclick=preOpen;$('pre_x').onclick=preClose;$('pre_go').onclick=preGo;
+$('pre_b').addEventListener('click',e=>{const b=e.target.closest('[data-pq]');if(b){preSet(b.dataset.pq,(PQ[b.dataset.pq]||0)+(+b.dataset.d));return}const im=e.target.closest('[data-pimg]');if(im&&typeof openV=='function'){openV(+im.dataset.pimg)}});
+$('pre_b').addEventListener('change',e=>{const i=e.target.closest('[data-pqi]');if(i)preSet(i.dataset.pqi,i.value)});
+document.addEventListener('click',e=>{if(e.target.id=='preo')preOpen()});
 </script>
 <script>function setHH(){var h=document.querySelector('.stick');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}addEventListener('resize',setHH);addEventListener('load',setHH);new ResizeObserver(setHH).observe(document.querySelector('.stick'));setHH();</script>
 </body>

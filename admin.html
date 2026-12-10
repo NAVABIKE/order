@@ -119,6 +119,10 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 @media(max-width:600px){.grid,.rgrid{grid-template-columns:1fr}.wrap{padding:12px 10px 40px}}
 .ship{background:#eef6ff;border-radius:8px;padding:6px 8px;font-size:14px;color:#1d4ed8}.shipb{align-self:flex-start;border:1px dashed #93b4e8;background:#fff;color:#1d4ed8;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
 .pk{flex:none;display:flex;align-items:center;margin-right:6px;cursor:pointer}.pk input{width:24px;height:24px;accent-color:#008c45;cursor:pointer}.ln.pkd{background:#e8f6ee;border-radius:8px}.ln.pkd .nm{color:#065f35}.pkc{font-size:14px;font-weight:600;color:#065f35;margin:4px 0}
+.ptb{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;font-size:14px}.ptb th{background:var(--navy);color:#fff;padding:6px 8px;font-weight:600}.ptb td{padding:6px 8px;border-top:1px solid var(--line);text-align:center}
+.ptb tr.z td{color:#9aa3af}.ptb tr.ov td{background:#fff4f3}.ptb td.bad{color:var(--red);font-weight:700}.ptb .tag{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+.ptb tr.sub td{border-top:0;text-align:left;padding-top:0;padding-bottom:10px}.ptb .ps{display:inline-block;background:var(--bg);border-radius:8px;padding:3px 8px;margin:3px 4px 0 0;font-size:13px}
+.ptb .ps input{width:52px;font:inherit;padding:2px 4px;border:1px solid var(--line);border-radius:6px;text-align:center}.ptb .ps input.need{border-color:var(--red);background:#fff4f3}
 </style>
 </head>
 <body>
@@ -166,15 +170,68 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 
 // ---------- shell ----------
 let TAB='';
-const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดสต๊อก',act:'👀 ร้านที่เข้าดู'};
-function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','stock','act']:r=='all'?['reqs','orders','stock','act']:r=='acct'?['reqs','orders','stock']:['reqs']}
+const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดสต๊อก',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่'};
+function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pre','stock','act']:r=='all'?['reqs','orders','pre','stock','act']:r=='acct'?['reqs','orders','pre','stock']:['reqs']}
 function main(){const T=myTabs();if(!T.includes(TAB))TAB=T[0];
  $('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์ <span class="me">· คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1><button id="out">ออกจากระบบ</button></header>
  <div class="tabs">${T.length>1?T.map(t=>`<button data-t="${t}">${TABS[t]}</button>`).join(''):''}</div><div class="wrap" id="wrap"></div>`;
  $('out').onclick=()=>{try{sessionStorage.removeItem('nava_admin');localStorage.removeItem('nava_staff')}catch(_){}PW=null;SU=null;ME=null;clearInterval(TIMER);clearInterval(RTIMER);loginView()};
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});show();
  if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000)}}
-function show(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));TAB=='orders'?ordersView():TAB=='stock'?stockView():TAB=='act'?actView():reqsView()}
+function show(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():reqsView()}
+
+
+// ---------- จองรถล็อตใหม่ (10 ธ.ค. 2569) ----------
+let PD=null,PA={},PTAB='item';
+const PPH={book:'รับจองอยู่',wait:'ปิดรับจองแล้ว · รอสรุป',open:'สรุปแล้ว · ร้านสั่งเพิ่มได้',closed:'ปิดล็อตแล้ว'};
+function pdt2(s){const d=new Date(s);return isNaN(d)?s:`${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear()+543} ${d.toTimeString().slice(0,5)} น.`}
+function preView(){$('wrap').innerHTML='<div id="pv"><p>กำลังโหลด…</p></div>';loadPre()}
+async function loadPre(){try{const r=await api({op:'pre'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}PD=r;PA={};
+  if(PD.lot)for(const x of PD.rows){PA[x.k]=Object.assign({},x.alloc||preDefault(x))}renderPre()}catch(_){$('pv').innerHTML='<p class="err">โหลดข้อมูลไม่สำเร็จ <button class="btn o" onclick="loadPre()">ลองใหม่</button></p>'}}
+function preTot(k,src){let s=0;for(const x of PD.rows)s+=Number((src=='req'?x.req:PA[x.k]||{})[k])||0;return s}
+function preDefault(x){const o={};for(const it of PD.lot.items){const q=x.req[it.k]||0;if(!q)continue;if(preTot(it.k,'req')<=it.q)o[it.k]=q}return o}
+function preExtra(k){let s=0;for(const x of PD.rows)for(const e of x.extra||[])s+=Number(e.items[k])||0;return s}
+function preOver(){return PD.lot.items.filter(it=>preTot(it.k,'a')+preExtra(it.k)>it.q)}
+function preUnset(){const out=[];for(const it of PD.lot.items){if(preTot(it.k,'req')<=it.q)continue;for(const x of PD.rows)if((x.req[it.k]||0)&&PA[x.k][it.k]==null)out.push(it)}return [...new Set(out)]}
+function renderPre(){const el=$('pv');if(!el)return;if(!PD.lot){el.innerHTML='<p>ยังไม่มีล็อตที่เปิดจอง</p>';return}
+ const L=PD.lot,ph=L.phase,ed=PD.canEdit,rows=PD.rows.filter(x=>Object.keys(x.req||{}).length||x.alloc||(x.extra||[]).length);
+ const nReq=rows.reduce((a,x)=>a+Object.values(x.req).reduce((p,q)=>p+q,0),0),nIn=L.items.reduce((a,it)=>a+it.q,0);
+ const dl=new Date(L.deadline),loc=new Date(dl.getTime()+7*3600e3).toISOString().slice(0,16);
+ let h=`<div class="help"><b style="font-size:17px">📅 ${esc(L.name)}</b> · <b style="color:${ph=='book'?'#008c45':ph=='open'?'#1d4ed8':'#c2410c'}">${PPH[ph]||ph}</b><br>
+ รับจองถึง <b>${pdt2(L.deadline)}</b>${L.eta?` · ของเข้าประมาณ ${esc(L.eta)}`:''} · รถเข้า ${nIn} คัน · มีร้านจอง ${rows.filter(x=>Object.keys(x.req).length).length} ร้าน รวม ${nReq} คัน
+ ${ed?`<div class="bar" style="margin:8px 0 0">วันปิดจอง <input type="datetime-local" id="pdl" value="${loc}" style="font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:8px"> ของเข้าประมาณ <input id="peta" value="${esc(L.eta||'')}" placeholder="เช่น 28-31 ธ.ค." style="font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:8px;width:130px"> <button class="btn o" id="plot">บันทึก</button>
+ ${ph=='wait'||ph=='open'||ph=='closed'?'<button class="btn o" id="preopen">เปิดรับจองอีกครั้ง</button>':''}${ph=='open'?'<button class="btn o" id="pclose" style="color:#e2231a">ปิดล็อต (หยุดสั่งเพิ่ม)</button>':''}</div>`:''}</div>`;
+ h+=`<div class="chips">${[['item','📊 รายรุ่น / สรุปจำนวน'],['shop','🏪 รายร้าน']].map(([k,l])=>`<button data-pt="${k}" class="${PTAB==k?'on':''}">${l}</button>`).join('')}<button id="prf">🔄 รีเฟรช</button></div>`;
+ if(PTAB=='item'){
+  const over=preOver(),un=preUnset();
+  h+=`<div class="help" style="background:#fffbea">${ph=='book'?'ตอนนี้ยังรับจองอยู่ ร้านยังแก้การจองได้ · ':''}รุ่นที่ยอดจองไม่เกินจำนวนเข้า ระบบใส่ "ได้" = เท่าที่จองให้อัตโนมัติ · รุ่นที่<b style="color:#e2231a">จองเกิน</b> ให้กรอกเองว่าแต่ละร้านได้กี่คัน แล้วกด <b>ยืนยันสรุป</b> → ร้านจะเห็นจำนวนที่ได้ และสั่งเพิ่มจากที่เหลือได้ทันที</div>`;
+  h+='<div style="overflow:auto"><table class="ptb"><tr><th style="text-align:left">รุ่น / สี</th><th>เข้า</th><th>จองรวม</th><th>ได้ (สรุป)</th><th>สั่งเพิ่ม</th><th>เหลือ</th></tr>';
+  for(const it of L.items){const rq=preTot(it.k,'req'),al=preTot(it.k,'a'),ex=preExtra(it.k),left=it.q-al-ex,ov=rq>it.q;
+   const sh=PD.rows.filter(x=>(x.req[it.k]||0)||(PA[x.k]||{})[it.k]||(x.extra||[]).some(e=>e.items[it.k]));
+   h+=`<tr class="${ov?'ov':''}${rq?'':' z'}"><td style="text-align:left"><b>${esc(it.m)}</b> · ${esc(it.c)}${ov?' <span class="tag">จองเกิน '+(rq-it.q)+'</span>':''}</td><td>${it.q}</td><td>${rq||'-'}</td><td class="${al+ex>it.q?'bad':''}">${al||'-'}</td><td>${ex||'-'}</td><td class="${left<0?'bad':''}">${left}</td></tr>`;
+   if(sh.length)h+=`<tr class="sub"><td colspan="6">${sh.map(x=>{const v=(PA[x.k]||{})[it.k];const exq=(x.extra||[]).reduce((a,e)=>a+(e.items[it.k]||0),0);return `<span class="ps">${esc(x.code)} จอง ${x.req[it.k]||0} → ได้ ${ed?`<input type="number" min="0" max="${it.q}" data-pa="${esc(x.k)}" data-pk="${it.k}" value="${v??''}" placeholder="?" class="${v==null&&ov?'need':''}">`:`<b>${v??'?'}</b>`}${exq?` <small>+สั่งเพิ่ม ${exq}</small>`:''}</span>`}).join('')}</td></tr>`}
+  h+='</table></div>';
+  if(ed)h+=`<div class="bar" style="margin-top:12px">${un.length?`<span class="err">ยังไม่ได้กรอก: ${un.map(it=>esc(it.m+' '+it.c)).join(', ')}</span>`:''}${over.length?`<span class="err">ให้เกินจำนวนเข้า: ${over.map(it=>esc(it.m+' '+it.c)).join(', ')}</span>`:''}</div>
+   <div class="bar"><button class="btn o" id="psave">💾 บันทึกจำนวน (ยังไม่แจ้งร้าน)</button>${ph!='open'?`<button class="btn" id="pfin" ${un.length||over.length?'disabled':''}>✅ ยืนยันสรุป · เปิดให้ร้านเห็นและสั่งเพิ่ม</button>`:'<button class="btn" id="psave2">💾 บันทึกการแก้ไข (ร้านเห็นทันที)</button>'}</div>`}
+ else{h+=rows.length?'':'<p>ยังไม่มีร้านจอง</p>';
+  for(const x of rows){const g={};for(const k in (x.alloc||{}))g[k]=(g[k]||0)+x.alloc[k];for(const e of x.extra||[])for(const k in e.items)g[k]=(g[k]||0)+e.items[k];
+   const tbl=o=>{const I=L.items.filter(it=>o[it.k]>0);if(!I.length)return'<div class="t">—</div>';let n=0,s=0;return `<pre>${I.map(it=>{n+=o[it.k];s+=o[it.k]*it.w;return `${it.m} ${it.c} × ${o[it.k]}`}).join('\n')}\nรวม ${n} คัน · ${fmt(s)}</pre>`};
+   h+=`<div class="card s${x.alloc?2:1}" style="margin-bottom:10px"><div class="top"><span class="id">${esc(x.code)} <span style="font-weight:400">${esc(x.shop!=x.code?x.shop:'')}</span></span><span class="t">${x.t?fmtT(x.t):''}</span></div><div class="who">${esc(x.who||'')}</div>${x.note?`<div class="note">${esc(x.note)}</div>`:''}
+    <div><b>จองไว้</b>${tbl(x.req)}</div>${x.alloc?`<div><b style="color:#008c45">ได้ (สรุปแล้ว)</b>${tbl(x.alloc)}</div>`:''}${(x.extra||[]).length?`<div><b style="color:#1d4ed8">สั่งเพิ่ม</b>${x.extra.map(e=>`<div class="t">${fmtT(e.t)}</div>`+tbl(e.items)).join('')}</div>`:''}
+    ${x.alloc||(x.extra||[]).length?`<div><b>รวมที่ได้ทั้งหมด</b>${tbl(g)}</div><button class="btn o" data-pcopy="${esc(x.k)}">📋 คัดลอกสรุปส่ง LINE ร้าน</button>`:''}</div>`}}
+ el.innerHTML=h;
+ el.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{PTAB=b.dataset.pt;renderPre()});$('prf').onclick=loadPre;
+ el.querySelectorAll('[data-pa]').forEach(i=>i.onchange=()=>{const o=PA[i.dataset.pa]||(PA[i.dataset.pa]={});if(i.value==='')delete o[i.dataset.pk];else o[i.dataset.pk]=Math.max(0,Math.round(+i.value||0));const y=window.scrollY;renderPre();window.scrollTo(0,y)});
+ el.querySelectorAll('[data-pcopy]').forEach(b=>b.onclick=async()=>{const x=PD.rows.find(r=>r.k==b.dataset.pcopy);const g={};for(const k in (x.alloc||{}))g[k]=(g[k]||0)+x.alloc[k];for(const e of x.extra||[])for(const k in e.items)g[k]=(g[k]||0)+e.items[k];let n=0,s=0;const t=`สรุปรถ ${L.name}\nร้าน ${x.code}\n\n`+L.items.filter(it=>g[it.k]>0).map(it=>{n+=g[it.k];s+=g[it.k]*it.w;return `${it.m} ${it.c} × ${g[it.k]} = ${fmt(g[it.k]*it.w)}`}).join('\n')+`\n\nรวม ${n} คัน · ${fmt(s)} (ราคาส่ง)`+(L.eta?`\nของเข้าประมาณ ${L.eta}`:'');try{await navigator.clipboard.writeText(t);b.textContent='✅ คัดลอกแล้ว'}catch(_){prompt('คัดลอกข้อความนี้',t)}});
+ const sv=async(fin,btn)=>{btn.disabled=true;const A={};for(const x of PD.rows){const o={};for(const k in (PA[x.k]||{}))o[k]=PA[x.k][k];A[x.k]=Object.keys(o).length?o:{_:0}}
+  if(fin&&!confirm('ยืนยันสรุปจำนวน?\nร้านจะเห็นจำนวนที่ได้ และเริ่มสั่งเพิ่มจากรถที่เหลือได้ทันที'))return btn.disabled=false;
+  try{const r=await api({op:'prealloc',alloc:A,finalize:!!fin});if(!r.ok)throw 0;await loadPre()}catch(_){alert('บันทึกไม่สำเร็จ ลองใหม่');btn.disabled=false}};
+ if($('psave'))$('psave').onclick=e=>sv(false,e.target);if($('psave2'))$('psave2').onclick=e=>sv(false,e.target);if($('pfin'))$('pfin').onclick=e=>sv(true,e.target);
+ const lot=async o=>{try{const r=await api(Object.assign({op:'prelot'},o));if(!r.ok)throw 0;await loadPre()}catch(_){alert('บันทึกไม่สำเร็จ')}};
+ if($('plot'))$('plot').onclick=()=>{const v=$('pdl').value;lot({deadline:v?v+':00+07:00':'',eta:$('peta').value.trim()})};
+ if($('preopen'))$('preopen').onclick=()=>{if(confirm('เปิดรับจองอีกครั้ง? (ตั้งวันปิดจองใหม่ให้เลยวันนี้ก่อนนะครับ)'))lot({phase:'book'})};
+ if($('pclose'))$('pclose').onclick=()=>{if(confirm('ปิดล็อตนี้? ร้านจะสั่งเพิ่มไม่ได้อีก'))lot({phase:'closed'})};
+}
 
 // ---------- activity (ร้านที่เข้าดู) ----------
 let AR=[],ADAYS=7,ASHOP='',AQ='';
