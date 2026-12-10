@@ -36,6 +36,7 @@ header h1{font-size:18px;margin:0;flex:1}header button{background:transparent;co
 .st button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 6px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
 .st button.on{color:#fff;border-color:transparent}.st button.on.k0{background:var(--red)}.st button.on.k1{background:#f59e0b}.st button.on.k2{background:var(--green)}.st button.on.k3{background:#6b7280}
 .st .cp{flex:0 0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .empty{color:var(--mut);text-align:center;padding:40px 0}
 .login{max-width:360px;margin:12vh auto;background:#fff;border-radius:16px;padding:22px;box-shadow:0 6px 30px #0b2a5b22}
 .login h2{margin:0 0 4px}.login input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:17px;margin:12px 0}
@@ -161,15 +162,45 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 
 // ---------- shell ----------
 let TAB='';
-const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดสต๊อก'};
-function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','stock']:(r=='all'||r=='acct')?['reqs','orders','stock']:['reqs']}
+const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดสต๊อก',act:'👀 ร้านที่เข้าดู'};
+function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','stock','act']:r=='all'?['reqs','orders','stock','act']:r=='acct'?['reqs','orders','stock']:['reqs']}
 function main(){const T=myTabs();if(!T.includes(TAB))TAB=T[0];
  $('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์ <span class="me">· คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1><button id="out">ออกจากระบบ</button></header>
  <div class="tabs">${T.length>1?T.map(t=>`<button data-t="${t}">${TABS[t]}</button>`).join(''):''}</div><div class="wrap" id="wrap"></div>`;
  $('out').onclick=()=>{try{sessionStorage.removeItem('nava_admin');localStorage.removeItem('nava_staff')}catch(_){}PW=null;SU=null;ME=null;clearInterval(TIMER);clearInterval(RTIMER);loginView()};
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});show();
  if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000)}}
-function show(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));TAB=='orders'?ordersView():TAB=='stock'?stockView():reqsView()}
+function show(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));TAB=='orders'?ordersView():TAB=='stock'?stockView():TAB=='act'?actView():reqsView()}
+
+// ---------- activity (ร้านที่เข้าดู) ----------
+let AR=[],ADAYS=7,ASHOP='',AQ='';
+const AICON={'เปิดเว็บ':'🌐','ดูแบรนด์':'🏷️','ส่งออเดอร์':'✅','ใส่ตะกร้า':'🛒'};
+const fmtT=t=>{const d=new Date(t);return d.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const fmtD=t=>new Date(t).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'});
+function actView(){$('wrap').innerHTML=`<div class="chips" id="adays">${[[1,'วันนี้'],[7,'7 วัน'],[30,'30 วัน']].map(([d,l])=>`<button data-d="${d}" class="${ADAYS==d?'on':''}">${l}</button>`).join('')}</div>
+ <div class="bar"><input id="aq" placeholder="ค้นหาร้าน / แบรนด์ / สินค้า" value="${esc(AQ)}"><button class="btn o" id="arf">🔄 รีเฟรช</button><span class="upd" id="aupd"></span></div>
+ <div id="alist"><div class="empty">กำลังโหลด…</div></div>`;
+ document.querySelectorAll('#adays button').forEach(b=>b.onclick=()=>{ADAYS=+b.dataset.d;actView()});
+ $('aq').oninput=e=>{AQ=e.target.value;renderAct()};$('arf').onclick=loadAct;loadAct()}
+async function loadAct(){try{const r=await api({op:'activity',days:ADAYS});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
+  AR=r.rows||[];$('aupd')&&($('aupd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));renderAct()}
+ catch(e){$('alist')&&($('alist').innerHTML='<div class="empty">โหลดไม่สำเร็จ (ถ้าเพิ่งเพิ่มแท็บนี้ ต้องอัปเดต Apps Script ก่อน)</div>')}}
+function renderAct(){const el=$('alist');if(!el)return;const q=AQ.trim().toLowerCase();
+ const rows=q?AR.filter(x=>(x.w+' '+x.a+' '+x.d).toLowerCase().includes(q)):AR;
+ if(ASHOP)return renderShop(el,rows.filter(x=>x.w==ASHOP));
+ const by={};rows.forEach(x=>{const s=by[x.w]||(by[x.w]={w:x.w,last:0,visits:new Set(),brands:{},orders:0,n:0});s.n++;if(x.t>s.last)s.last=x.t;if(x.s)s.visits.add(x.s);
+  if(x.a=='ดูแบรนด์')s.brands[x.d]=(s.brands[x.d]||0)+1;if(x.a=='ส่งออเดอร์')s.orders++});
+ const L=Object.values(by).sort((a,b)=>b.last-a.last);
+ if(!L.length){el.innerHTML='<div class="empty">ยังไม่มีร้านค้าที่ใส่รหัสเข้ามาในช่วงนี้</div>';return}
+ el.innerHTML=`<div class="upd" style="margin:0 0 8px">${L.length} ร้านเข้ามาดู · กดที่ร้านเพื่อดูว่าทำอะไรบ้าง</div><div class="grid">`+L.map(s=>{const br=Object.entries(s.brands).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([b])=>esc(b)).join(' · ');
+  return `<div class="card" data-shop="${esc(s.w)}" style="cursor:pointer;border-left-color:${s.orders?'var(--green)':'var(--navy)'}"><b style="font-size:17px">${esc(s.w)}</b>
+  <span class="upd">ล่าสุด ${fmtT(s.last)}</span><span>เข้ามา ${s.visits.size||1} ครั้ง · ${s.n} การกระทำ${s.orders?` · <b style="color:var(--green)">ส่งออเดอร์ ${s.orders}</b>`:''}</span>${br?`<span class="upd">ดู: ${br}</span>`:''}</div>`}).join('')+'</div>';
+ el.querySelectorAll('[data-shop]').forEach(c=>c.onclick=()=>{ASHOP=c.dataset.shop;renderAct();window.scrollTo(0,0)})}
+function renderShop(el,rows){let h=`<div class="bar"><button class="btn o" id="aback">← ทุกร้าน</button><b style="font-size:18px">${esc(ASHOP)}</b></div>`,day='';
+ if(!rows.length)h+='<div class="empty">ไม่มีรายการในช่วงนี้</div>';
+ rows.forEach(x=>{const d=fmtD(x.t);if(d!=day){day=d;h+=`<h3 style="margin:14px 0 6px;color:var(--navy)">${d}</h3>`}
+  h+=`<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="min-width:48px;color:var(--mut)">${new Date(x.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}</span><span>${AICON[x.a]||'•'} <b>${esc(x.a)}</b> ${esc(x.d)} <small style="color:var(--mut)">${esc(x.dev)}</small></span></div>`});
+ el.innerHTML=h;$('aback').onclick=()=>{ASHOP='';renderAct()}}
 
 // ---------- orders ----------
 let O=[],FIL='ใหม่',Q='',TY='',TIMER=null,LAST=0,BUSY={};
