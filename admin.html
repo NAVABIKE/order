@@ -124,6 +124,7 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .ptb tr.sub td{border-top:0;text-align:left;padding-top:0;padding-bottom:10px}.ptb .ps{display:inline-block;background:var(--bg);border-radius:8px;padding:3px 8px;margin:3px 4px 0 0;font-size:13px}
 .ptb .ps input{width:52px;font:inherit;padding:2px 4px;border:1px solid var(--line);border-radius:6px;text-align:center}.ptb .ps input.need{border-color:var(--red);background:#fff4f3}
 .anote{background:#fff8db;border:1px solid #f3d36b;border-radius:8px;padding:7px 9px;font-size:14px;position:relative}.anote .anh{font-size:12px;color:#8a6d1a;font-weight:600;margin-bottom:2px;padding-right:40px}.anote .ant{white-space:pre-wrap;color:#3b2f05}.anote .anedit{position:absolute;top:5px;right:6px;border:0;background:none;color:#8a6d1a;font:inherit;font-size:12px;cursor:pointer}.anote textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #e6c65a;border-radius:6px;padding:6px;margin-top:4px}.anote .anb{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.anote .anb .btn{padding:6px 14px;font-size:14px}.anbtn{border-color:#e6c65a!important;color:#8a6d1a!important}
+.b-ds{background:#fff1d6;color:#b45309}.dsx{background:#fff7e6;border:1px solid #f5c26b;border-radius:8px;padding:7px 9px;font-size:14px;display:flex;flex-direction:column;gap:6px}.dsx .dsh{color:#92400e}.lblb{align-self:flex-start;border:0;background:#f59e0b;color:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.lblb:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -267,7 +268,7 @@ function renderShop(el,rows){let h=`<div class="bar"><button class="btn o" id="a
 // ---------- orders ----------
 let O=[],FIL='ใหม่',Q='',TY='',TIMER=null,LAST=0,BUSY={};
 function ordersView(){$('wrap').innerHTML=`<div class="chips" id="chips"></div>
- <div class="bar"><input id="q" placeholder="ค้นหา เลขออเดอร์ / ร้าน / ชื่อ / สินค้า" value="${esc(Q)}"><select id="ty"><option value="">ทุกประเภท</option><option>ร้านค้า</option><option>ลูกค้าปลีก</option></select>
+ <div class="bar"><input id="q" placeholder="ค้นหา เลขออเดอร์ / ร้าน / ชื่อ / สินค้า" value="${esc(Q)}"><select id="ty"><option value="">ทุกประเภท</option><option>ร้านค้า</option><option>ส่งแทน</option><option>ลูกค้าปลีก</option></select>
  <button class="btn o" id="rf">🔄 รีเฟรช</button><span class="upd" id="upd"></span></div><div id="list"><div class="empty">กำลังโหลดออเดอร์…</div></div>`;
  $('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;renderOrders()};$('ty').onchange=e=>{TY=e.target.value;renderOrders()};$('rf').onclick=()=>loadOrders(true);
  loadOrders(true);clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden&&!ANED)loadOrders()},60000)}
@@ -286,22 +287,28 @@ function renderOrders(){if(!$('list'))return;const cnt={};STS.forEach(s=>cnt[s]=
  if(!L.length){$('list').innerHTML=`<div class="empty">${FIL=='ใหม่'?'ไม่มีออเดอร์ใหม่ 👍':'ไม่มีออเดอร์ในหมวดนี้'}</div>`;return}
  $('list').innerHTML='<div class="grid">'+L.map(o=>{const k=STS.indexOf(o.st);return `<div class="card s${k}">
   <div class="top"><span class="id">${esc(o.id)}</span><span class="t">${tfmt(o.t)}</span></div>
-  <div><span class="badge ${o.type=='ร้านค้า'?'b-shop':'b-ret'}">${esc(o.type)}${o.code?' · '+esc(o.code):''}</span></div>
+  <div><span class="badge ${o.type=='ร้านค้า'?'b-shop':o.type=='ส่งแทน'?'b-ds':'b-ret'}">${o.type=='ส่งแทน'?'📦 ':''}${esc(o.type)}${o.code?' · '+esc(o.code):''}</span></div>
   <div class="who">${esc(o.shop)}${o.who?` · <span style="font-weight:400">${esc(o.who)}</span>`:''}</div>
   <div class="sum">${fmt(o.sum)} <span class="t" style="font-weight:400">· ${o.n} ชิ้น</span></div>
-  <pre>${esc(o.items)}</pre>${o.ship?`<div class="ship">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}
+  ${o.type=='ส่งแทน'||o.ds?dsHtml(o):''}<pre>${esc(o.items)}</pre>${o.ship?`<div class="ship">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}
   ${canShip()?`<button class="shipb" data-ship="${esc(o.id)}">🚚 ${o.ship?'แก้ค่าขนส่ง':'เพิ่มค่าขนส่ง'}</button>`:''}
   ${anoteHtml(o)}
   <div class="st">${STS.map((s,i)=>`<button class="k${i} ${o.st==s?'on':''}" data-id="${esc(o.id)}" data-s="${s}" ${BUSY[o.id]?'disabled':''}>${s}</button>`).join('')}<button class="cp" data-cp="${esc(o.id)}" title="คัดลอก">📋</button></div>
   ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}</div>`}).join('')+'</div>';
  $('list').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSt(b.dataset.id,b.dataset.s));
  $('list').querySelectorAll('[data-ship]').forEach(b=>b.onclick=()=>setShip(b.dataset.ship));
+ $('list').querySelectorAll('[data-lbl]').forEach(b=>b.onclick=()=>getLabel(b,b.dataset.lbl,b.dataset.fid));
  $('list').querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{ANED=b.dataset.an;renderOrders();const t=document.querySelector('[data-ant]');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}});
  $('list').querySelectorAll('[data-anx]').forEach(b=>b.onclick=()=>{ANED=null;renderOrders()});
  $('list').querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>saveANote(b.dataset.ans,document.querySelector('[data-ant]').value));
  $('list').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const o=O.find(x=>x.id==b.dataset.cp);const t=`ออเดอร์ ${o.id} (${o.type}${o.code?' '+o.code:''})\n${o.shop}${o.who?' · '+o.who:''}\n\n${o.items}${o.ship?`\nค่าขนส่ง ${fmt(o.ship)}\nรวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}`:''}${o.note?'\nหมายเหตุ: '+o.note:''}`;
   try{await navigator.clipboard.writeText(t);b.textContent='✅'}catch(_){b.textContent='✖'}setTimeout(()=>b.textContent='📋',1500)})}
 function canShip(){return ME&&(ME.role=='all'||ME.role=='admin')}
+// ส่งแทน (Dropship) — ใบปะหน้า 10 ธ.ค. 2569
+function dsHtml(o){const F=o.dsf||[];return `<div class="dsx"><div class="dsh">📦 ส่งแทนลูกค้า${o.ds?` · <b>${esc(o.ds)}</b>`:''}</div>${F.length?F.map((f,i)=>`<button class="lblb" data-lbl="${esc(o.id)}" data-fid="${esc(f.id)}">⬇️ ดาวน์โหลดใบปะหน้า${F.length>1?' '+(i+1):''}</button>`).join(''):'<div class="t" style="color:#b45309">⚠️ ยังไม่มีไฟล์ใบปะหน้า</div>'}</div>`}
+async function getLabel(b,id,fid){const t=b.textContent;b.disabled=true;b.textContent='กำลังดาวน์โหลด…';try{const r=await api({op:'label',id,fid});if(!r.ok)throw new Error(r.msg||'');
+ const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const url=URL.createObjectURL(new Blob([u],{type:r.mime}));
+ const a=document.createElement('a');a.href=url;a.download=r.name||('ใบปะหน้า '+id);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);b.textContent='✅ ดาวน์โหลดแล้ว'}catch(e){alert('ดาวน์โหลดใบปะหน้าไม่สำเร็จ '+(e.message||''));b.textContent=t}b.disabled=false}
 // หมายเหตุภายใน (ลูกค้าไม่เห็น) — 10 ธ.ค. 2569
 let ANED=null;
 function canNote(){return ME&&['all','admin','acct'].includes(ME.role)}
