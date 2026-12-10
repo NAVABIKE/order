@@ -123,6 +123,7 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .ptb tr.z td{color:#9aa3af}.ptb tr.ov td{background:#fff4f3}.ptb td.bad{color:var(--red);font-weight:700}.ptb .tag{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
 .ptb tr.sub td{border-top:0;text-align:left;padding-top:0;padding-bottom:10px}.ptb .ps{display:inline-block;background:var(--bg);border-radius:8px;padding:3px 8px;margin:3px 4px 0 0;font-size:13px}
 .ptb .ps input{width:52px;font:inherit;padding:2px 4px;border:1px solid var(--line);border-radius:6px;text-align:center}.ptb .ps input.need{border-color:var(--red);background:#fff4f3}
+.anote{background:#fff8db;border:1px solid #f3d36b;border-radius:8px;padding:7px 9px;font-size:14px;position:relative}.anote .anh{font-size:12px;color:#8a6d1a;font-weight:600;margin-bottom:2px;padding-right:40px}.anote .ant{white-space:pre-wrap;color:#3b2f05}.anote .anedit{position:absolute;top:5px;right:6px;border:0;background:none;color:#8a6d1a;font:inherit;font-size:12px;cursor:pointer}.anote textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #e6c65a;border-radius:6px;padding:6px;margin-top:4px}.anote .anb{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.anote .anb .btn{padding:6px 14px;font-size:14px}.anbtn{border-color:#e6c65a!important;color:#8a6d1a!important}
 </style>
 </head>
 <body>
@@ -269,7 +270,7 @@ function ordersView(){$('wrap').innerHTML=`<div class="chips" id="chips"></div>
  <div class="bar"><input id="q" placeholder="ค้นหา เลขออเดอร์ / ร้าน / ชื่อ / สินค้า" value="${esc(Q)}"><select id="ty"><option value="">ทุกประเภท</option><option>ร้านค้า</option><option>ลูกค้าปลีก</option></select>
  <button class="btn o" id="rf">🔄 รีเฟรช</button><span class="upd" id="upd"></span></div><div id="list"><div class="empty">กำลังโหลดออเดอร์…</div></div>`;
  $('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;renderOrders()};$('ty').onchange=e=>{TY=e.target.value;renderOrders()};$('rf').onclick=()=>loadOrders(true);
- loadOrders(true);clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden)loadOrders()},60000)}
+ loadOrders(true);clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden&&!ANED)loadOrders()},60000)}
 async function loadOrders(force){try{const r=await api({op:'orders',days:60});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   const newIds=r.orders.filter(o=>o.st=='ใหม่').map(o=>o.id);const before=O.filter(o=>o.st=='ใหม่').map(o=>o.id);
   O=r.orders;LAST=Date.now();renderOrders();
@@ -281,7 +282,7 @@ function renderOrders(){if(!$('list'))return;const cnt={};STS.forEach(s=>cnt[s]=
  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{FIL=b.dataset.f;renderOrders()});
  $('upd').textContent=LAST?'อัปเดต '+new Date(LAST).toTimeString().slice(0,5)+' · รีเฟรชเองทุก 1 นาที':'';
  const q=Q.trim().toLowerCase();
- const L=O.filter(o=>(FIL=='ทั้งหมด'||o.st==FIL)&&(!TY||o.type==TY)&&(!q||[o.id,o.code,o.shop,o.who,o.items,o.note].join(' ').toLowerCase().includes(q)));
+ const L=O.filter(o=>(FIL=='ทั้งหมด'||o.st==FIL)&&(!TY||o.type==TY)&&(!q||[o.id,o.code,o.shop,o.who,o.items,o.note,o.anote].join(' ').toLowerCase().includes(q)));
  if(!L.length){$('list').innerHTML=`<div class="empty">${FIL=='ใหม่'?'ไม่มีออเดอร์ใหม่ 👍':'ไม่มีออเดอร์ในหมวดนี้'}</div>`;return}
  $('list').innerHTML='<div class="grid">'+L.map(o=>{const k=STS.indexOf(o.st);return `<div class="card s${k}">
   <div class="top"><span class="id">${esc(o.id)}</span><span class="t">${tfmt(o.t)}</span></div>
@@ -290,13 +291,25 @@ function renderOrders(){if(!$('list'))return;const cnt={};STS.forEach(s=>cnt[s]=
   <div class="sum">${fmt(o.sum)} <span class="t" style="font-weight:400">· ${o.n} ชิ้น</span></div>
   <pre>${esc(o.items)}</pre>${o.ship?`<div class="ship">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}
   ${canShip()?`<button class="shipb" data-ship="${esc(o.id)}">🚚 ${o.ship?'แก้ค่าขนส่ง':'เพิ่มค่าขนส่ง'}</button>`:''}
+  ${anoteHtml(o)}
   <div class="st">${STS.map((s,i)=>`<button class="k${i} ${o.st==s?'on':''}" data-id="${esc(o.id)}" data-s="${s}" ${BUSY[o.id]?'disabled':''}>${s}</button>`).join('')}<button class="cp" data-cp="${esc(o.id)}" title="คัดลอก">📋</button></div>
   ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}</div>`}).join('')+'</div>';
  $('list').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSt(b.dataset.id,b.dataset.s));
  $('list').querySelectorAll('[data-ship]').forEach(b=>b.onclick=()=>setShip(b.dataset.ship));
+ $('list').querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{ANED=b.dataset.an;renderOrders();const t=document.querySelector('[data-ant]');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}});
+ $('list').querySelectorAll('[data-anx]').forEach(b=>b.onclick=()=>{ANED=null;renderOrders()});
+ $('list').querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>saveANote(b.dataset.ans,document.querySelector('[data-ant]').value));
  $('list').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const o=O.find(x=>x.id==b.dataset.cp);const t=`ออเดอร์ ${o.id} (${o.type}${o.code?' '+o.code:''})\n${o.shop}${o.who?' · '+o.who:''}\n\n${o.items}${o.ship?`\nค่าขนส่ง ${fmt(o.ship)}\nรวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}`:''}${o.note?'\nหมายเหตุ: '+o.note:''}`;
   try{await navigator.clipboard.writeText(t);b.textContent='✅'}catch(_){b.textContent='✖'}setTimeout(()=>b.textContent='📋',1500)})}
 function canShip(){return ME&&(ME.role=='all'||ME.role=='admin')}
+// หมายเหตุภายใน (ลูกค้าไม่เห็น) — 10 ธ.ค. 2569
+let ANED=null;
+function canNote(){return ME&&['all','admin','acct'].includes(ME.role)}
+function anoteHtml(o){if(ANED==o.id)return `<div class="anote ed"><div class="anh">💬 หมายเหตุภายใน · ลูกค้าไม่เห็น</div><textarea data-ant rows="3" placeholder="เช่น รอโอนก่อนส่ง / ส่งพร้อมรอบรถวันศุกร์">${esc(o.anote||'')}</textarea><div class="anb"><button class="btn" data-ans="${esc(o.id)}">บันทึก</button><button class="btn o" data-anx="1">ยกเลิก</button>${o.anote?'<span class="t">ลบข้อความทั้งหมดแล้วกดบันทึก = ลบหมายเหตุ</span>':''}</div></div>`;
+ if(o.anote)return `<div class="anote"><div class="anh">💬 หมายเหตุภายใน${o.anby?` · ${esc(o.anby)}`:''}</div><div class="ant">${esc(o.anote)}</div>${canNote()?`<button class="anedit" data-an="${esc(o.id)}">✏️ แก้</button>`:''}</div>`;
+ return canNote()?`<button class="shipb anbtn" data-an="${esc(o.id)}">💬 เขียนหมายเหตุภายใน</button>`:''}
+async function saveANote(id,text){const o=O.find(x=>x.id==id);if(!o)return;const old=[o.anote,o.anby];o.anote=text.trim();o.anby=o.anote?(ME.role=='admin'?'แอดมิน':'คุณ'+ME.name)+' · เมื่อสักครู่':'';ANED=null;BUSY[id]=1;renderOrders();
+ try{const r=await api({op:'anote',id,text:o.anote});if(!r.ok)throw 0}catch(e){[o.anote,o.anby]=old;alert('บันทึกหมายเหตุไม่สำเร็จ ลองใหม่อีกครั้ง')}delete BUSY[id];renderOrders()}
 async function setShip(id){const o=O.find(x=>x.id==id);if(!o)return;const v=prompt(`ค่าขนส่งออเดอร์ ${id} (${o.shop})\nใส่จำนวนเงิน (บาท) · ใส่ 0 เพื่อลบ`,o.ship||'');if(v===null)return;const n=Math.round(Number(String(v).replace(/[^\d.]/g,''))||0);
  const old=o.ship;o.ship=n;BUSY[id]=1;renderOrders();try{const r=await api({op:'ship',id,ship:n});if(!r.ok)throw 0}catch(e){o.ship=old;alert('บันทึกค่าขนส่งไม่สำเร็จ ลองใหม่อีกครั้ง')}delete BUSY[id];renderOrders()}
 async function setSt(id,s){const o=O.find(x=>x.id==id);if(!o||o.st==s)return;if(s=='ยกเลิก'&&!confirm(`ยกเลิกออเดอร์ ${id} ?`))return;
