@@ -615,7 +615,7 @@ function renderFiles(){if(!$('files'))return;$('files').innerHTML=FILES.map((f,i
  $('files').querySelectorAll('[data-rm]').forEach(a=>a.onclick=e=>{e.preventDefault();FILES.splice(+a.dataset.rm,1);CHG=null;renderFiles()});
  const ok=FILES.filter(f=>!f.err);if(!ok.length||!PROD){$('res').innerHTML=DONE?`<div class="ok">${DONE}</div>`:'';return}DONE='';
  const byId={};PROD.forEach(p=>byId[p.id]=p);const cur=(k)=>{if(CUR.s&&k in CUR.s)return CUR.s[k];const [id,i]=k.split(':').map(Number);return byId[id]&&byId[id].v[i]?byId[id].v[i][1]:0};
- const out={},rows=[];const srcOf=c=>/^(DHO|LP-|GPRO|OG-|TUBE-KEN)/.test(c)?'wan':'nava';
+ const out={},rows=[];const srcOf=c=>/^(DHO|LP-|GPRO|OG-|TUBE-KEN|TIRE-)/.test(c)?'wan':'nava';
  for(const k in CM.m){const cs=CM.m[k];const s=srcOf(cs[0]);const f=ok.find(x=>x.src==s);if(!f)continue;
   const q=Math.max(0,cs.reduce((a,c)=>a+(CM.w[c]||['02']).reduce((b,w)=>b+((f.st[w]||{})[c]||0),0),0));out[k]=q;const o=cur(k);
   if(o!==q){const [id,i]=k.split(':').map(Number),p=byId[id];rows.push({b:p.brand,n:p.name,v:p.v[i][0],o,q})}}
@@ -625,7 +625,7 @@ function renderFiles(){if(!$('files'))return;$('files').innerHTML=FILES.map((f,i
   ${rows.length?`<table class="ch"><tr><th>แบรนด์</th><th>สินค้า</th><th>สี/แบบ</th><th class="n">เดิม</th><th class="n">ใหม่</th></tr>${rows.map(r=>`<tr><td>${esc(r.b)}</td><td>${esc(r.n)}</td><td>${esc(r.v)}</td><td class="n">${r.o}</td><td class="n ${r.q>r.o?'up':'dn'}">${r.q}${r.q==0?' (หมด)':''}</td></tr>`).join('')}</table>`:'<div class="upd" style="margin-top:6px">สต๊อกตรงกับบนเว็บอยู่แล้ว กดอัปเดตเพื่อบันทึกวันที่ล่าสุดได้</div>'}`;
  $('go').onclick=upload}
 async function upload(){if(!CHG)return;const b=$('go');b.disabled=true;b.textContent='กำลังอัปเดต…';
- try{for(const f of CHG.ok){const s={};const srcOf=c=>/^(DHO|LP-|GPRO|OG-|TUBE-KEN)/.test(c)?'wan':'nava';for(const k in CHG.out)if(srcOf(CM.m[k][0])==f.src)s[k]=CHG.out[k];
+ try{for(const f of CHG.ok){const s={};const srcOf=c=>/^(DHO|LP-|GPRO|OG-|TUBE-KEN|TIRE-)/.test(c)?'wan':'nava';for(const k in CHG.out)if(srcOf(CM.m[k][0])==f.src)s[k]=CHG.out[k];
    const r=await api({op:'stock',src:f.src,d:f.asof,s});if(!r.ok){if(r.err=='auth')return authFail();throw 0}CUR=r.stock;
    if(f.items&&f.items.length)await api({op:'catsave',src:f.src,d:f.asof,items:f.items}).catch(()=>{})}
   FILES=[];CHG=null;CAT=null;DONE='✅ อัปเดตสต๊อกขึ้นเว็บแล้ว ลูกค้าจะเห็นสต๊อกใหม่ภายในไม่กี่นาที · รายการให้หน้าร้านเลือกเบิกก็อัปเดตแล้ว';stockView()}
