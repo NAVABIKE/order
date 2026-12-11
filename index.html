@@ -330,7 +330,7 @@ function promoBox(p){const o=promoOf(p);if(!o)return'';const n=promoQty(o);
 function promoLines(){const out=[];for(const o of PROMOS){if(!promoOn(o))continue;if(o.cheap)continue;const n=promoQty(o),f=Math.floor(n/o.buy)*o.free;if(f)out.push(`🎁 โปร ${o.name} ซื้อ ${o.buy} แถม ${o.free}: ซื้อ ${n} ชิ้น ได้แถม ${f} ชิ้น (แจ้งรุ่น/สีของแถมในหมายเหตุ)`)}return out}
 function render(){setTimeout(logBrand,0);
   const q=$('q').value.trim().toLowerCase();
-  const ORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','BICECO','G-PRO ONE','ONEGOO','KENDA','Litepro'];const brands=[...new Set(P.map(p=>p.brand))].filter(b=>DEALER||b!='KENDA').sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
+  const ORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','BICECO','G-PRO ONE','ONEGOO','KENDA','ยางนอก','Litepro'];const brands=[...new Set(P.map(p=>p.brand))].filter(b=>DEALER||(b!='KENDA'&&b!='ยางนอก')).sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
   const cnt=bs=>lines().filter(x=>bs.includes(x.p.brand)).reduce((a,x)=>a+x.n,0);
   const grp=b=>BIKE.includes(b)?0:1, cg=grp(curBrand);
   $('gtabs').innerHTML=[['🚲 จักรยาน',0],['🔧 อะไหล่ & อุปกรณ์',1]].map(([t,g])=>{const n=cnt(brands.filter(b=>grp(b)==g));return `<button class="${g==cg?'on':''}" data-g="${g}">${t}${n?`<span class="bn">${n}</span>`:''}</button>`}).join('');
@@ -495,7 +495,7 @@ async function unlock(code){code=normc(code);if(!code)return false;
    applyPriv();return true}
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
-function logout(){save();DEALER=null;window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA')curBrand='จักรยาน DAHON';modeUI();render()}
+function logout(){save();DEALER=null;window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
 const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
 $('sbtn').onclick=()=>{const st=$('stick');st.classList.toggle('sopen');if(st.classList.contains('sopen'))setTimeout(()=>$('q').focus(),30);else if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'))}};
