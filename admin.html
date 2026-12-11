@@ -591,6 +591,8 @@ async function sendReq(){if(!DRAFT.items.length){$('cerr').textContent='ยั�
 // ---------- stock upload ----------
 var PROD=null,CM=null,CUR=null,FILES=[],CHG=null,DONE='';
 async function ensureData(){if(!PROD){const [a,c,s]=await Promise.all([fetch('all.json').then(r=>r.json()),fetch('codemap.json').then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{},d:{}}))]);PROD=a;CM=c;CUR=s}}
+function fmtAt(t){const d=new Date(t);return isNaN(d)?String(t||''):d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})}
+function uploadInfo(src){const u=(CUR&&CUR.ub||{})[src];return u&&u.by?` <span class="upd">· อัปโหลดโดย ${esc(u.by)} เมื่อ ${esc(fmtAt(u.at))}</span>`:''}
 function stockView(){$('wrap').innerHTML=`<div class="help"><b>วิธีอัปเดตสต๊อกบนเว็บ</b><br>
  1. ใน Express ออกรายงาน <b>สินค้าคงเหลือ แยกตามคลังสินค้า</b> เป็นไฟล์ CSV (ไฟล์ของนาวาไบค์ และไฟล์ของหวานรถพับ)<br>
  2. ลากไฟล์มาวางในกรอบด้านล่าง หรือกดเลือกไฟล์ (เลือกได้ทีละ 1 หรือ 2 ไฟล์)<br>
@@ -599,7 +601,7 @@ function stockView(){$('wrap').innerHTML=`<div class="help"><b>วิธีอ�
  <div id="files"></div><div id="cur" class="upd" style="margin-top:8px"></div><div id="res"></div>`;
  const d=$('drop');d.onclick=()=>$('fin').click();$('fin').onchange=e=>addFiles(e.target.files);
  d.ondragover=e=>{e.preventDefault();d.classList.add('hot')};d.ondragleave=()=>d.classList.remove('hot');d.ondrop=e=>{e.preventDefault();d.classList.remove('hot');addFiles(e.dataTransfer.files)};
- ensureData().then(()=>{const D=CUR.d||{};$('cur').textContent=`สต๊อกบนเว็บตอนนี้ · นาวาไบค์: ${D.nava||'ยังไม่เคยอัปโหลด'} · หวานรถพับ: ${D.wan||'ยังไม่เคยอัปโหลด'}`;renderFiles()}).catch(()=>{$('cur').textContent='โหลดข้อมูลสินค้าไม่สำเร็จ ลองรีเฟรชหน้า'})}
+ ensureData().then(()=>{const D=CUR.d||{};$('cur').innerHTML=`สต๊อกบนเว็บตอนนี้<br>• นาวาไบค์: ${esc(D.nava||'ยังไม่เคยอัปโหลด')}${uploadInfo('nava')}<br>• หวานรถพับ: ${esc(D.wan||'ยังไม่เคยอัปโหลด')}${uploadInfo('wan')}`;renderFiles()}).catch(()=>{$('cur').textContent='โหลดข้อมูลสินค้าไม่สำเร็จ ลองรีเฟรชหน้า'})}
 function decode(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){return new TextDecoder('windows-874').decode(buf)}}
 function parseExpress(text){const lines=text.split(/\r?\n/);const head=(lines[0]||'')+(lines[1]||'');
  if(!/สินค้าคงเหลือ/.test(head))return{err:'ไม่ใช่ไฟล์ "สินค้าคงเหลือ แยกตามคลังสินค้า"'};
