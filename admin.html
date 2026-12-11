@@ -173,7 +173,7 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 // ---------- shell ----------
 let TAB='';
 const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดสต๊อก',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่'};
-function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pre','stock','act']:r=='all'?['reqs','orders','pre','stock','act']:r=='acct'?['reqs','orders','pre','stock']:['reqs']}
+function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pre','stock','act']:r=='all'?['reqs','orders','pre','stock','act']:r=='acct'?['reqs','orders','pre','stock']:r=='pick'?['reqs','orders']:['reqs']}
 function main(){const T=myTabs();if(!T.includes(TAB))TAB=T[0];
  $('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์ <span class="me">· คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1><button id="out">ออกจากระบบ</button></header>
  <div class="tabs">${T.length>1?T.map(t=>`<button data-t="${t}">${TABS[t]}</button>`).join(''):''}</div><div class="wrap" id="wrap"></div>`;
@@ -271,13 +271,13 @@ function ordersView(){$('wrap').innerHTML=`<div class="chips" id="chips"></div>
  <div class="bar"><input id="q" placeholder="ค้นหา เลขออเดอร์ / ร้าน / ชื่อ / สินค้า" value="${esc(Q)}"><select id="ty"><option value="">ทุกประเภท</option><option>ร้านค้า</option><option>ส่งแทน</option><option>ลูกค้าปลีก</option></select>
  <button class="btn o" id="rf">🔄 รีเฟรช</button><span class="upd" id="upd"></span></div><div id="list"><div class="empty">กำลังโหลดออเดอร์…</div></div>`;
  $('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;renderOrders()};$('ty').onchange=e=>{TY=e.target.value;renderOrders()};$('rf').onclick=()=>loadOrders(true);
- loadOrders(true);clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden&&!ANED)loadOrders()},60000)}
+ loadOrders(true);clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden&&!ANED&&!PFORM.id)loadOrders()},60000)}
 async function loadOrders(force){try{const r=await api({op:'orders',days:60});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   const newIds=r.orders.filter(o=>o.st=='ใหม่').map(o=>o.id);const before=O.filter(o=>o.st=='ใหม่').map(o=>o.id);
   O=r.orders;LAST=Date.now();renderOrders();
   if(!force&&newIds.some(i=>!before.includes(i))){try{new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=').play()}catch(_){}document.title='🔴 ออเดอร์ใหม่ · หลังร้าน'}
  }catch(e){const u=$('upd');if(u)u.textContent='โหลดไม่สำเร็จ จะลองใหม่อัตโนมัติ'}}
-function renderOrders(){if(!$('list'))return;const cnt={};STS.forEach(s=>cnt[s]=0);O.forEach(o=>cnt[o.st]=(cnt[o.st]||0)+1);
+function renderOrders(){if(ME&&ME.role=='pick')return renderPick();if(!$('list'))return;const cnt={};STS.forEach(s=>cnt[s]=0);O.forEach(o=>cnt[o.st]=(cnt[o.st]||0)+1);
  document.title=(cnt['ใหม่']?`(${cnt['ใหม่']}) `:'')+'หลังร้าน · นาวาไบค์';
  $('chips').innerHTML=[...STS,'ทั้งหมด'].map(s=>`<button data-f="${s}" class="${FIL==s?'on':''}">${s}${s=='ใหม่'&&cnt[s]?`<b>${cnt[s]}</b>`:(s!='ทั้งหมด'?` (${cnt[s]||0})`:'')}</button>`).join('');
  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{FIL=b.dataset.f;renderOrders()});
@@ -323,6 +323,48 @@ async function setSt(id,s){const o=O.find(x=>x.id==id);if(!o||o.st==s)return;if(
  const old=o.st;o.st=s;o.su=Date.now();BUSY[id]=1;renderOrders();
  try{const r=await api({op:'status',id,st:s});if(!r.ok)throw 0}catch(e){o.st=old;alert('บันทึกสถานะไม่สำเร็จ ลองใหม่อีกครั้ง')}
  delete BUSY[id];renderOrders()}
+
+// ---------- จัดส่งของ (คุณมึด / คุณเน) — เพิ่ม 11 ธ.ค. 2569 ----------
+// เห็นเฉพาะ เปิดบิลแล้ว (กดส่งได้) และ ส่งของแล้ว (ดูอย่างเดียว)
+let PFIL='เปิดบิลแล้ว',PFORM={};
+const fdate=ms=>ms?new Date(ms).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Bangkok'}):'';
+const todayBkk=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+function toB64(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(file)})}
+function renderPick(){if(!$('list'))return;
+ const cnt={'เปิดบิลแล้ว':0,'ส่งของแล้ว':0};O.forEach(o=>{if(cnt[o.st]!==undefined)cnt[o.st]++});
+ $('chips').innerHTML=['เปิดบิลแล้ว','ส่งของแล้ว'].map(s=>`<button data-f="${s}" class="${PFIL==s?'on':''}">${s=='เปิดบิลแล้ว'?'🧾 รอส่งของ':'✅ ส่งของแล้ว'} (${cnt[s]})</button>`).join('');
+ $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{PFIL=b.dataset.f;renderPick()});
+ $('upd').textContent=LAST?'อัปเดต '+new Date(LAST).toTimeString().slice(0,5)+' · รีเฟรชเองทุก 1 นาที':'';
+ const q=Q.trim().toLowerCase();
+ const L=O.filter(o=>o.st==PFIL&&(!q||[o.id,o.code,o.shop,o.who,o.items,o.note].join(' ').toLowerCase().includes(q)));
+ if(!L.length){$('list').innerHTML=`<div class="empty">${PFIL=='เปิดบิลแล้ว'?'ไม่มีออเดอร์รอส่งของ 👍':'ยังไม่มีรายการส่งของแล้ว'}</div>`;return}
+ $('list').innerHTML='<div class="grid">'+L.map(pickCard).join('')+'</div>';
+ $('list').querySelectorAll('[data-how]').forEach(b=>b.onclick=()=>{PFORM={id:b.dataset.id,how:b.dataset.how};renderPick()});
+ $('list').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>pickSubmit(PFORM.id));
+ $('list').querySelectorAll('[data-cancelform]').forEach(b=>b.onclick=()=>{PFORM={};renderPick()});
+}
+function pickCard(o){const k=STS.indexOf(o.st);const open=PFORM.id==o.id;const isC=PFORM.how=='courier';
+ let act='';
+ if(o.st=='เปิดบิลแล้ว'&&!open)act=`<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-how="driver" data-id="${esc(o.id)}">🛵 ขับรถไปส่ง</button><button class="btn o" data-how="courier" data-id="${esc(o.id)}">📮 ส่งขนส่งเอกชน</button></div>`;
+ if(o.st=='เปิดบิลแล้ว'&&open)act=`<div style="background:#f4f7fb;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px">
+   <b>${isC?'📮 ขนส่งเอกชน':'🛵 ขับรถไปส่ง'}</b>
+   <label>วันที่ส่งของ <input type="date" id="pkd" value="${todayBkk()}" style="font:inherit;padding:6px"></label>
+   ${isC?`<label>เลขพัสดุ (ถ้ามี) <input id="pkt" style="font:inherit;padding:6px;width:100%"></label>
+   <label>📷 ถ่ายรูปใบปะหน้า (จำเป็น) <input type="file" id="pkp" accept="image/*,application/pdf" capture="environment"></label>`:''}
+   <div class="acts" style="display:flex;gap:8px"><button class="btn" data-go="1">✅ ยืนยันส่งของแล้ว</button><button class="btn o" data-cancelform="1">ยกเลิก</button></div></div>`;
+ if(o.st=='ส่งของแล้ว')act=`<div class="ok-s">✅ ส่งของแล้ว ${fdate(o.sd)} · ${esc(o.how||'')}${o.trk?' · พัสดุ '+esc(o.trk):''}</div>${/^https:/.test(o.lbl||'')?`<a href="${esc(o.lbl)}" target="_blank" class="upd">📄 ดูใบปะหน้า</a>`:''}`;
+ return `<div class="card s${k}"><div class="top"><span class="id">${esc(o.id)}</span><span class="t">${tfmt(o.t)}</span></div>
+  <div><span class="badge ${o.type=='ร้านค้า'?'b-shop':o.type=='ส่งแทน'?'b-ds':'b-ret'}">${esc(o.type)}${o.code?' · '+esc(o.code):''}</span></div>
+  <div class="who">${esc(o.shop)}${o.who?` · <span style="font-weight:400">${esc(o.who)}</span>`:''}</div>
+  <div class="sum">${fmt(o.sum)} <span class="t" style="font-weight:400">· ${o.n} ชิ้น</span></div>
+  <pre>${esc(o.items)}</pre>${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}${act}</div>`}
+async function pickSubmit(id){const how=PFORM.how,d=($('pkd')||{}).value,trk=(($('pkt')||{}).value||'').trim(),f=($('pkp')||{}).files;
+ if(!d)return alert('เลือกวันที่ส่งของ');
+ let photo=null;if(how=='courier'){if(!f||!f[0])return alert('ถ่ายรูปใบปะหน้าก่อน');if(f[0].size>5e6)return alert('ไฟล์ใหญ่เกิน 5 MB');photo={name:f[0].name,mime:f[0].type,b64:await toB64(f[0])}}
+ const btn=document.querySelector('[data-go]');if(btn){btn.disabled=true;btn.textContent='กำลังบันทึก…'}
+ try{const rs=await api({op:'shipout',id,how,date:d,trk,photo});if(!rs.ok)throw new Error(rs.msg||'');
+  PFORM={};await loadOrders(true)}
+ catch(e){alert('บันทึกไม่สำเร็จ '+(e.message||'ลองใหม่อีกครั้ง'));if(btn){btn.disabled=false;btn.textContent='✅ ยืนยันส่งของแล้ว'}}}
 
 // ---------- ใบเบิกหน้าร้าน Citybike ----------
 let R=[],RF='',RQ='',RTIMER=null,RLAST=0,RBUSY={},CAT=null,SEEN=null,DRAFT=null;
