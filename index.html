@@ -86,6 +86,7 @@ main{max-width:1200px;margin:0 auto;padding:14px 12px}
 .var .lab{flex:1;font-size:14px}
 .var .st{font-size:12px;color:var(--muted)}
 .var .st.out{color:var(--red);font-weight:600}
+.ntf{display:block;margin-top:5px;font:inherit;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid #0b2a5b;background:#fff;color:#0b2a5b;cursor:pointer}.ntf.on{border-color:#008c45;color:#008c45;background:#eaf7ef;cursor:default}
 .var .st.low{color:#d97706;font-weight:600}
 .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .qty button{width:34px;height:34px;border:0;background:#f5f6f8;font-size:20px;color:var(--navy);cursor:pointer}
@@ -302,6 +303,11 @@ const SID=Math.random().toString(36).slice(2,8),DEV=/Mobi|Android|iPhone|iPad/i.
 function who(){return DEALER?'ร้าน '+DEALER.shop:'ลูกค้าปลีก'+($('shop').value.trim()?' ('+$('shop').value.trim()+')':'')}
 function logv(a,d){if(/^(localhost|127\.)/.test(location.hostname))return;try{fetch(LOGURL+'?'+new URLSearchParams({a,d:d||'',w:who(),v:DEV,s:SID}),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}}
 function logBrand(){if(READY&&!SEEN[curBrand]){SEEN[curBrand]=1;logv('ดูแบรนด์',curBrand)}}
+// แจ้งเมื่อมีของ (ร้านค้าเท่านั้น) — 12 ธ.ค. 2569
+let WAIT=new Set();
+async function loadWait(){if(!DEALER||!DEALER.ck)return;try{const r=await fetch(LOGURL+'?a=mywait&k='+DEALER.ck).then(r=>r.json());WAIT=new Set(r.vk||[]);render()}catch(_){}}
+async function ntf(vk){if(!DEALER||!DEALER.ck||WAIT.has(vk))return;const [id,i]=vk.split(':').map(Number),p=P.find(x=>x.id==id);if(!p)return;const lab=p.v[i]?p.v[i][0]:'';WAIT.add(vk);render();
+ try{const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'notify',k:DEALER.ck,vk,name:p.name,lab})}).then(r=>r.json());if(!r.ok)throw 0;logv('แจ้งเมื่อมีของ',p.name+(lab&&lab!='มาตรฐาน'?' ('+lab+')':''))}catch(_){WAIT.delete(vk);render()}}
 function logOrder(how){pushCart(/คัดลอก/.test(how)?'คัดลอกออเดอร์แล้ว':'ส่งออเดอร์แล้ว');const {c,s}=totals();logv('ส่งออเดอร์',`${how} · ${c} ชิ้น · ${fmt(s)}`)}
 
 let LASTJ=null,CTS=0,CT=null;
@@ -382,7 +388,7 @@ function render(){setTimeout(logBrand,0);
       ${priceBox(p)}`;
       p.v.forEach(([lab,st],i)=>{const k=key(p,i),n=cart[k]||0,out=st<=0;
         const hasI=p.vimg[i]!=null&&(p.vimg[i]==0||G[p.id]);const vpr=p.vp?(p.vp[i]?`<span class="vpr">${fmt(p.vp[i])}</span>`:'<span class="vpr ask2">สอบถามราคา</span>'):'';
-        h+=`<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}${lab}${vpr}<br><span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span></div>
+        h+=`<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}${lab}${vpr}<br><span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span>${out&&DEALER?(WAIT.has(p.id+':'+i)?`<button class="ntf on" disabled>✓ รอแจ้งเมื่อของเข้า</button>`:`<button class="ntf" data-ntf="${p.id}:${i}">🔔 แจ้งเมื่อมีของ</button>`):''}</div>
         <div class="qty"><button data-k="${k}" data-d="-1" ${n<=0?'disabled':''} aria-label="ลด">−</button><input data-k="${k}" inputmode="numeric" value="${n}" ${out?'disabled':''} aria-label="จำนวน ${p.name} ${lab}"><button data-k="${k}" data-d="1" ${out||n>=st?'disabled':''} aria-label="เพิ่ม">+</button></div></div>`});
       h+=`</div></div>`;
     }
@@ -405,7 +411,7 @@ function sheet(){const {L,s}=totals();
   {const F=freeAll(L);$('sumlab').textContent=F.length?'ยอดสุทธิ':'รวม';if(F.length){const g=L.reduce((a,b)=>a+b.amt,0),c=L.reduce((a,b)=>a+b.n,0);$('list').innerHTML+=`<div class="li" style="font-weight:600;border-bottom:0"><span>รวมสินค้า ${c} ชิ้น</span><span>${fmt(g)}</span></div>`+F.map(x=>`<div class="li" style="color:#b45309;font-weight:600"><span>${frLab(x)}</span><span style="white-space:nowrap">−${fmt(x.pr)}</span></div>`).join('')}}
   $('sum2').textContent=fmt(s);{const rc=$('rcart');if(rc)rc.innerHTML=DEALER?rebCart():''}upd()}
 function upd(){$('line').href=(DEALER?'https://line.me/R/msg/text/?':'https://line.me/R/oaMessage/@navabike/?')+encodeURIComponent(orderText());const ok=$('shop').value.trim()&&lines().length;$('line').style.opacity=ok?1:.5;$('line').dataset.ok=ok?1:''}
-document.addEventListener('click',e=>{const pk=e.target.closest('[data-pick]');if(pk){const [id,i]=pk.dataset.pick.split(':').map(Number);SEL[id]=SEL[id]===i?undefined:i;render();return}
+document.addEventListener('click',e=>{const nb=e.target.closest('[data-ntf]');if(nb){ntf(nb.dataset.ntf);return}const pk=e.target.closest('[data-pick]');if(pk){const [id,i]=pk.dataset.pick.split(':').map(Number);SEL[id]=SEL[id]===i?undefined:i;render();return}
   const pv=e.target.closest('[data-view]');if(pv){openV(Number(pv.dataset.view));return}
   const b=e.target.closest('button[data-d]');if(b){const k=b.dataset.k;setQty(k,(cart[k]||0)+Number(b.dataset.d));render();return}
   const gt=e.target.closest('.gtabs button');if(gt){const g=+gt.dataset.g;if((BIKE.includes(curBrand)?0:1)!=g){LAST[1-g]=curBrand;curBrand=LAST[g]||(g?'อุปกรณ์ DAHON':'จักรยาน DAHON');curCat='ทั้งหมด';$('q').value='';render();window.scrollTo({top:0})}return}
@@ -505,10 +511,10 @@ async function unlock(code){code=normc(code);if(!code)return false;
    const dk=await crypto.subtle.importKey('raw',ub(o.k),'AES-GCM',false,['decrypt']);
    const B=o.d?DJ.alt[o.d]:DJ.data;PRIV=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(B.iv)},dk,ub(B.ct))));
    DEALER={shop:o.s,x:o.x||[],r:o.r||null,ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{sessionStorage.setItem('nava_code',code)}catch(_){}
-   applyPriv();return true}
+   applyPriv();loadWait();return true}
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
-function logout(){save();DEALER=null;window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
+function logout(){save();DEALER=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
 const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
 $('sbtn').onclick=()=>{const st=$('stick');st.classList.toggle('sopen');if(st.classList.contains('sopen'))setTimeout(()=>$('q').focus(),30);else if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'))}};

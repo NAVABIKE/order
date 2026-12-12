@@ -172,16 +172,71 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 
 // ---------- shell ----------
 let TAB='';
-const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดสต๊อก',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่'};
-function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pre','stock','act']:r=='all'?['reqs','orders','pre','stock','act']:r=='acct'?['reqs','orders','pre','stock']:r=='pick'?['reqs','orders']:['reqs']}
+const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดสต๊อก',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'🔔 รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ'};
+function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pre','stock','act','wait','grow']:r=='all'?['reqs','orders','pre','stock','act','wait','grow']:r=='acct'?['reqs','orders','pre','stock']:r=='pick'?['reqs','orders']:['reqs']}
 function main(){const T=myTabs();if(!T.includes(TAB))TAB=T[0];
  $('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์ <span class="me">· คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1><button id="out">ออกจากระบบ</button></header>
  <div class="tabs">${T.length>1?T.map(t=>`<button data-t="${t}">${TABS[t]}</button>`).join(''):''}</div><div class="wrap" id="wrap"></div>`;
  $('out').onclick=()=>{try{sessionStorage.removeItem('nava_admin');localStorage.removeItem('nava_staff')}catch(_){}PW=null;SU=null;ME=null;clearInterval(TIMER);clearInterval(RTIMER);loginView()};
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});show();
  if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000)}}
-function show(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():reqsView()}
+function show(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():reqsView()}
 
+
+// ---------- แจ้งเมื่อของเข้า · ตะกร้าค้าง · ร้านที่เงียบไป (12 ธ.ค. 2569) ----------
+let WD=null,GD=null,GDAYS=30;
+const vlab=x=>esc(x.name)+(x.lab&&x.lab!='มาตรฐาน'?' ('+esc(x.lab)+')':'');
+async function cpText(b,t){try{await navigator.clipboard.writeText(t);b.textContent='✅ คัดลอกแล้ว'}catch(_){b.textContent='คัดลอกไม่ได้'}}
+function waitView(){$('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">🔔 ร้านที่กดแจ้งเมื่อมีของ</b><button class="btn o" id="wrf">🔄 รีเฟรช</button><span class="upd" id="wupd"></span></div><div id="wlist"><div class="empty">กำลังโหลด…</div></div>`;$('wrf').onclick=wLoad;wLoad()}
+async function wLoad(){try{const r=await api({op:'waitlist'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
+  WD=r;$('wupd')&&($('wupd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));wRender()}
+ catch(e){$('wlist')&&($('wlist').innerHTML='<div class="empty">โหลดไม่สำเร็จ ลองกดรีเฟรช</div>')}}
+function wRender(){const el=$('wlist');if(!el||!WD)return;const S=WD.stock||{},W=(WD.rows||[]).filter(x=>x.st=='รอ');
+ const has=x=>(S[x.vk]||0)>0,by={},bp={};
+ W.filter(has).forEach(x=>(by[x.s]=by[x.s]||[]).push(x));
+ W.filter(x=>!has(x)).forEach(x=>{(bp[x.vk]=bp[x.vk]||{name:x.name,lab:x.lab,s:[]}).s.push(x.s)});
+ const H=t=>`<h3 style="margin:16px 0 8px;color:var(--navy)">${t}</h3>`;
+ let h=H(`✅ ของเข้าแล้ว · ร้านที่รออยู่ (${Object.keys(by).length} ร้าน)`);
+ h+=Object.keys(by).length?'<div class="grid">'+Object.entries(by).map(([s,L])=>`<div class="card" style="border-left-color:var(--green)"><b style="font-size:17px">ร้าน ${esc(s)}</b>
+  ${L.map(x=>`<span>• ${vlab(x)} <span class="upd">· มีของ ${S[x.vk]} · กดไว้ ${fmtT(x.t)}</span></span>`).join('')}
+  <div class="bar" style="margin:6px 0 0"><button class="btn" data-wcopy="${esc(s)}">📋 คัดลอกข้อความ LINE</button><button class="btn o" data-wdone="${L.map(x=>x.row).join(',')}">✓ แจ้งร้านแล้ว</button></div></div>`).join('')+'</div>'
+  :'<div class="empty">ยังไม่มีสินค้าที่ร้านรอแล้วเข้ามา (ระบบเช็กจากสต๊อกที่อัปโหลดล่าสุด)</div>';
+ const G=Object.values(bp).sort((a,b)=>b.s.length-a.s.length);
+ h+=H(`⏳ ยังรอของ (${G.length} รายการ)`)+(G.length?G.map(g=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${vlab(g)}</b><br><span class="upd">${g.s.length} ร้าน: ${g.s.map(esc).join(', ')}</span></div>`).join(''):'<div class="empty">ไม่มีร้านรอของ</div>');
+ const done=(WD.rows||[]).filter(x=>x.st=='แจ้งแล้ว');
+ if(done.length)h+=`<details style="margin-top:14px"><summary>แจ้งร้านแล้ว ${done.length} รายการ (60 วันล่าสุด)</summary>${done.map(x=>`<div class="upd" style="padding:3px 0">ร้าน ${esc(x.s)} · ${vlab(x)} · ${esc(x.by)}</div>`).join('')}</details>`;
+ el.innerHTML=h;
+ el.querySelectorAll('[data-wcopy]').forEach(b=>b.onclick=()=>{const s=b.dataset.wcopy,L=by[s]||[];
+  cpText(b,`สวัสดีครับ ร้าน ${s}\nสินค้าที่แจ้งไว้เข้าแล้วครับ\n${L.map(x=>'• '+x.name+(x.lab&&x.lab!='มาตรฐาน'?' ('+x.lab+')':'')).join('\n')}\nสั่งได้ที่ลิงก์ร้านเดิมเลยครับ https://order.navabike.com`)});
+ el.querySelectorAll('[data-wdone]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='กำลังบันทึก…';
+  try{const r=await api({op:'waitdone',rows:b.dataset.wdone.split(',').map(Number)});if(!r.ok)throw 0;wLoad()}catch(_){b.disabled=false;b.textContent='บันทึกไม่สำเร็จ ลองใหม่'}})}
+
+function growView(){$('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">🛒 ตะกร้าค้าง & ร้านที่เงียบไป</b><button class="btn o" id="grf">🔄 รีเฟรช</button><span class="upd" id="gupd"></span></div><div id="glist"><div class="empty">กำลังโหลด…</div></div>`;$('grf').onclick=gLoad;gLoad()}
+async function gLoad(){try{const r=await api({op:'carts'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
+  GD=r;$('gupd')&&($('gupd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));gRender()}
+ catch(e){$('glist')&&($('glist').innerHTML='<div class="empty">โหลดไม่สำเร็จ ลองกดรีเฟรช</div>')}}
+function gRender(){const el=$('glist');if(!el||!GD)return;const now=Date.now(),D=864e5,age=t=>Math.floor((now-t)/D);
+ const H=(t,s)=>`<h3 style="margin:16px 0 2px;color:var(--navy)">${t}</h3><div class="upd" style="margin:0 0 8px">${s}</div>`;
+ const C=(GD.carts||[]).slice().sort((a,b)=>a.t-b.t);
+ let h=H(`🛒 ตะกร้าค้าง (${C.length} ร้าน)`,'ร้านใส่ของในตะกร้าแล้วยังไม่ส่งออเดอร์ · เรียงจากค้างนานสุด');
+ h+=C.length?'<div class="grid">'+C.map((c,i)=>{const a=age(c.t),L=c.d.split('\n').filter(String);
+  return `<div class="card" style="border-left-color:${a>=2?'var(--red)':'var(--navy)'}"><b style="font-size:17px">ร้าน ${esc(c.s)}</b>
+  <span class="upd" style="${a>=2?'color:var(--red);font-weight:700':''}">${a<1?'ใส่ตะกร้าวันนี้':'ค้างมา '+a+' วัน'} · แก้ล่าสุด ${fmtT(c.t)}</span>
+  <span><b>${c.n} ชิ้น · ${fmt(c.sum)}</b></span><span class="upd">${L.slice(0,6).map(esc).join('<br>')}${L.length>6?`<br>…อีก ${L.length-6} รายการ`:''}</span>
+  <div class="bar" style="margin:6px 0 0"><button class="btn" data-gc="${i}">📋 คัดลอกข้อความ LINE</button></div></div>`}).join('')+'</div>':'<div class="empty">ไม่มีตะกร้าค้าง</div>';
+ const Q=(GD.shops||[]).map(s=>Object.assign({},s,{last:Math.max(s.lv,s.lo)})).filter(s=>!s.last||now-s.last>=GDAYS*D).sort((a,b)=>b.last-a.last);
+ h+=H(`😴 ร้านที่เงียบไป (${Q.length} ร้าน)`,`ไม่เข้าเว็บและไม่ส่งออเดอร์มาเกิน ${GDAYS} วัน · ดูย้อนหลังได้ 90 วัน`)+
+  `<div class="chips" id="gdays">${[14,30,60].map(d=>`<button data-d="${d}" class="${GDAYS==d?'on':''}">เกิน ${d} วัน</button>`).join('')}</div>`;
+ h+=Q.length?'<div class="grid">'+Q.map((s,i)=>`<div class="card" style="border-left-color:var(--mut)"><b style="font-size:17px">ร้าน ${esc(s.s)}</b>
+  <span>${s.lv?'เข้าเว็บล่าสุด '+fmtT(s.lv)+` (${age(s.lv)} วันก่อน)`:'ไม่ได้เข้าเว็บเลยใน 90 วัน'}</span>
+  <span class="upd">${s.lo?'ส่งออเดอร์ในเว็บล่าสุด '+fmtT(s.lo):'ยังไม่เคยส่งออเดอร์ในเว็บ'}</span>
+  <div class="bar" style="margin:6px 0 0"><button class="btn" data-gq="${i}">📋 คัดลอกข้อความ LINE</button></div></div>`).join('')+'</div>':'<div class="empty">ทุกร้านยังเคลื่อนไหวอยู่</div>';
+ el.innerHTML=h;
+ el.querySelectorAll('#gdays button').forEach(b=>b.onclick=()=>{GDAYS=+b.dataset.d;gRender()});
+ el.querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{const c=C[+b.dataset.gc];
+  cpText(b,`สวัสดีครับ ร้าน ${c.s}\nเห็นว่ายังมีสินค้าค้างในตะกร้าอยู่ ${c.n} ชิ้น (ยอด ${fmt(c.sum)}) ครับ\nถ้าพร้อมสั่ง กดส่งออเดอร์ในเว็บได้เลย หรือมีอะไรสอบถามทักมาได้ครับ`)});
+ el.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>{const s=Q[+b.dataset.gq];
+  cpText(b,`สวัสดีครับ ร้าน ${s.s}\nช่วงนี้มีสินค้าเข้าใหม่และโปรโมชั่นครับ ดูราคาส่งได้ที่ลิงก์ร้านเดิมเลยครับ https://order.navabike.com\nต้องการอะไรเพิ่มทักมาได้เลยครับ`)})}
 
 // ---------- จองรถล็อตใหม่ (10 ธ.ค. 2569) ----------
 let PD=null,PA={},PTAB='item';
