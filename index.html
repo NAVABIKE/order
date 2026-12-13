@@ -29,6 +29,8 @@ h1{font-size:22px;margin:0;line-height:1.2}
 .lg{position:fixed;inset:0;background:rgba(10,20,40,.45);display:none;z-index:30;align-items:center;justify-content:center;padding:16px}
 .lg.on{display:flex}
 .lg .bx{background:#fff;border-radius:16px;padding:20px;max-width:380px;width:100%}
+.lg .bx{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
 .lg h2{margin:0 0 6px;font-size:19px}
 details.alt{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}details.alt summary{cursor:pointer;color:#5a6270;font-size:14px}
 .okbox{background:#e8f6ee;border:1px solid #9bd8b4;border-radius:12px;padding:12px;color:#065f35;font-weight:500;line-height:1.6}.okbox b.id{font-size:20px;letter-spacing:1px}
@@ -264,6 +266,7 @@ main{max-width:none;margin:0;padding:14px 0}
   <div class="acts"><button class="btn o" id="close">กลับไปเลือกสินค้า</button><button class="btn o" id="clear">ล้างออเดอร์</button></div>
 </div></div>
 <div class="lg mo" id="mo"><div class="bx" id="mox"></div></div>
+<script>(function(){const L=()=>document.querySelectorAll('.lg');const f=()=>{const on=[...L()].some(e=>e.classList.contains('on'));if(on){document.body.dataset.lgl=1;document.body.style.overflow='hidden'}else if(document.body.dataset.lgl){delete document.body.dataset.lgl;document.body.style.overflow=''}};const o=new MutationObserver(f);const go=()=>L().forEach(e=>o.observe(e,{attributes:true,attributeFilter:['class']}));document.readyState=='loading'?document.addEventListener('DOMContentLoaded',go):go()})()</script>
 <div class="lg rb" id="rb"><div class="bx" id="rbx"></div></div>
 <div class="lg" id="lg"><div class="bx"><h2>🔑 สำหรับร้านค้าตัวแทน</h2><div class="note" style="margin-top:0">ใส่รหัสร้านที่ได้รับจากนาวาไบค์ เพื่อดูราคาส่งและสั่งสินค้าแบบร้านค้า (ใส่ครั้งเดียว เครื่องนี้จะจำไว้)</div><input id="code" autocomplete="off" placeholder="รหัสร้าน" aria-label="รหัสร้าน"><div class="msg" id="lmsg"></div><div class="acts"><button class="btn g" id="lgo" style="background:var(--green)">เข้าสู่ระบบ</button><button class="btn o" id="lx">ยกเลิก</button></div></div></div>
 <div class="viewer" id="viewer"><button class="vx" id="vx" aria-label="ปิด">✕</button><div class="vtitle" id="vtitle"></div><div class="track" id="track"></div><button class="vnav vp" id="vp" aria-label="ก่อนหน้า">‹</button><button class="vnav vn" id="vn" aria-label="ถัดไป">›</button><div class="vcount" id="vcount"></div></div>
