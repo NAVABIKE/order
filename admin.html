@@ -117,6 +117,8 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .tq{display:flex;align-items:center;justify-content:space-between;background:#e3f5ea;border-radius:10px;padding:2px}.tq button{border:0;background:#fff;border-radius:8px;width:40px;height:34px;font-size:20px;cursor:pointer}.tq b{font-size:17px;color:#065f35}
 .cfoot{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 16px #0b2a5b1a;font-size:14.5px}.cfoot div{flex:1}.cfoot .btn{padding:12px 16px;font-size:15px}
 @media(max-width:600px){.grid,.rgrid{grid-template-columns:1fr}.wrap{padding:12px 10px 40px}}
+.tabs .ls{display:none}
+@media(max-width:760px){.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));padding:8px 8px 6px;gap:5px}.tabs button{min-width:0;padding:6px 4px 7px;font-size:12px;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:10px}.tabs button .te{font-size:19px}.tabs .lf{display:none}.tabs .ls{display:block;white-space:nowrap}.tabs button.on{box-shadow:0 0 0 2px var(--navy) inset}header h1{font-size:17px}header h1 .me{display:block;font-size:12px}}
 .ship{background:#eef6ff;border-radius:8px;padding:6px 8px;font-size:14px;color:#1d4ed8}.shipb{align-self:flex-start;border:1px dashed #93b4e8;background:#fff;color:#1d4ed8;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
 .pk{flex:none;display:flex;align-items:center;margin-right:6px;cursor:pointer}.pk input{width:24px;height:24px;accent-color:#008c45;cursor:pointer}.ln.pkd{background:#e8f6ee;border-radius:8px}.ln.pkd .nm{color:#065f35}.pkc{font-size:14px;font-weight:600;color:#065f35;margin:4px 0}
 .ptb{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;font-size:14px}.ptb th{background:var(--navy);color:#fff;padding:6px 8px;font-weight:600}.ptb td{padding:6px 8px;border-top:1px solid var(--line);text-align:center}
@@ -172,15 +174,16 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 
 // ---------- shell ----------
 let TAB='';
+const TABS_S={reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง'};
 const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'🔔 รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
 function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','pre','stock','act','wait','grow']:r=='all'?['reqs','orders','pay','pre','stock','act','wait','grow']:r=='acct'?['reqs','orders','pay','pre','stock']:r=='pick'?['reqs','orders']:['reqs']}
 function main(){const T=myTabs();if(!T.includes(TAB))TAB=T[0];
  $('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์ <span class="me">· คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1><button id="out">ออกจากระบบ</button></header>
- <div class="tabs">${T.length>1?T.map(t=>`<button data-t="${t}">${TABS[t]}</button>`).join(''):''}</div><div class="wrap" id="wrap"></div>`;
+ <div class="tabs">${T.length>1?T.map(t=>{const m=TABS[t].match(/^(\S+)\s+(.*)$/)||['',TABS[t],''];return `<button data-t="${t}"><span class="te">${m[1]}</span> <span class="lf">${m[2]}</span><span class="ls">${TABS_S[t]||m[2]}</span></button>`}).join(''):''}</div><div class="wrap" id="wrap"></div>`;
  $('out').onclick=()=>{try{sessionStorage.removeItem('nava_admin');localStorage.removeItem('nava_staff')}catch(_){}PW=null;SU=null;ME=null;clearInterval(TIMER);clearInterval(RTIMER);loginView()};
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});show();
  if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000)}}
-function show(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():reqsView()}
+function show(){document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t==TAB);});TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():reqsView()}
 
 
 // ---------- แจ้งเมื่อของเข้า · ตะกร้าค้าง · ร้านที่เงียบไป (12 ธ.ค. 2569) ----------
