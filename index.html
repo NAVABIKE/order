@@ -517,7 +517,7 @@ async function unlock(code){code=normc(code);if(!code)return false;
    applyPriv();loadWait();return true}
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
-function logout(){save();DEALER=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
+function logout(){save();DEALER=null;window.DEBT=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
 const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
 $('sbtn').onclick=()=>{const st=$('stick');st.classList.toggle('sopen');if(st.classList.contains('sopen'))setTimeout(()=>$('q').focus(),30);else if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'))}};
@@ -540,13 +540,13 @@ document.addEventListener('click',e=>{if(e.target.id=='lin'){$('lg').classList.a
  if(e.target.id=='rbo'){$('rbx').innerHTML=rebHTML()+'<button class="btn g" id="rbc" style="margin-top:12px;width:100%">ปิด</button>';$('rb').classList.add('on');logv('ดู rebate','')}
  if(e.target.id=='rbc'||e.target.id=='rb')$('rb').classList.remove('on')});
 async function doLogin(){$('lmsg').style.color='#5a6270';$('lmsg').textContent='กำลังตรวจสอบ…';
- if(await unlock($('code').value)){save0();load();save();logv('เข้าสู่ระบบ','');pullCart();if(window.preInit)preInit();$('lg').classList.remove('on');$('code').value='';modeUI();render()}
+ if(await unlock($('code').value)){save0();load();save();logv('เข้าสู่ระบบ','');pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit();$('lg').classList.remove('on');$('code').value='';modeUI();render()}
  else{$('lmsg').style.color='#e2231a';$('lmsg').textContent='รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง หรือติดต่อนาวาไบค์'}}
 $('lgo').onclick=doLogin;$('code').addEventListener('keydown',e=>{if(e.key=='Enter')doLogin()});
 async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-]+)/);
  if(m){c=m[1];history.replaceState(null,'',location.pathname+location.search)}
  if(!c){try{c=sessionStorage.getItem('nava_code')}catch(_){}}
- if(c&&await unlock(c)){load();save();pullCart();if(window.preInit)preInit()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}}
+ if(c&&await unlock(c)){load();save();pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}}
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render()}
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();modeUI();
 fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();fetch(LOGURL+'?a=stock').then(r=>r.json()).then(applyStock).catch(()=>{});return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
@@ -680,6 +680,86 @@ async function dsSend(){if(SENDING)return;const L=lines();if(!L.length){smsg('�
  }catch(e){smsg('ส่งออเดอร์ไม่สำเร็จ (อินเทอร์เน็ตอาจมีปัญหา) ลองกดอีกครั้ง')}
  finally{SENDING=false;b.disabled=false;editUI();dsUI()}}
 {const _send=$('send').onclick;$('send').onclick=e=>($('dson').checked&&dsOn())?dsSend():_send(e)}
+</script>
+<style>
+.dbt .bx{max-width:560px!important}
+.dbt h2{margin:0 0 2px}.dbt .tb{display:flex;gap:6px;margin:12px 0 6px}.dbt .tb button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;font:inherit;font-size:14px;cursor:pointer;line-height:1.3}
+.dbt .tb button.on{background:#13213c;color:#fff;border-color:#13213c}.dbt .tb small{display:block;font-weight:700}
+.dbt .bl{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;cursor:pointer}
+.dbt .bl.on{border-color:#008c45;background:#f0faf4}.dbt .bl.pd{opacity:.6;cursor:default;background:#f7f8fa}.dbt .bl input{width:20px;height:20px;flex:none}
+.dbt .bl .m{flex:1;min-width:0}.dbt .bl .doc{font-weight:700;color:#0b2a5b}.dbt .bl .d{font-size:12.5px;color:#5a6270}.dbt .bl .v{font-weight:700;white-space:nowrap}
+.dbt .od{color:#e2231a;font-weight:600}.dbt .pdb{display:inline-block;background:#fff1e6;color:#c2410c;border-radius:6px;padding:0 6px;font-size:12px;font-weight:600}
+.dbt .ft{position:sticky;bottom:-20px;background:#fff;padding:10px 0 4px;margin-top:8px;border-top:1px solid var(--line)}
+.dbt .tot{font-size:24px;font-weight:700;color:#0b2a5b}.dbt .acc{background:#f0f6ff;border-radius:12px;padding:12px;margin:10px 0;line-height:1.7}
+.dbt .acc .no{font-size:22px;font-weight:700;letter-spacing:1px;color:#0b2a5b}.dbt .cpb{border:1px solid #b8c2d3;background:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;margin-left:6px}
+.dbt label{display:block;font-size:14px;color:#5a6270;margin-top:10px}.dbt label input,.dbt label textarea{display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:16px;margin-top:3px;color:#13213c}
+.dbt .err{color:#e2231a;font-size:14px;min-height:18px;margin-top:6px}.dbt .lnk{background:none;border:0;color:#0b2a5b;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:0}
+.dbt .qr{text-align:center}.dbt .qr img{max-width:260px;width:100%;border-radius:10px;border:1px solid var(--line)}
+.rbtn.dbn{background:#fef2f2!important;color:#b91c1c!important;border-color:#fca5a5!important}
+</style>
+<div class="lg dbt" id="dbt"><div class="bx" id="dbx"></div></div>
+<script>
+// ---------- 💰 ยอดค้างชำระ + แจ้งโอนเงิน (14 ธ.ค. 2569) ----------
+var DEBT=null,DSRC='',DSEL={},DSTEP='list',DQR={},DSEND=false;
+const DCO={nava:'นาวาไบค์',wan:'หวานรถพับ'};
+const dE=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dB=n=>'฿'+Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function dDate(s){const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=y>=60?1957:2000;else if(y>2400)y-=543;return new Date(y,+m[2]-1,+m[1])}
+function dLate(s){const d=dDate(s);if(!d)return 0;const t=new Date();t.setHours(0,0,0,0);return Math.floor((t-d)/864e5)}
+async function debtInit(){DEBT=null;if(!DEALER||!DEALER.ck)return;try{const r=await fetch(LOGURL+'?a=mydebt&k='+DEALER.ck).then(x=>x.json());if(r&&r.ok){DEBT=r;debtBtn()}}catch(_){}}
+function dTotal(src){return ((DEBT&&DEBT.co[src]||{}).bills||[]).reduce((a,b)=>a+b.bal,0)}
+function debtBtn(){const a=$('acct');if(!a||!DEBT||!DEALER)return;let b=$('dbo');const has=Object.keys(DEBT.co||{}).some(s=>(DEBT.co[s].bills||[]).length);
+ if(!has){if(b)b.remove();return}const t=Object.keys(DEBT.co).reduce((x,s)=>x+dTotal(s),0);
+ if(!b){b=document.createElement('button');b.id='dbo';b.className='rbtn dbn';const lo=$('lout');a.insertBefore(b,lo||null)}b.textContent='💰 ยอดค้างชำระ '+dB(t).replace('.00','')}
+function debtOpen(){if(!DEBT)return;const S=Object.keys(DCO).filter(s=>DEBT.co[s]&&(DEBT.co[s].bills||[]).length);if(!S.includes(DSRC))DSRC=S[0]||'nava';DSTEP='list';DSEL={};dRender();$('dbt').classList.add('on');logv('ดูยอดค้างชำระ','')}
+function dSel(){const B=(DEBT.co[DSRC]||{}).bills||[];return B.filter(b=>DSEL[b.doc])}
+function dRender(){const el=$('dbx'),G=DEBT.co[DSRC]||{bills:[]},S=Object.keys(DCO).filter(s=>DEBT.co[s]&&(DEBT.co[s].bills||[]).length);let h=`<h2>💰 ยอดค้างชำระ</h2><div class="note" style="margin:0">ร้าน ${dE(DEBT.shop)}${G.d?` · ข้อมูล ณ ${dE(G.d)}`:''}</div>`;
+ if(DSTEP=='done'){h+=`<div class="acc" style="background:#e8f6ee;margin-top:16px"><b style="color:#008c45;font-size:18px">✅ แจ้งโอนเงินเรียบร้อย</b><br>เลขที่แจ้ง ${dE(DQR.done)}<br>นาวาไบค์จะตรวจยอดและตัดบิลให้ภายหลัง บิลที่แจ้งแล้วจะขึ้นว่า "รอตรวจ"</div><button class="btn g" id="dbc" style="width:100%">ปิด</button>`;el.innerHTML=h;return}
+ if(S.length>1)h+=`<div class="tb">${S.map(s=>`<button data-dsrc="${s}" class="${s==DSRC?'on':''}">${DCO[s]}<small>${dB(dTotal(s))}</small></button>`).join('')}</div>`;
+ else h+=`<div style="margin-top:10px;font-weight:600">${DCO[DSRC]}</div>`;
+ if(DSTEP=='list'){const B=G.bills.slice().sort((a,b)=>(dDate(a.due||a.dt)||0)-(dDate(b.due||b.dt)||0));const free=B.filter(b=>!b.pend);
+  h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span>ค้างทั้งหมด <b>${dB(dTotal(DSRC))}</b> · ${B.length} บิล</span>${free.length?`<button class="lnk" id="dall">${free.every(b=>DSEL[b.doc])?'ไม่เลือกทั้งหมด':'เลือกทั้งหมด'}</button>`:''}</div>`;
+  h+=B.map(b=>{const late=b.due?dLate(b.due):0;return `<div class="bl ${b.pend?'pd':DSEL[b.doc]?'on':''}" ${b.pend?'':`data-dbill="${dE(b.doc)}"`}><input type="checkbox" ${DSEL[b.doc]?'checked':''} ${b.pend?'disabled':''} tabindex="-1"><div class="m"><div class="doc">${dE(b.doc)}${b.pend?` <span class="pdb">${dE(b.pend)}</span>`:''}</div><div class="d">วันที่ ${dE(b.dt)}${b.due?` · ครบกำหนด ${dE(b.due)}`:''}${late>0?` <span class="od">เลยกำหนด ${late} วัน</span>`:''}${Math.abs(b.amt-b.bal)>0.009&&b.amt?` · ยอดบิล ${dB(b.amt)}`:''}</div></div><div class="v">${dB(b.bal)}</div></div>`}).join('');
+  const L=dSel(),t=L.reduce((a,b)=>a+b.bal,0);
+  h+=`<div class="ft"><div>เลือก ${L.length} บิล รวม</div><div class="tot">${dB(t)}</div><button class="btn g" id="dpay" style="width:100%;margin-top:6px" ${L.length&&t>0?'':'disabled'}>ชำระเงินบิลที่เลือก →</button><button class="btn" id="dbc" style="width:100%;margin-top:6px;background:#eef1f5;color:#13213c">ปิด</button></div>`;
+  h+=dHist()}
+ else{const L=dSel(),t=L.reduce((a,b)=>a+b.bal,0),P=G.pay||{};
+  h+=`<div style="margin-top:8px"><button class="lnk" id="dback">← กลับไปเลือกบิล</button></div><div style="margin-top:8px">ชำระ ${L.length} บิล: <span style="font-size:13px;color:#5a6270">${L.map(b=>dE(b.doc)).join(', ')}</span></div>
+  <div class="tot">${dB(t)} <button class="cpb" data-dcp="${t.toFixed(2)}">คัดลอกยอด</button></div>`;
+  if(P.acc)h+=`<div class="acc">โอนเข้าบัญชี <b>${dE(P.name||DCO[DSRC])}</b><br>${dE(P.bank)}<br><span class="no">${dE(P.acc)}</span><button class="cpb" data-dcp="${dE(P.acc.replace(/[^0-9]/g,''))}">คัดลอกเลขบัญชี</button>${P.note?`<br><span style="font-size:13px">${dE(P.note)}</span>`:''}</div>`;
+  if(P.qr)h+=`<div class="acc qr">สแกน QR เพื่อจ่ายเงิน${!P.acc&&P.note?`<br><span style="font-size:13px">${dE(P.note)}</span>`:''}<div id="dqr" style="margin-top:8px">${DQR[DSRC]?`<img src="${DQR[DSRC]}" alt="QR"><br><a class="cpb" download="QR-${DCO[DSRC]}.png" href="${DQR[DSRC]}" style="display:inline-block;margin-top:6px;text-decoration:none;color:#13213c">⬇️ บันทึกรูป QR</a>`:'กำลังโหลด QR…'}</div></div>`;
+  if(!P.acc&&!P.qr)h+=`<div class="acc">กรุณาติดต่อนาวาไบค์ทาง LINE เพื่อขอช่องทางชำระเงินของ${DCO[DSRC]}</div>`;
+  const now=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  h+=`<b style="display:block;margin-top:14px">โอนแล้ว แจ้งโอนเงินที่นี่</b>
+  <label>แนบสลิป (รูปหรือ PDF)<input type="file" id="dslip" accept="image/*,application/pdf"></label>
+  <label>ยอดที่โอน (บาท)<input id="damt" inputmode="decimal" value="${t.toFixed(2)}"></label>
+  <label>วันเวลาที่โอน<input type="datetime-local" id="dwhen" value="${now}"></label>
+  <label>ผู้แจ้ง / เบอร์โทร<input id="dwho" value="${dE(localStorage.getItem('nava_dwho_'+DEALER.shop)||'')}"></label>
+  <label>หมายเหตุ (ถ้ามี)<textarea id="dnote" rows="2"></textarea></label><div class="err" id="derr"></div>
+  <button class="btn g" id="dsend" style="width:100%;margin-top:4px">✅ แจ้งโอนเงิน</button>`}
+ el.innerHTML=h;
+ if(DSTEP=='pay'&&(G.pay||{}).qr&&!DQR[DSRC])fetch(LOGURL+'?a=payqr&s='+DSRC+'&k='+DEALER.ck).then(r=>r.json()).then(r=>{if(r.ok){DQR[DSRC]=r.img;if(DSTEP=='pay')dRender()}else{const q=$('dqr');if(q)q.textContent='โหลด QR ไม่สำเร็จ'}}).catch(()=>{const q=$('dqr');if(q)q.textContent='โหลด QR ไม่สำเร็จ'})}
+function dHist(){const P=(DEBT.pays||[]);if(!P.length)return'';return `<details style="margin-top:12px"><summary style="cursor:pointer;color:#0b2a5b;font-size:14px">ประวัติการแจ้งโอน (${P.length})</summary>${P.map(p=>`<div style="font-size:13px;border-top:1px solid var(--line);padding:6px 0">${dE(p.id)} · ${DCO[p.src]} · ${dB(p.amt)} · <b style="color:${p.st=='ตรวจแล้ว'?'#008c45':p.st=='ไม่ถูกต้อง'?'#e2231a':'#c2410c'}">${p.st=='ตรวจแล้ว'?'ยอดเข้าแล้ว':p.st=='ไม่ถูกต้อง'?'ไม่ถูกต้อง · ติดต่อนาวาไบค์':'รอตรวจ'}</b><br><span style="color:#5a6270">${new Date(p.t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})} · บิล ${p.docs.map(dE).join(', ')}</span></div>`).join('')}</details>`}
+function dShrink(f){return new Promise(res=>{if(!/^image\/(jpe?g|png|webp)$/.test(f.type)||f.size<900e3){const fr=new FileReader();fr.onload=()=>res({name:f.name,mime:f.type||'application/octet-stream',b64:String(fr.result).split(',')[1]});fr.readAsDataURL(f);return}
+ const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res({name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:'image/jpeg',b64:c.toDataURL('image/jpeg',.85).split(',')[1]})};img.onerror=()=>{URL.revokeObjectURL(u);const fr=new FileReader();fr.onload=()=>res({name:f.name,mime:f.type,b64:String(fr.result).split(',')[1]});fr.readAsDataURL(f)};img.src=u})}
+async function dSend(){if(DSEND)return;const er=$('derr'),f=$('dslip').files[0],amt=Number(String($('damt').value).replace(/[,\s]/g,''));
+ if(!f){er.textContent='กรุณาแนบสลิป';return}if(!(amt>0)){er.textContent='กรุณาใส่ยอดที่โอน';return}if(f.size>15e6){er.textContent='ไฟล์ใหญ่เกินไป';return}
+ const who=$('dwho').value.trim();if(!who){er.textContent='กรุณาใส่ชื่อผู้แจ้ง / เบอร์โทร';return}try{localStorage.setItem('nava_dwho_'+DEALER.shop,who)}catch(_){}
+ DSEND=true;const b=$('dsend');b.disabled=true;b.textContent='กำลังส่ง…';er.textContent='';
+ try{const slip=await dShrink(f),w=$('dwhen').value,when=w?new Date(w).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'';
+  const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'pay',k:DEALER.ck,src:DSRC,docs:dSel().map(x=>x.doc),amt,when,who,note:$('dnote').value.trim(),slip})}).then(x=>x.json());
+  if(!r.ok)throw new Error(r.msg||'');logv('แจ้งโอนเงิน',r.id+' '+DCO[DSRC]+' '+amt);DQR.done=r.id;DSTEP='done';await debtInit();dRender()}
+ catch(e){er.textContent='ส่งไม่สำเร็จ '+(e.message||'ลองใหม่อีกครั้ง');b.disabled=false;b.textContent='✅ แจ้งโอนเงิน'}DSEND=false}
+document.addEventListener('click',e=>{const t=e.target;if(t.id=='dbo'){debtOpen();return}
+ if(!$('dbt').contains(t))return;if(t.id=='dbt'||t.id=='dbc'){$('dbt').classList.remove('on');return}
+ const sb=t.closest('[data-dsrc]');if(sb){DSRC=sb.dataset.dsrc;DSEL={};DSTEP='list';dRender();return}
+ const bl=t.closest('[data-dbill]');if(bl){const d=bl.dataset.dbill;DSEL[d]=!DSEL[d];dRender();return}
+ if(t.id=='dall'){const free=((DEBT.co[DSRC]||{}).bills||[]).filter(b=>!b.pend),all=free.every(b=>DSEL[b.doc]);DSEL={};if(!all)free.forEach(b=>DSEL[b.doc]=true);dRender();return}
+ if(t.id=='dpay'){DSTEP='pay';dRender();$('dbx').scrollTop=0;return}if(t.id=='dback'){DSTEP='list';dRender();return}
+ if(t.dataset&&t.dataset.dcp){navigator.clipboard.writeText(t.dataset.dcp).then(()=>{const o=t.textContent;t.textContent='✅ คัดลอกแล้ว';setTimeout(()=>t.textContent=o,1500)}).catch(()=>{});return}
+ if(t.id=='dsend')dSend()});
+new MutationObserver(()=>{if(DEBT&&DEALER&&!$('dbo'))debtBtn()}).observe($('acct'),{childList:true});
+if(DEALER&&!DEBT)debtInit();
 </script>
 <script>function setHH(){var h=document.querySelector('.stick');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}addEventListener('resize',setHH);addEventListener('load',setHH);new ResizeObserver(setHH).observe(document.querySelector('.stick'));setHH();</script>
 </body>
