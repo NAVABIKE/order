@@ -711,13 +711,22 @@ const isCust=s=>/^[A-Za-z0-9][A-Za-z0-9\-_.]{0,19}$/.test(s)&&/[A-Za-z]/.test(s)
 function parseAR(rows,fname){
  const top=rows.slice(0,6).map(r=>r.join(' ')).join(' ');
  const src=/หวาน/.test(top)?'wan':/นาวาไบค์|นาวา ไบค์|navabike/i.test(top)?'nava':'';
- const asof=(top.match(/(?:ณ วันที่|ถึงวันที่|วันที่)\s*:?\s*(\d{1,2}\/\d{1,2}\/\d{2,4}(?:\s*ถึง\s*\d{1,2}\/\d{1,2}\/\d{2,4})?)/)||[])[1]||'';
+ const asof=((top.match(/ณ วันที่\s+(\d{1,2}\s+\S+\s+\d{4})/)||[])[1])||(top.match(/(?:ณ วันที่|ถึงวันที่|วันที่)\s*:?\s*(\d{1,2}\/\d{1,2}\/\d{2,4}(?:\s*ถึง\s*\d{1,2}\/\d{1,2}\/\d{2,4})?)/)||[])[1]||'';
  let H={};
- for(const r of rows.slice(0,40)){const j=r.join('|');if(/เลขที่/.test(j)&&/(คงค้าง|คงเหลือ|ค้างชำระ|ยอดค้าง)/.test(j)){
-  r.forEach((x,i)=>{if(/เลขที่/.test(x)&&H.doc==null)H.doc=i;else if(/ครบกำหนด|กำหนดชำระ|ครบชำระ/.test(x))H.due=i;else if(/^วันที่/.test(x)&&H.dt==null)H.dt=i;
-   else if(/(คงค้าง|คงเหลือ|ค้างชำระ|ยอดค้าง)/.test(x))H.bal=i;else if(/(ยอดเงิน|จำนวนเงิน|ยอดตาม|มูลค่า|ยอดหนี้|ยอดบิล|ยอดรวม)/.test(x)&&H.amt==null)H.amt=i;
+ for(const r of rows.slice(0,40)){const j=r.join('|');if(/เลขที่|เอกสาร/.test(j)&&/(คงค้าง|คงเหลือ|ค้างชำระ|ยอดค้าง)/.test(j)){
+  r.forEach((x,i)=>{if(/เลขที่|เอกสาร/.test(x)&&H.doc==null)H.doc=i;else if(/ครบกำหนด|กำหนดชำระ|ครบชำระ/.test(x))H.due=i;else if(/^วันที่/.test(x)&&H.dt==null)H.dt=i;
+   else if(/(คงค้าง|คงเหลือ|ค้างชำระ|ยอดค้าง)/.test(x))H.bal=i;else if(/(ยอดในบิล|ยอดเงิน|จำนวนเงิน|ยอดตาม|มูลค่า|ยอดหนี้|ยอดบิล|ยอดรวม)/.test(x)&&H.amt==null)H.amt=i;
    else if(/รหัสลูกค้า/.test(x))H.c=i;else if(/ชื่อลูกค้า/.test(x))H.n=i});break}}
- const out=[];let cur={c:'',n:''};
+ const out=[],bad=[];let cur={c:'',n:''};
+ // รูปแบบ Express "ลูกหนี้คงค้างแบบละเอียด": อ่านตามคอลัมน์ของหัวตาราง (วันที่ / เอกสาร# / ยอดในบิล / ยอดชำระ / ยอดคงค้าง)
+ if(H.doc!=null&&H.dt!=null&&H.bal!=null){
+  for(const r of rows){const c0=(r[1]||'').trim();if(/^(รวม|ประเภทลูกค้า)/.test(c0))continue;
+   if(isD(r[H.dt]||'')&&(r[H.doc]||'').trim()){const doc=r[H.doc].replace(/^[!\s]+/,'').trim(),flag=/!/.test(r[H.doc-1]||'')||/!/.test(r[H.doc])||r.some(x=>/\*\*\*/.test(x));
+    const bal=num(r[H.bal]||'0');let amt=H.amt!=null?num(r[H.amt]||'0'):bal;if(!bal)continue;if(bal<0&&amt>0)amt=-amt;
+    if(flag){bad.push({c:cur.c,doc,bal});continue}if(cur.c)out.push({c:cur.c,n:cur.n,doc,dt:r[H.dt],due:H.due!=null&&isD(r[H.due]||'')?r[H.due]:'',amt,bal});continue}
+   if(r[H.dt])continue;const cells=r.map(x=>x.trim()).filter(Boolean);
+   if(cells.length==2&&!isNum(cells[0])&&/^[A-Za-z0-9ก-ฮ][\w\-.ก-ฮ]{0,19}$/.test(cells[1])&&!/^(รวม|วันที่|ตัดยอด)/.test(cells[0]))cur={c:cells[1].toUpperCase(),n:cells[0]}}
+ }else
  for(const r of rows){const cells=r.map((x,i)=>[x,i]).filter(([x])=>x);if(!cells.length)continue;
   const j=r.join(' ');if(/^(รวม|ยอดรวม|total)/i.test(cells[0][0])||/รวมทั้งสิ้น|รวมตาม/.test(j))continue;
   const dates=cells.filter(([x])=>isD(x)),docs=cells.filter(([x])=>isDoc(x));
@@ -735,7 +744,8 @@ function parseAR(rows,fname){
   if(!dates.length&&cells.length>=2&&cells.length<=6&&isCust(cells[0][0])&&!isNum(cells[1][0])&&/[ก-๙A-Za-z]/.test(cells[1][0])){cur={c:cells[0][0].toUpperCase(),n:cells[1][0]};continue}}
  const seen=new Set(),rowsU=out.filter(x=>{const k=x.c+'|'+x.doc;if(seen.has(k))return false;seen.add(k);return true});
  if(!rowsU.length)return{name:fname,err:'อ่านรายการบิลในไฟล์นี้ไม่ออก — ส่งไฟล์นี้ให้ Claude ปรับตัวอ่านไฟล์'};
- return{name:fname,src,asof,rows:rowsU,sum:rowsU.reduce((a,b)=>a+b.bal,0),nc:new Set(rowsU.map(x=>x.c)).size}}
+ const tot=(rows.map(r=>r.join('|')).filter(j=>/รวมทั้งสิ้น/.test(j)).pop()||'').split('|').map(x=>x.trim()).filter(isNum).pop();
+ return{name:fname,src,asof,bad,rpt:tot?num(tot):null,rows:rowsU,sum:rowsU.reduce((a,b)=>a+b.bal,0),nc:new Set(rowsU.map(x=>x.c)).size}}
 async function readAny(f){if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
   const wb=XLSX.read(await f.arrayBuffer(),{type:'array',raw:false});const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}).map(r=>r.map(x=>String(x).replace(/\s+/g,' ').trim()))}
  return csvRows(decode(await f.arrayBuffer()))}
@@ -750,7 +760,7 @@ function debtView(){$('wrap').innerHTML=`<div class="help"><b>วิธีอั
  arRenderFiles();arLoad()}
 async function arAdd(fl){for(const f of fl){let p;try{p=parseAR(await readAny(f),f.name)}catch(e){p={name:f.name,err:'เปิดไฟล์ไม่ได้'}}ARF=ARF.filter(x=>x.name!=p.name&&(!p.src||x.src!=p.src));ARF.push(p)}arRenderFiles()}
 function arRenderFiles(){const el=$('arfiles');if(!el)return;el.innerHTML=ARF.map((f,i)=>f.err?`<div class="fi">❌ <span>${esc(f.name)} — ${esc(f.err)}</span><span class="x" data-arx="${i}" style="cursor:pointer">✕</span></div>`:
- `<div class="fi" style="flex-wrap:wrap">✅ <span><b>${f.src?CO[f.src]:'⚠️ ไม่รู้บริษัท'}</b> · ${esc(f.name)}${f.asof?' · ณ '+esc(f.asof):''}<br>${f.nc} ลูกค้า · ${f.rows.length} บิล · ค้างรวม <b>${baht(f.sum)}</b></span>
+ `<div class="fi" style="flex-wrap:wrap">✅ <span><b>${f.src?CO[f.src]:'⚠️ ไม่รู้บริษัท'}</b> · ${esc(f.name)}${f.asof?' · ณ '+esc(f.asof):''}<br>${f.nc} ลูกค้า · ${f.rows.length} บิล · ค้างรวม <b>${baht(f.sum)}</b>${f.rpt!=null?(Math.abs(f.rpt-f.sum-(f.bad||[]).reduce((a,b)=>a+b.bal,0))<0.01?` <span class="up">✓ ตรงกับยอดรวมทั้งสิ้นในรายงาน</span>`:` <span class="dn">⚠️ ยอดรวมในรายงาน ${baht(f.rpt)} ไม่ตรง</span>`):''}${(f.bad||[]).length?`<br><span class="upd">ไม่แสดงให้ร้าน ${f.bad.length} รายการที่ Express ติดเครื่องหมาย ! / *** (รับชำระไม่เรียบร้อย): ${f.bad.map(x=>esc(x.c+' '+x.doc+' '+baht(x.bal))).join(', ')}</span>`:''}</span>
  ${f.src?'':`<select data-arsrc="${i}"><option value="">เลือกบริษัท…</option><option value="nava">นาวาไบค์</option><option value="wan">หวานรถพับ</option></select>`}
  <button class="btn o" data-arprev="${i}" style="padding:5px 10px;font-size:13px">ดูรายการ</button><span class="x" data-arx="${i}" style="cursor:pointer">✕</span>
  <div id="arprev${i}" style="width:100%;display:none"></div></div>`).join('')+(ARF.some(f=>!f.err)?`<button class="btn" id="argo" style="margin-top:10px;width:100%">⬆️ อัปโหลดขึ้นเว็บ</button><div id="arres"></div>`:'');
