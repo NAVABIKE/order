@@ -172,15 +172,15 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 
 // ---------- shell ----------
 let TAB='';
-const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดสต๊อก',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'🔔 รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ'};
-function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pre','stock','act','wait','grow']:r=='all'?['reqs','orders','pre','stock','act','wait','grow']:r=='acct'?['reqs','orders','pre','stock']:r=='pick'?['reqs','orders']:['reqs']}
+const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดสต๊อก',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'🔔 รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
+function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','debt','pre','stock','act','wait','grow']:r=='all'?['reqs','orders','pay','debt','pre','stock','act','wait','grow']:r=='acct'?['reqs','orders','pay','debt','pre','stock']:r=='pick'?['reqs','orders']:['reqs']}
 function main(){const T=myTabs();if(!T.includes(TAB))TAB=T[0];
  $('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์ <span class="me">· คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1><button id="out">ออกจากระบบ</button></header>
  <div class="tabs">${T.length>1?T.map(t=>`<button data-t="${t}">${TABS[t]}</button>`).join(''):''}</div><div class="wrap" id="wrap"></div>`;
  $('out').onclick=()=>{try{sessionStorage.removeItem('nava_admin');localStorage.removeItem('nava_staff')}catch(_){}PW=null;SU=null;ME=null;clearInterval(TIMER);clearInterval(RTIMER);loginView()};
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});show();
  if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000)}}
-function show(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():reqsView()}
+function show(){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==TAB));TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():reqsView()}
 
 
 // ---------- แจ้งเมื่อของเข้า · ตะกร้าค้าง · ร้านที่เงียบไป (12 ธ.ค. 2569) ----------
@@ -691,6 +691,124 @@ async function upload(){if(!CHG)return;const b=$('go');b.disabled=true;b.textCon
 if(SU)api({op:'login'}).then(r=>{if(r.ok){ME=r.me;main()}else{SU=null;try{localStorage.removeItem('nava_staff')}catch(_){}loginView()}}).catch(()=>loginView('เชื่อมต่อไม่ได้ ลองรีเฟรช'));
 else if(PW)api({op:'login'}).then(r=>{if(r.ok){ME={name:'แอดมิน',role:'admin'};main()}else loginView()}).catch(()=>loginView('เชื่อมต่อไม่ได้ ลองรีเฟรช'));
 else loginView();
+
+// ---------- 💰 ลูกหนี้คงค้าง + 🧾 แจ้งโอนเงิน (14 ธ.ค. 2569) ----------
+var ARF=[],ARD=null,PAYD=null,PAYF='รอตรวจ',PAYQ='';
+const baht=n=>'฿'+Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function csvRows(t){const R=[];let row=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+ else if(ch=='"')q=true;else if(ch==','){row.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(c);R.push(row);row=[];c=''}else c+=ch}
+ if(c||row.length){row.push(c);R.push(row)}return R.map(r=>r.map(x=>String(x).replace(/\s+/g,' ').trim()))}
+const isD=s=>/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(s);
+const isNum=s=>/^\(?-?[\d,]*\d(\.\d+)?\)?-?$/.test(s)&&/\d/.test(s)&&!isD(s);
+const num=s=>{let n=Number(String(s).replace(/[(),\s]/g,'').replace(/-$/,''));if(/^\(.*\)$|-$/.test(String(s).trim()))n=-Math.abs(n);return n};
+const isDoc=s=>/^[A-Za-z]{1,6}[-\/]?\d[\w\-\/]{3,}$/.test(s)&&!isD(s);
+const isCust=s=>/^[A-Za-z0-9][A-Za-z0-9\-_.]{0,19}$/.test(s)&&/[A-Za-z]/.test(s)&&!isDoc(s);
+function parseAR(rows,fname){
+ const top=rows.slice(0,6).map(r=>r.join(' ')).join(' ');
+ const src=/หวาน/.test(top)?'wan':/นาวาไบค์|นาวา ไบค์|navabike/i.test(top)?'nava':'';
+ const asof=(top.match(/(?:ณ วันที่|ถึงวันที่|วันที่)\s*:?\s*(\d{1,2}\/\d{1,2}\/\d{2,4}(?:\s*ถึง\s*\d{1,2}\/\d{1,2}\/\d{2,4})?)/)||[])[1]||'';
+ let H={};
+ for(const r of rows.slice(0,40)){const j=r.join('|');if(/เลขที่/.test(j)&&/(คงค้าง|คงเหลือ|ค้างชำระ|ยอดค้าง)/.test(j)){
+  r.forEach((x,i)=>{if(/เลขที่/.test(x)&&H.doc==null)H.doc=i;else if(/ครบกำหนด|กำหนดชำระ|ครบชำระ/.test(x))H.due=i;else if(/^วันที่/.test(x)&&H.dt==null)H.dt=i;
+   else if(/(คงค้าง|คงเหลือ|ค้างชำระ|ยอดค้าง)/.test(x))H.bal=i;else if(/(ยอดเงิน|จำนวนเงิน|ยอดตาม|มูลค่า|ยอดหนี้|ยอดบิล|ยอดรวม)/.test(x)&&H.amt==null)H.amt=i;
+   else if(/รหัสลูกค้า/.test(x))H.c=i;else if(/ชื่อลูกค้า/.test(x))H.n=i});break}}
+ const out=[];let cur={c:'',n:''};
+ for(const r of rows){const cells=r.map((x,i)=>[x,i]).filter(([x])=>x);if(!cells.length)continue;
+  const j=r.join(' ');if(/^(รวม|ยอดรวม|total)/i.test(cells[0][0])||/รวมทั้งสิ้น|รวมตาม/.test(j))continue;
+  const dates=cells.filter(([x])=>isD(x)),docs=cells.filter(([x])=>isDoc(x));
+  const m=j.match(/รหัสลูกค้า\s*:?\s*([A-Za-z0-9][\w\-.]*)\s*(?:ชื่อ\s*:?\s*)?(.*)/);
+  if(m&&!dates.length){cur={c:m[1].toUpperCase(),n:m[2].replace(/\s*(เครดิต|โทร|ที่อยู่).*$/,'').trim()};continue}
+  if(dates.length&&docs.length){
+   let c=H.c!=null&&r[H.c]?r[H.c].toUpperCase():cur.c,n=H.n!=null&&r[H.n]?r[H.n]:cur.n;
+   const doc=H.doc!=null&&isDoc(r[H.doc]||'')?r[H.doc]:docs[0][0];
+   const dt=H.dt!=null&&isD(r[H.dt]||'')?r[H.dt]:dates[0][0];
+   const due=H.due!=null&&isD(r[H.due]||'')?r[H.due]:(dates[1]||[''])[0];
+   const nums=cells.filter(([x,i])=>isNum(x)&&i!==H.doc);
+   const bal=H.bal!=null&&isNum(r[H.bal]||'')?num(r[H.bal]):nums.length?num(nums[nums.length-1][0]):0;
+   const amt=H.amt!=null&&isNum(r[H.amt]||'')?num(r[H.amt]):nums.length?num(nums[0][0]):bal;
+   if(!c||!bal)continue;out.push({c,n,doc,dt,due,amt,bal});continue}
+  if(!dates.length&&cells.length>=2&&cells.length<=6&&isCust(cells[0][0])&&!isNum(cells[1][0])&&/[ก-๙A-Za-z]/.test(cells[1][0])){cur={c:cells[0][0].toUpperCase(),n:cells[1][0]};continue}}
+ const seen=new Set(),rowsU=out.filter(x=>{const k=x.c+'|'+x.doc;if(seen.has(k))return false;seen.add(k);return true});
+ if(!rowsU.length)return{name:fname,err:'อ่านรายการบิลในไฟล์นี้ไม่ออก — ส่งไฟล์นี้ให้ Claude ปรับตัวอ่านไฟล์'};
+ return{name:fname,src,asof,rows:rowsU,sum:rowsU.reduce((a,b)=>a+b.bal,0),nc:new Set(rowsU.map(x=>x.c)).size}}
+async function readAny(f){if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array',raw:false});const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}).map(r=>r.map(x=>String(x).replace(/\s+/g,' ').trim()))}
+ return csvRows(decode(await f.arrayBuffer()))}
+function debtView(){$('wrap').innerHTML=`<div class="help"><b>วิธีอัปเดตยอดค้างชำระให้ร้านค้าดู</b><br>
+ 1. ใน Express ออกรายงาน <b>ลูกหนี้คงค้าง (แสดงรายละเอียดบิล)</b> ทุกลูกค้า เป็นไฟล์ CSV หรือ Excel — ทำแยกไฟล์นาวาไบค์ / หวานรถพับ<br>
+ 2. ลากไฟล์มาวางในกรอบด้านล่าง (ทีละ 1 หรือ 2 ไฟล์) แล้วตรวจยอดรวมกับในรายงาน<br>
+ 3. กด <b>อัปโหลดขึ้นเว็บ</b> — ข้อมูลของบริษัทนั้นจะถูกแทนที่ทั้งหมด · บิลที่ร้านแจ้งโอนแล้วแต่ยังไม่ตัด จะขึ้นว่า "รอตรวจ" ให้ร้านเห็น</div>
+ <div class="drop" id="ardrop">📂 ลากไฟล์ลูกหนี้คงค้างมาวางที่นี่ หรือ <u>กดเพื่อเลือกไฟล์</u><input type="file" id="arin" accept=".csv,.CSV,.txt,.xls,.xlsx" multiple hidden></div>
+ <div id="arfiles"></div><div id="armeta" class="upd" style="margin-top:10px"></div><div id="arlist"></div>`;
+ const d=$('ardrop');d.onclick=()=>$('arin').click();$('arin').onchange=e=>arAdd(e.target.files);
+ d.ondragover=e=>{e.preventDefault();d.classList.add('hot')};d.ondragleave=()=>d.classList.remove('hot');d.ondrop=e=>{e.preventDefault();d.classList.remove('hot');arAdd(e.dataTransfer.files)};
+ arRenderFiles();arLoad()}
+async function arAdd(fl){for(const f of fl){let p;try{p=parseAR(await readAny(f),f.name)}catch(e){p={name:f.name,err:'เปิดไฟล์ไม่ได้'}}ARF=ARF.filter(x=>x.name!=p.name&&(!p.src||x.src!=p.src));ARF.push(p)}arRenderFiles()}
+function arRenderFiles(){const el=$('arfiles');if(!el)return;el.innerHTML=ARF.map((f,i)=>f.err?`<div class="fi">❌ <span>${esc(f.name)} — ${esc(f.err)}</span><span class="x" data-arx="${i}" style="cursor:pointer">✕</span></div>`:
+ `<div class="fi" style="flex-wrap:wrap">✅ <span><b>${f.src?CO[f.src]:'⚠️ ไม่รู้บริษัท'}</b> · ${esc(f.name)}${f.asof?' · ณ '+esc(f.asof):''}<br>${f.nc} ลูกค้า · ${f.rows.length} บิล · ค้างรวม <b>${baht(f.sum)}</b></span>
+ ${f.src?'':`<select data-arsrc="${i}"><option value="">เลือกบริษัท…</option><option value="nava">นาวาไบค์</option><option value="wan">หวานรถพับ</option></select>`}
+ <button class="btn o" data-arprev="${i}" style="padding:5px 10px;font-size:13px">ดูรายการ</button><span class="x" data-arx="${i}" style="cursor:pointer">✕</span>
+ <div id="arprev${i}" style="width:100%;display:none"></div></div>`).join('')+(ARF.some(f=>!f.err)?`<button class="btn" id="argo" style="margin-top:10px;width:100%">⬆️ อัปโหลดขึ้นเว็บ</button><div id="arres"></div>`:'');
+ el.querySelectorAll('[data-arx]').forEach(b=>b.onclick=()=>{ARF.splice(+b.dataset.arx,1);arRenderFiles()});
+ el.querySelectorAll('[data-arsrc]').forEach(s=>s.onchange=()=>{ARF[+s.dataset.arsrc].src=s.value;arRenderFiles()});
+ el.querySelectorAll('[data-arprev]').forEach(b=>b.onclick=()=>{const i=+b.dataset.arprev,f=ARF[i],p=$('arprev'+i);if(p.style.display=='block'){p.style.display='none';return}
+  p.style.display='block';p.innerHTML=`<div style="max-height:360px;overflow:auto"><table class="ch"><tr><th>ลูกค้า</th><th>เลขที่บิล</th><th>วันที่</th><th>ครบกำหนด</th><th class="n">ยอดบิล</th><th class="n">ค้าง</th></tr>${f.rows.slice(0,400).map(x=>`<tr><td>${esc(x.c)} <span class="upd">${esc(x.n)}</span></td><td>${esc(x.doc)}</td><td>${esc(x.dt)}</td><td>${esc(x.due)}</td><td class="n">${baht(x.amt)}</td><td class="n">${baht(x.bal)}</td></tr>`).join('')}</table></div>`});
+ const g=$('argo');if(g)g.onclick=arUpload}
+async function arUpload(){const F=ARF.filter(f=>!f.err);if(F.some(f=>!f.src)){$('arres').innerHTML='<div class="err">เลือกบริษัทของไฟล์ให้ครบก่อน</div>';return}
+ const b=$('argo');b.disabled=true;b.textContent='กำลังอัปโหลด…';let msg='';
+ for(const f of F){try{const r=await api({op:'arsave',src:f.src,d:f.asof,f:f.name,rows:f.rows});if(!r.ok){if(r.err=='auth')return authFail();throw new Error(r.msg||'')}
+  msg+=`✅ ${CO[f.src]}: ${r.n} บิล · ${baht(r.sum)}${r.un&&r.un.length?` · <span style="color:#b45309">ยังจับคู่ร้านไม่ได้ ${r.un.length} รหัส (ดูด้านล่าง)</span>`:''}<br>`}
+  catch(e){msg+=`❌ ${CO[f.src]}: อัปโหลดไม่สำเร็จ ${esc(e.message||'')}<br>`}}
+ ARF=[];arRenderFiles();$('arfiles').innerHTML=`<div class="ok">${msg}</div>`;arLoad()}
+async function arLoad(){try{const r=await api({op:'arlist'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}ARD=r;arRender()}catch(_){const e=$('arlist');if(e)e.innerHTML='<p class="err">โหลดข้อมูลไม่สำเร็จ</p>'}}
+function arRender(){if(!$('arlist')||!ARD)return;const M=ARD.meta||{};
+ $('armeta').innerHTML='ข้อมูลบนเว็บตอนนี้'+['nava','wan'].map(s=>{const m=M[s];return `<br>• ${CO[s]}: ${m?`${esc(m.d||'')} · ${m.n} บิล · ${baht(m.sum)} · อัปโหลดโดย ${esc(m.by)} เมื่อ ${esc(fmtAt(m.at))}`:'ยังไม่เคยอัปโหลด'}`}).join('');
+ const C=ARD.cust||[],un=C.filter(x=>!x.shop),ok=C.filter(x=>x.shop&&x.shop!='-'),no=C.filter(x=>x.shop=='-');
+ const opt=v=>`<option value="">— เลือกร้าน —</option><option value="-" ${v=='-'?'selected':''}>ไม่ใช่ร้านบนเว็บ (ซ่อน)</option>`+ARD.shops.map(s=>`<option ${s==v?'selected':''}>${esc(s)}</option>`).join('');
+ const row=x=>`<tr><td>${esc(x.co)}</td><td><b>${esc(x.c)}</b> <span class="upd">${esc(x.n)}</span></td><td class="n">${x.k}</td><td class="n">${baht(x.bal)}</td><td><select data-armap="${esc(x.c)}">${opt(x.shop)}</select></td></tr>`;
+ const tbl=(L)=>`<table class="ch"><tr><th>บริษัท</th><th>รหัสลูกค้า Express</th><th class="n">บิล</th><th class="n">ค้าง</th><th>ร้านบนเว็บ</th></tr>${L.sort((a,b)=>b.bal-a.bal).map(row).join('')}</table>`;
+ $('arlist').innerHTML=(un.length?`<h3 style="color:#b45309">⚠️ รหัสลูกค้าที่ยังจับคู่กับร้านบนเว็บไม่ได้ (${un.length})</h3><div class="upd">เลือกร้านให้ — ระบบจะจำไว้ใช้ครั้งต่อไป · ลูกค้าที่ไม่ใช่ร้าน (เช่น CASH, SHOPEE) เลือก "ไม่ใช่ร้านบนเว็บ"</div>${tbl(un)}`:'')
+  +`<h3>ร้านที่เห็นยอดค้างในเว็บ (${ok.length} รหัส)</h3>${ok.length?tbl(ok):'<p class="upd">ยังไม่มี</p>'}`
+  +(no.length?`<details style="margin-top:12px"><summary class="upd">ไม่ใช่ร้านบนเว็บ (${no.length})</summary>${tbl(no)}</details>`:'');
+ $('arlist').querySelectorAll('[data-armap]').forEach(s=>s.onchange=async()=>{s.disabled=true;try{const r=await api({op:'armap',c:s.dataset.armap,shop:s.value});if(!r.ok)throw new Error(r.msg||'');await arLoad()}catch(e){alert('บันทึกไม่สำเร็จ '+(e.message||''));s.disabled=false}})}
+
+function payView(){$('wrap').innerHTML=`<div class="chips" id="pchips"></div><div class="bar"><input id="pq" placeholder="🔍 ค้นหา ร้าน / เลขบิล / เลขที่แจ้ง" value="${esc(PAYQ)}"><button class="btn o" id="prf">🔄 รีเฟรช</button></div><div id="plist"><p>กำลังโหลด…</p></div><div id="pcfg"></div>`;
+ $('pq').oninput=e=>{PAYQ=e.target.value;payRender()};$('prf').onclick=payLoad;payLoad()}
+async function payLoad(){try{const r=await api({op:'paylist'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}PAYD=r;payRender();cfgRender()}catch(_){const e=$('plist');if(e)e.innerHTML='<p class="err">โหลดไม่สำเร็จ</p>'}}
+function payRender(){const el=$('plist');if(!el||!PAYD)return;const S=['รอตรวจ','ตรวจแล้ว','ไม่ถูกต้อง'],cnt={};PAYD.rows.forEach(p=>cnt[p.st]=(cnt[p.st]||0)+1);
+ $('pchips').innerHTML=S.concat(['ทั้งหมด']).map(s=>`<button data-pf="${s}" class="${PAYF==s?'on':''}">${s}${s=='รอตรวจ'&&cnt[s]?` <b>${cnt[s]}</b>`:''}</button>`).join('');
+ $('pchips').querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{PAYF=b.dataset.pf;payRender()});
+ const q=PAYQ.trim().toLowerCase(),L=PAYD.rows.filter(p=>(PAYF=='ทั้งหมด'||p.st==PAYF)&&(!q||[p.id,p.shop,p.docs.join(' '),p.who,p.co].join(' ').toLowerCase().includes(q)));
+ el.innerHTML=L.length?`<div class="rgrid">${L.map(p=>`<div class="card ${p.st=='รอตรวจ'?'s0':p.st=='ตรวจแล้ว'?'s2':'s3'}"><div class="top"><span class="id">${esc(p.id)}</span><span class="t">${esc(fmtAt(p.t))}</span></div>
+  <div><span class="badge ${p.src=='wan'?'b-ret':'b-shop'}">${esc(p.co)}</span> <span class="who">ร้าน ${esc(p.shop)}</span></div>
+  <div class="sum">โอน ${baht(p.amt)}${Math.abs(p.amt-p.sum)>0.009?` <span class="dn" style="font-size:13px">(ยอดบิล ${baht(p.sum)})</span>`:''}</div>
+  <div style="font-size:14px">บิล: ${p.docs.map(esc).join(', ')}</div>
+  <div class="upd">โอนเมื่อ ${esc(p.when||'-')} · ผู้แจ้ง ${esc(p.who||'-')}</div>${p.note?`<div class="note">${esc(p.note)}</div>`:''}
+  ${p.by?`<div class="upd">${esc(p.st)} โดย ${esc(p.by)}</div>`:''}
+  <button class="btn o" data-slip="${esc(p.id)}">🧾 ดูสลิป</button><div data-slipbox="${esc(p.id)}"></div>
+  <div class="st">${S.map((s,k)=>`<button data-pset="${esc(p.id)}" data-st="${s}" class="${p.st==s?'on k'+(k==0?1:k==1?2:0):''}">${s=='ตรวจแล้ว'?'✅ ยอดเข้าแล้ว':s=='ไม่ถูกต้อง'?'❌ ไม่ถูกต้อง':'⏳ รอตรวจ'}</button>`).join('')}</div></div>`).join('')}</div>`:'<div class="empty">ไม่มีรายการ</div>';
+ el.querySelectorAll('[data-slip]').forEach(b=>b.onclick=async()=>{const id=b.dataset.slip,box=el.querySelector(`[data-slipbox="${id}"]`);if(box.innerHTML){box.innerHTML='';return}
+  b.disabled=true;b.textContent='กำลังโหลด…';try{const r=await api({op:'payslip',id});if(!r.ok)throw 0;const url='data:'+r.mime+';base64,'+r.b64;
+   box.innerHTML=/^image/.test(r.mime)?`<img src="${url}" style="width:100%;border-radius:8px;margin-top:6px">`:`<a class="btn o" download="${esc(r.name)}" href="${url}" style="display:block;margin-top:6px;text-decoration:none;text-align:center">⬇️ ดาวน์โหลด ${esc(r.name)}</a>`}catch(_){box.innerHTML='<div class="err">โหลดสลิปไม่สำเร็จ</div>'}b.disabled=false;b.textContent='🧾 ดูสลิป'});
+ el.querySelectorAll('[data-pset]').forEach(b=>b.onclick=async()=>{const id=b.dataset.pset,st=b.dataset.st,p=PAYD.rows.find(x=>x.id==id);if(!p||p.st==st)return;let why='';
+  if(st=='ไม่ถูกต้อง'){why=prompt('เหตุผล (ร้านจะเห็นว่าไม่ถูกต้อง ให้แจ้งร้านทาง LINE ด้วย)','');if(why===null)return}
+  b.disabled=true;try{const r=await api({op:'payset',id,st,why});if(!r.ok)throw 0;await payLoad()}catch(_){alert('บันทึกไม่สำเร็จ');b.disabled=false}})}
+function cfgRender(){const el=$('pcfg');if(!el||!PAYD)return;const can=ME&&(ME.role=='all'||ME.role=='admin'),C=PAYD.cfg||{};
+ el.innerHTML=`<h3 style="margin-top:24px">🏦 ช่องทางรับเงินที่ร้านค้าเห็น${can?'':' <span class="upd">(แก้ได้เฉพาะผู้บริหาร)</span>'}</h3><div class="rgrid">${['nava','wan'].map(s=>{const c=C[s]||{};return `<div class="card"><b style="font-size:16px">${CO[s]}</b>
+  <label class="upd">ธนาคาร<input data-cf="${s}:bank" value="${esc(c.bank)}" ${can?'':'disabled'} placeholder="เช่น กสิกรไทย"></label>
+  <label class="upd">เลขที่บัญชี<input data-cf="${s}:acc" value="${esc(c.acc)}" ${can?'':'disabled'} placeholder="xxx-x-xxxxx-x"></label>
+  <label class="upd">ชื่อบัญชี<input data-cf="${s}:name" value="${esc(c.name)}" ${can?'':'disabled'}></label>
+  <label class="upd">ข้อความเพิ่มเติม<input data-cf="${s}:note" value="${esc(c.note)}" ${can?'':'disabled'} placeholder="เช่น โอนแล้วแนบสลิปในระบบ"></label>
+  <div class="upd">QR รับเงิน: ${c.qr?`มีแล้ว <button class="btn o" data-qrv="${s}" style="padding:3px 10px;font-size:13px">ดู</button>${can?` <button class="btn o" data-qrdel="${s}" style="padding:3px 10px;font-size:13px">ลบ</button>`:''}`:'ยังไม่มี'}</div><div data-qrbox="${s}"></div>
+  ${can?`<label class="upd">อัปโหลดรูป QR ใหม่<input type="file" accept="image/*" data-qrf="${s}"></label><button class="btn" data-cfsave="${s}">💾 บันทึก ${CO[s]}</button><div class="upd" data-cfmsg="${s}"></div>`:''}</div>`}).join('')}</div>`;
+ el.querySelectorAll('input:not([type=file])').forEach(i=>{i.style.cssText='display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;margin-top:2px'});
+ el.querySelectorAll('[data-qrv]').forEach(b=>b.onclick=async()=>{const s=b.dataset.qrv,box=el.querySelector(`[data-qrbox="${s}"]`);try{const r=await api({op:'payqr',src:s});if(r.ok)box.innerHTML=`<img src="${r.img}" style="max-width:220px;border-radius:8px">`}catch(_){}});
+ el.querySelectorAll('[data-qrdel]').forEach(b=>b.onclick=async()=>{if(!confirm('ลบ QR นี้?'))return;const r=await api({op:'paycfg',src:b.dataset.qrdel,qrDel:1});if(r.ok){PAYD.cfg[b.dataset.qrdel].qr=false;cfgRender()}});
+ el.querySelectorAll('[data-cfsave]').forEach(b=>b.onclick=async()=>{const s=b.dataset.cfsave,o={op:'paycfg',src:s};el.querySelectorAll(`[data-cf^="${s}:"]`).forEach(i=>o[i.dataset.cf.split(':')[1]]=i.value.trim());
+  const f=el.querySelector(`[data-qrf="${s}"]`).files[0];if(f)o.qr={name:f.name,mime:f.type,b64:await toB64(f)};
+  const m=el.querySelector(`[data-cfmsg="${s}"]`);b.disabled=true;m.textContent='กำลังบันทึก…';
+  try{const r=await api(o);if(!r.ok)throw new Error(r.msg||'');m.textContent='✅ บันทึกแล้ว';const c=r.cfg[s];PAYD.cfg[s]={bank:c.bank||'',acc:c.acc||'',name:c.name||'',note:c.note||'',qr:!!c.qr};setTimeout(cfgRender,800)}catch(e){m.textContent='❌ บันทึกไม่สำเร็จ '+(e.message||'')}b.disabled=false})}
 </script>
 </body>
 </html>
