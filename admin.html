@@ -172,8 +172,8 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 
 // ---------- shell ----------
 let TAB='';
-const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดสต๊อก',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'🔔 รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
-function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','debt','pre','stock','act','wait','grow']:r=='all'?['reqs','orders','pay','debt','pre','stock','act','wait','grow']:r=='acct'?['reqs','orders','pay','debt','pre','stock']:r=='pick'?['reqs','orders']:['reqs']}
+const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'🔔 รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
+function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','pre','stock','act','wait','grow']:r=='all'?['reqs','orders','pay','pre','stock','act','wait','grow']:r=='acct'?['reqs','orders','pay','pre','stock']:r=='pick'?['reqs','orders']:['reqs']}
 function main(){const T=myTabs();if(!T.includes(TAB))TAB=T[0];
  $('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์ <span class="me">· คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1><button id="out">ออกจากระบบ</button></header>
  <div class="tabs">${T.length>1?T.map(t=>`<button data-t="${t}">${TABS[t]}</button>`).join(''):''}</div><div class="wrap" id="wrap"></div>`;
@@ -648,15 +648,16 @@ var PROD=null,CM=null,CUR=null,FILES=[],CHG=null,DONE='';
 async function ensureData(){if(!PROD){const [a,c,s]=await Promise.all([fetch('all.json').then(r=>r.json()),fetch('codemap.json').then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{},d:{}}))]);PROD=a;CM=c;CUR=s}}
 function fmtAt(t){const d=new Date(t);return isNaN(d)?String(t||''):d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})}
 function uploadInfo(src){const u=(CUR&&CUR.ub||{})[src];return u&&u.by?` <span class="upd">· อัปโหลดโดย ${esc(u.by)} เมื่อ ${esc(fmtAt(u.at))}</span>`:''}
-function stockView(){$('wrap').innerHTML=`<div class="help"><b>วิธีอัปเดตสต๊อกบนเว็บ</b><br>
- 1. ใน Express ออกรายงาน <b>สินค้าคงเหลือ แยกตามคลังสินค้า</b> เป็นไฟล์ CSV (ไฟล์ของนาวาไบค์ และไฟล์ของหวานรถพับ)<br>
- 2. ลากไฟล์มาวางในกรอบด้านล่าง หรือกดเลือกไฟล์ (เลือกได้ทีละ 1 หรือ 2 ไฟล์)<br>
- 3. ตรวจรายการที่เปลี่ยน แล้วกด <b>อัปเดตขึ้นเว็บ</b> · แนะนำให้ทำทุกเช้า</div>
- <div class="drop" id="drop">📂 ลากไฟล์ CSV มาวางที่นี่ หรือ <u>กดเพื่อเลือกไฟล์</u><input type="file" id="fin" accept=".csv,.CSV,text/csv" multiple hidden></div>
- <div id="files"></div><div id="cur" class="upd" style="margin-top:8px"></div><div id="res"></div>`;
+function stockView(){$('wrap').innerHTML=`<div class="help"><b>อัปโหลดไฟล์จาก Express — ลากมาวางรวมกันได้เลย ระบบแยกให้เองว่าเป็นไฟล์อะไร</b><br>
+ 📦 <b>สต๊อก:</b> รายงาน <b>สินค้าคงเหลือ แยกตามคลังสินค้า</b> (CSV) → ตรวจรายการที่เปลี่ยน → กด <b>อัปเดตขึ้นเว็บ</b> · แนะนำทุกเช้า<br>
+ 💰 <b>ลูกหนี้คงค้าง:</b> รายงาน <b>ลูกหนี้คงค้าง (แสดงรายละเอียดบิล)</b> (CSV หรือ Excel) → ตรวจยอดรวม → กด <b>อัปโหลดขึ้นเว็บ</b> (แทนที่ข้อมูลเดิมของบริษัทนั้น)<br>
+ ทำแยกไฟล์นาวาไบค์ / หวานรถพับ · เลือกได้หลายไฟล์พร้อมกัน</div>
+ <div class="drop" id="drop">📂 ลากไฟล์ (สต๊อก หรือ ลูกหนี้คงค้าง) มาวางที่นี่ หรือ <u>กดเพื่อเลือกไฟล์</u><input type="file" id="fin" accept=".csv,.CSV,.txt,.xls,.xlsx,text/csv" multiple hidden></div>
+ <h3 style="margin:16px 0 0">📦 สต๊อกบนเว็บ</h3><div id="files"></div><div id="cur" class="upd" style="margin-top:8px"></div><div id="res"></div>
+ <h3 style="margin:22px 0 0;border-top:1px solid var(--line);padding-top:14px">💰 ลูกหนี้คงค้าง (ร้านค้าเห็นยอดค้างชำระ)</h3><div id="arfiles"></div><div id="armeta" class="upd" style="margin-top:8px"></div><div id="arlist"></div>`;
  const d=$('drop');d.onclick=()=>$('fin').click();$('fin').onchange=e=>addFiles(e.target.files);
  d.ondragover=e=>{e.preventDefault();d.classList.add('hot')};d.ondragleave=()=>d.classList.remove('hot');d.ondrop=e=>{e.preventDefault();d.classList.remove('hot');addFiles(e.dataTransfer.files)};
- ensureData().then(()=>{const D=CUR.d||{};$('cur').innerHTML=`สต๊อกบนเว็บตอนนี้<br>• นาวาไบค์: ${esc(D.nava||'ยังไม่เคยอัปโหลด')}${uploadInfo('nava')}<br>• หวานรถพับ: ${esc(D.wan||'ยังไม่เคยอัปโหลด')}${uploadInfo('wan')}`;renderFiles()}).catch(()=>{$('cur').textContent='โหลดข้อมูลสินค้าไม่สำเร็จ ลองรีเฟรชหน้า'})}
+ arRenderFiles();arLoad();ensureData().then(()=>{const D=CUR.d||{};$('cur').innerHTML=`สต๊อกบนเว็บตอนนี้<br>• นาวาไบค์: ${esc(D.nava||'ยังไม่เคยอัปโหลด')}${uploadInfo('nava')}<br>• หวานรถพับ: ${esc(D.wan||'ยังไม่เคยอัปโหลด')}${uploadInfo('wan')}`;renderFiles()}).catch(()=>{$('cur').textContent='โหลดข้อมูลสินค้าไม่สำเร็จ ลองรีเฟรชหน้า'})}
 function decode(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){return new TextDecoder('windows-874').decode(buf)}}
 function parseExpress(text){const lines=text.split(/\r?\n/);const head=(lines[0]||'')+(lines[1]||'');
  if(!/สินค้าคงเหลือ/.test(head))return{err:'ไม่ใช่ไฟล์ "สินค้าคงเหลือ แยกตามคลังสินค้า"'};
@@ -667,7 +668,7 @@ function parseExpress(text){const lines=text.split(/\r?\n/);const head=(lines[0]
   m=ln.match(/^"","","","([^"]+)","(.*?)",(?:"",){5}(-?\d+),/);if(m&&wh){const k=wh+'|'+m[1].trim()+'|'+m[3];if(seen.has(k))continue;seen.add(k);const c=m[1].trim();(st[wh]=st[wh]||{})[c]=(st[wh][c]||0)+Number(m[3]);(nm[c]=nm[c]||m[2].replace(/""/g,'"').trim());n++}}
  const cw=src=='nava'?'02':'03',items=Object.keys(st[cw]||{}).filter(c=>st[cw][c]>0).sort().map(c=>[c,nm[c]||'',st[cw][c]]);
  return{src,asof:asof.replace(/\s+/g,' ').trim(),st,n,items}}
-async function addFiles(fl){for(const f of fl){const p=parseExpress(decode(await f.arrayBuffer()));p.name=f.name;FILES=FILES.filter(x=>x.src!=p.src||p.err);FILES.push(p)}CHG=null;renderFiles()}
+async function addFiles(fl){const ar=[];for(const f of fl){if(/\.xlsx?$/i.test(f.name)){ar.push(f);continue}const txt=decode(await f.arrayBuffer());if(!/สินค้าคงเหลือ/.test(txt.split(/\r?\n/).slice(0,2).join(''))){ar.push(f);continue}const p=parseExpress(txt);p.name=f.name;FILES=FILES.filter(x=>x.src!=p.src||p.err);FILES.push(p)}CHG=null;renderFiles();if(ar.length)await arAdd(ar)}
 function renderFiles(){if(!$('files'))return;$('files').innerHTML=FILES.map((f,i)=>`<div class="fi">${f.err?`❌ <span>${esc(f.name)} — ${esc(f.err)}</span>`:`✅ <span><b>${f.src=='wan'?'หวานรถพับ':'นาวาไบค์'}</b> · สต๊อก ณ ${esc(f.asof)} · ${f.n} รายการ</span>`}<a href="#" class="x" data-rm="${i}">ลบ</a></div>`).join('');
  $('files').querySelectorAll('[data-rm]').forEach(a=>a.onclick=e=>{e.preventDefault();FILES.splice(+a.dataset.rm,1);CHG=null;renderFiles()});
  const ok=FILES.filter(f=>!f.err);if(!ok.length||!PROD){$('res').innerHTML=DONE?`<div class="ok">${DONE}</div>`:'';return}DONE='';
