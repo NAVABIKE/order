@@ -702,11 +702,12 @@ async function dsSend(){if(SENDING)return;const L=lines();if(!L.length){smsg('�
 // ---------- 💰 ยอดค้างชำระ + แจ้งโอนเงิน (14 ธ.ค. 2569) ----------
 var DEBT=null,DSRC='',DSEL={},DSTEP='list',DQR={},DSEND=false;
 const DCO={nava:'นาวาไบค์',wan:'หวานรถพับ'};
+const DSHOW=['nava']; // บริษัทที่ให้ร้านเห็นยอดค้าง — หวานรถพับปิดไว้ก่อน (14 ธ.ค. 2569 ผู้ใช้สั่ง) · เปิด: ['nava','wan']
 const dE=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dB=n=>'฿'+Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 function dDate(s){const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=y>=60?1957:2000;else if(y>2400)y-=543;return new Date(y,+m[2]-1,+m[1])}
 function dLate(s){const d=dDate(s);if(!d)return 0;const t=new Date();t.setHours(0,0,0,0);return Math.floor((t-d)/864e5)}
-async function debtInit(){DEBT=null;if(!DEALER||!DEALER.ck)return;try{const r=await fetch(LOGURL+'?a=mydebt&k='+DEALER.ck).then(x=>x.json());if(r&&r.ok){DEBT=r;debtBtn()}}catch(_){}}
+async function debtInit(){DEBT=null;if(!DEALER||!DEALER.ck)return;try{const r=await fetch(LOGURL+'?a=mydebt&k='+DEALER.ck).then(x=>x.json());if(r&&r.ok){for(const k in r.co)if(!DSHOW.includes(k))delete r.co[k];r.pays=(r.pays||[]).filter(p=>DSHOW.includes(p.src));DEBT=r;debtBtn()}}catch(_){}}
 function dTotal(src){return ((DEBT&&DEBT.co[src]||{}).bills||[]).reduce((a,b)=>a+b.bal,0)}
 function debtBtn(){const a=$('acct');if(!a||!DEBT||!DEALER)return;let b=$('dbo');const has=Object.keys(DEBT.co||{}).some(s=>(DEBT.co[s].bills||[]).length);
  if(!has){if(b)b.remove();return}const t=Object.keys(DEBT.co).reduce((x,s)=>x+dTotal(s),0);
