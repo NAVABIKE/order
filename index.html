@@ -703,6 +703,9 @@ async function dsSend(){if(SENDING)return;const L=lines();if(!L.length){smsg('�
 var DEBT=null,DSRC='',DSEL={},DSTEP='list',DQR={},DSEND=false;
 const DCO={nava:'นาวาไบค์',wan:'หวานรถพับ'};
 const DSHOW=['nava'];
+// หวานรถพับ: ร้านไหนโอนเข้าบัญชีไหน (ผู้ใช้สั่ง 15 ธ.ค. 2569) · รูป QR อยู่ในโฟลเดอร์ pay/ · ร้านที่ไม่อยู่ในรายการ = กรุงศรี
+const WANPAY={kbank:{bank:'ธนาคารกสิกรไทย',acc:'001-2-81471-4',img:'pay/wan-kbank.jpg',shops:['BGD','MONSTER','NPB']},scb:{bank:'ธนาคารไทยพาณิชย์ (SCB)',acc:'402-207014-0',img:'pay/wan-scb.jpg',shops:['AIM','TND','MY80','REAL']},bay:{bank:'ธนาคารกรุงศรีอยุธยา',acc:'450-1-69720-6',img:'pay/wan-bay.jpg',shops:[]}};
+function wanPay(){const sh=String((DEBT&&DEBT.shop)||'').toUpperCase();for(const k in WANPAY)if(WANPAY[k].shops.includes(sh))return WANPAY[k];return WANPAY.bay}
 const DSPLIT=['NPB']; // ร้านที่ให้แยกยอดตามรหัสลูกค้า Express (NPB / NPB-1) — ผู้ใช้สั่ง 14 ธ.ค. 2569 // บริษัทที่ให้ร้านเห็นยอดค้าง — หวานรถพับปิดไว้ก่อน (14 ธ.ค. 2569 ผู้ใช้สั่ง) · เปิด: ['nava','wan']
 const dE=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dB=n=>'฿'+Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -727,12 +730,13 @@ function dRender(){const el=$('dbx'),G=DEBT.co[DSRC]||{bills:[]},S=Object.keys(D
   const L=dSel(),t=L.reduce((a,b)=>a+b.bal,0);
   h+=`<div class="ft"><div>เลือก ${L.length} บิล รวม</div><div class="tot">${dB(t)}</div><button class="btn g" id="dpay" style="width:100%;margin-top:6px" ${L.length&&t>0?'':'disabled'}>ชำระเงินบิลที่เลือก →</button><button class="btn" id="dbc" style="width:100%;margin-top:6px;background:#eef1f5;color:#13213c">ปิด</button></div>`;
   h+=dHist()}
- else{const L=dSel(),t=L.reduce((a,b)=>a+b.bal,0),P=G.pay||{};
+ else{const L=dSel(),t=L.reduce((a,b)=>a+b.bal,0),W=DSRC=='wan'?wanPay():null,P=W?{}:(G.pay||{});
   h+=`<div style="margin-top:8px"><button class="lnk" id="dback">← กลับไปเลือกบิล</button></div><div style="margin-top:8px">ชำระ ${L.length} บิล: <span style="font-size:13px;color:#5a6270">${L.map(b=>dE(b.doc)).join(', ')}</span></div>
   <div class="tot">${dB(t)} <button class="cpb" data-dcp="${t.toFixed(2)}">คัดลอกยอด</button></div>`;
   if(P.acc)h+=`<div class="acc">โอนเข้าบัญชี <b>${dE(P.name||DCO[DSRC])}</b><br>${dE(P.bank)}<br><span class="no">${dE(P.acc)}</span><button class="cpb" data-dcp="${dE(P.acc.replace(/[^0-9]/g,''))}">คัดลอกเลขบัญชี</button>${P.note?`<br><span style="font-size:13px">${dE(P.note)}</span>`:''}</div>`;
   if(P.qr)h+=`<div class="acc qr">สแกน QR เพื่อจ่ายเงิน${!P.acc&&P.note?`<br><span style="font-size:13px">${dE(P.note)}</span>`:''}<div id="dqr" style="margin-top:8px">${DQR[DSRC]?`<img src="${DQR[DSRC]}" alt="QR"><br><a class="cpb" download="QR-${DCO[DSRC]}.png" href="${DQR[DSRC]}" style="display:inline-block;margin-top:6px;text-decoration:none;color:#13213c">⬇️ บันทึกรูป QR</a>`:'กำลังโหลด QR…'}</div></div>`;
-  if(!P.acc&&!P.qr)h+=`<div class="acc">กรุณาติดต่อนาวาไบค์ทาง LINE เพื่อขอช่องทางชำระเงินของ${DCO[DSRC]}</div>`;
+  if(W)h+=`<div class="acc qr">โอนเข้า <b>${W.bank}</b><br><span class="no">${W.acc}</span><button class="cpb" data-dcp="${W.acc.replace(/-/g,'')}">คัดลอกเลขบัญชี</button><br>ชื่อบัญชี นาย อาทิตย์ โชติช่วงนาวา<br><span style="font-size:13px">โอนเข้าเลขบัญชีนี้ หรือสแกน QR แล้วใส่ยอดเอง</span><div style="margin-top:8px"><img src="${W.img}" alt="QR"><br><a class="cpb" download="QR-หวานรถพับ.jpg" href="${W.img}" style="display:inline-block;margin-top:6px;text-decoration:none;color:#13213c">⬇️ บันทึกรูป QR</a></div></div>`;
+  else if(!P.acc&&!P.qr)h+=`<div class="acc">กรุณาติดต่อนาวาไบค์ทาง LINE เพื่อขอช่องทางชำระเงินของ${DCO[DSRC]}</div>`;
   const now=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
   h+=`<b style="display:block;margin-top:14px">โอนแล้ว แจ้งโอนเงินที่นี่</b>
   <label>แนบสลิป (รูปหรือ PDF)<input type="file" id="dslip" accept="image/*,application/pdf"></label>
@@ -742,7 +746,7 @@ function dRender(){const el=$('dbx'),G=DEBT.co[DSRC]||{bills:[]},S=Object.keys(D
   <label>หมายเหตุ (ถ้ามี)<textarea id="dnote" rows="2"></textarea></label><div class="err" id="derr"></div>
   <button class="btn g" id="dsend" style="width:100%;margin-top:4px">✅ แจ้งโอนเงิน</button>`}
  el.innerHTML=h;
- if(DSTEP=='pay'&&(G.pay||{}).qr&&!DQR[DSRC])fetch(LOGURL+'?a=payqr&s='+DSRC+'&k='+DEALER.ck).then(r=>r.json()).then(r=>{if(r.ok){DQR[DSRC]=r.img;if(DSTEP=='pay')dRender()}else{const q=$('dqr');if(q)q.textContent='โหลด QR ไม่สำเร็จ'}}).catch(()=>{const q=$('dqr');if(q)q.textContent='โหลด QR ไม่สำเร็จ'})}
+ if(DSTEP=='pay'&&DSRC!='wan'&&(G.pay||{}).qr&&!DQR[DSRC])fetch(LOGURL+'?a=payqr&s='+DSRC+'&k='+DEALER.ck).then(r=>r.json()).then(r=>{if(r.ok){DQR[DSRC]=r.img;if(DSTEP=='pay')dRender()}else{const q=$('dqr');if(q)q.textContent='โหลด QR ไม่สำเร็จ'}}).catch(()=>{const q=$('dqr');if(q)q.textContent='โหลด QR ไม่สำเร็จ'})}
 function dHist(){const P=(DEBT.pays||[]);if(!P.length)return'';return `<details style="margin-top:12px"><summary style="cursor:pointer;color:#0b2a5b;font-size:14px">ประวัติการแจ้งโอน (${P.length})</summary>${P.map(p=>`<div style="font-size:13px;border-top:1px solid var(--line);padding:6px 0">${dE(p.id)} · ${DCO[p.src]} · ${dB(p.amt)} · <b style="color:${p.st=='ตรวจแล้ว'?'#008c45':p.st=='ไม่ถูกต้อง'?'#e2231a':'#c2410c'}">${p.st=='ตรวจแล้ว'?'ยอดเข้าแล้ว':p.st=='ไม่ถูกต้อง'?'ไม่ถูกต้อง · ติดต่อนาวาไบค์':'รอตรวจ'}</b><br><span style="color:#5a6270">${new Date(p.t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})} · บิล ${p.docs.map(dE).join(', ')}</span></div>`).join('')}</details>`}
 function dShrink(f){return new Promise(res=>{if(!/^image\/(jpe?g|png|webp)$/.test(f.type)||f.size<900e3){const fr=new FileReader();fr.onload=()=>res({name:f.name,mime:f.type||'application/octet-stream',b64:String(fr.result).split(',')[1]});fr.readAsDataURL(f);return}
  const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res({name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:'image/jpeg',b64:c.toDataURL('image/jpeg',.85).split(',')[1]})};img.onerror=()=>{URL.revokeObjectURL(u);const fr=new FileReader();fr.onload=()=>res({name:f.name,mime:f.type,b64:String(fr.result).split(',')[1]});fr.readAsDataURL(f)};img.src=u})}
@@ -751,7 +755,7 @@ async function dSend(){if(DSEND)return;const er=$('derr'),f=$('dslip').files[0],
  const who=$('dwho').value.trim();if(!who){er.textContent='กรุณาใส่ชื่อผู้แจ้ง / เบอร์โทร';return}try{localStorage.setItem('nava_dwho_'+DEALER.shop,who)}catch(_){}
  DSEND=true;const b=$('dsend');b.disabled=true;b.textContent='กำลังส่ง…';er.textContent='';
  try{const slip=await dShrink(f),w=$('dwhen').value,when=w?new Date(w).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'';
-  const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'pay',k:DEALER.ck,src:DSRC,docs:dSel().map(x=>x.doc),amt,when,who,note:$('dnote').value.trim(),slip})}).then(x=>x.json());
+  const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'pay',k:DEALER.ck,src:DSRC,docs:dSel().map(x=>x.doc),amt,when,who,note:(DSRC=='wan'?'[โอนเข้า '+wanPay().bank+'] ':'')+$('dnote').value.trim(),slip})}).then(x=>x.json());
   if(!r.ok)throw new Error(r.msg||'');logv('แจ้งโอนเงิน',r.id+' '+DCO[DSRC]+' '+amt);DQR.done=r.id;DSTEP='done';await debtInit();dRender()}
  catch(e){er.textContent='ส่งไม่สำเร็จ '+(e.message||'ลองใหม่อีกครั้ง');b.disabled=false;b.textContent='✅ แจ้งโอนเงิน'}DSEND=false}
 document.addEventListener('click',e=>{const t=e.target;if(t.id=='dbo'){debtOpen();return}
