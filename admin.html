@@ -426,7 +426,7 @@ async function pickSubmit(id){const how=PFORM.how,d=($('pkd')||{}).value,trk=(($
 
 // ---------- ใบเบิกหน้าร้าน Citybike ----------
 let R=[],RF='',RQ='',RTIMER=null,RLAST=0,RBUSY={},CAT=null,SEEN=null,DRAFT=null;
-const CO={nava:'นาวาไบค์',wan:'หวานรถพับ'};
+const CO={nava:'นาวาไบค์',wan:'หวานรถพับ',ccnv:'CCNV'};
 const isR=r=>ME&&(ME.role=='all'||ME.role==r);
 const live=x=>!x.no&&(x.got==null||x.got>0);
 const hasCo=(q,co)=>q.items.some(x=>x.co==co&&live(x));
@@ -710,7 +710,7 @@ const isDoc=s=>/^[A-Za-z]{1,6}[-\/]?\d[\w\-\/]{3,}$/.test(s)&&!isD(s);
 const isCust=s=>/^[A-Za-z0-9][A-Za-z0-9\-_.]{0,19}$/.test(s)&&/[A-Za-z]/.test(s)&&!isDoc(s);
 function parseAR(rows,fname){
  const top=rows.slice(0,6).map(r=>r.join(' ')).join(' ');
- const src=/หวาน/.test(top)?'wan':/นาวาไบค์|นาวา ไบค์|navabike/i.test(top)?'nava':'';
+ const src=/หวาน/.test(top)?'wan':/CCNV|ซีซีเอ็นวี|ซี ซี เอ็น วี/i.test(top)?'ccnv':/นาวาไบค์|นาวา ไบค์|navabike/i.test(top)?'nava':'';
  const asof=((top.match(/ณ วันที่\s+(\d{1,2}\s+\S+\s+\d{4})/)||[])[1])||(top.match(/(?:ณ วันที่|ถึงวันที่|วันที่)\s*:?\s*(\d{1,2}\/\d{1,2}\/\d{2,4}(?:\s*ถึง\s*\d{1,2}\/\d{1,2}\/\d{2,4})?)/)||[])[1]||'';
  let H={};
  for(const r of rows.slice(0,40)){const j=r.join('|');if(/เลขที่|เอกสาร/.test(j)&&/(คงค้าง|คงเหลือ|ค้างชำระ|ยอดค้าง)/.test(j)){
@@ -761,7 +761,7 @@ function debtView(){$('wrap').innerHTML=`<div class="help"><b>วิธีอั
 async function arAdd(fl){for(const f of fl){let p;try{p=parseAR(await readAny(f),f.name)}catch(e){p={name:f.name,err:'เปิดไฟล์ไม่ได้'}}ARF=ARF.filter(x=>x.name!=p.name&&(!p.src||x.src!=p.src));ARF.push(p)}arRenderFiles()}
 function arRenderFiles(){const el=$('arfiles');if(!el)return;el.innerHTML=ARF.map((f,i)=>f.err?`<div class="fi">❌ <span>${esc(f.name)} — ${esc(f.err)}</span><span class="x" data-arx="${i}" style="cursor:pointer">✕</span></div>`:
  `<div class="fi" style="flex-wrap:wrap">✅ <span><b>${f.src?CO[f.src]:'⚠️ ไม่รู้บริษัท'}</b> · ${esc(f.name)}${f.asof?' · ณ '+esc(f.asof):''}<br>${f.nc} ลูกค้า · ${f.rows.length} บิล · ค้างรวม <b>${baht(f.sum)}</b>${f.rpt!=null?(Math.abs(f.rpt-f.sum-(f.bad||[]).reduce((a,b)=>a+b.bal,0))<0.01?` <span class="up">✓ ตรงกับยอดรวมทั้งสิ้นในรายงาน</span>`:` <span class="dn">⚠️ ยอดรวมในรายงาน ${baht(f.rpt)} ไม่ตรง</span>`):''}${(f.bad||[]).length?`<br><span class="upd">ไม่แสดงให้ร้าน ${f.bad.length} รายการที่ Express ติดเครื่องหมาย ! / *** (รับชำระไม่เรียบร้อย): ${f.bad.map(x=>esc(x.c+' '+x.doc+' '+baht(x.bal))).join(', ')}</span>`:''}</span>
- ${f.src?'':`<select data-arsrc="${i}"><option value="">เลือกบริษัท…</option><option value="nava">นาวาไบค์</option><option value="wan">หวานรถพับ</option></select>`}
+ ${f.src?'':`<select data-arsrc="${i}"><option value="">เลือกบริษัท…</option><option value="nava">นาวาไบค์</option><option value="wan">หวานรถพับ</option><option value="ccnv">CCNV (เฉพาะร้าน JAVA)</option></select>`}
  <button class="btn o" data-arprev="${i}" style="padding:5px 10px;font-size:13px">ดูรายการ</button><span class="x" data-arx="${i}" style="cursor:pointer">✕</span>
  <div id="arprev${i}" style="width:100%;display:none"></div></div>`).join('')+(ARF.some(f=>!f.err)?`<button class="btn" id="argo" style="margin-top:10px;width:100%">⬆️ อัปโหลดขึ้นเว็บ</button><div id="arres"></div>`:'');
  el.querySelectorAll('[data-arx]').forEach(b=>b.onclick=()=>{ARF.splice(+b.dataset.arx,1);arRenderFiles()});
@@ -777,7 +777,7 @@ async function arUpload(){const F=ARF.filter(f=>!f.err);if(F.some(f=>!f.src)){$(
  ARF=[];arRenderFiles();$('arfiles').innerHTML=`<div class="ok">${msg}</div>`;arLoad()}
 async function arLoad(){try{const r=await api({op:'arlist'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}ARD=r;arRender()}catch(_){const e=$('arlist');if(e)e.innerHTML='<p class="err">โหลดข้อมูลไม่สำเร็จ</p>'}}
 function arRender(){if(!$('arlist')||!ARD)return;const M=ARD.meta||{};
- $('armeta').innerHTML='ข้อมูลบนเว็บตอนนี้'+['nava','wan'].map(s=>{const m=M[s];return `<br>• ${CO[s]}: ${m?`${esc(m.d||'')} · ${m.n} บิล · ${baht(m.sum)} · อัปโหลดโดย ${esc(m.by)} เมื่อ ${esc(fmtAt(m.at))}`:'ยังไม่เคยอัปโหลด'}`}).join('');
+ $('armeta').innerHTML='ข้อมูลบนเว็บตอนนี้'+['nava','wan','ccnv'].map(s=>{const m=M[s];return `<br>• ${CO[s]}: ${m?`${esc(m.d||'')} · ${m.n} บิล · ${baht(m.sum)} · อัปโหลดโดย ${esc(m.by)} เมื่อ ${esc(fmtAt(m.at))}`:'ยังไม่เคยอัปโหลด'}`}).join('');
  const C=ARD.cust||[],un=C.filter(x=>!x.shop),ok=C.filter(x=>x.shop&&x.shop!='-'),no=C.filter(x=>x.shop=='-');
  const opt=v=>`<option value="">— เลือกร้าน —</option><option value="-" ${v=='-'?'selected':''}>ไม่ใช่ร้านบนเว็บ (ซ่อน)</option>`+ARD.shops.map(s=>`<option ${s==v?'selected':''}>${esc(s)}</option>`).join('');
  const row=x=>`<tr><td>${esc(x.co)}</td><td><b>${esc(x.c)}</b> <span class="upd">${esc(x.n)}</span></td><td class="n">${x.k}</td><td class="n">${baht(x.bal)}</td><td><select data-armap="${esc(x.c)}">${opt(x.shop)}</select></td></tr>`;
@@ -809,7 +809,7 @@ function payRender(){const el=$('plist');if(!el||!PAYD)return;const S=['รอ�
   if(st=='ไม่ถูกต้อง'){why=prompt('เหตุผล (ร้านจะเห็นว่าไม่ถูกต้อง ให้แจ้งร้านทาง LINE ด้วย)','');if(why===null)return}
   b.disabled=true;try{const r=await api({op:'payset',id,st,why});if(!r.ok)throw 0;await payLoad()}catch(_){alert('บันทึกไม่สำเร็จ');b.disabled=false}})}
 function cfgRender(){const el=$('pcfg');if(!el||!PAYD)return;const can=ME&&(ME.role=='all'||ME.role=='admin'),C=PAYD.cfg||{};
- el.innerHTML=`<h3 style="margin-top:24px">🏦 ช่องทางรับเงินที่ร้านค้าเห็น${can?'':' <span class="upd">(แก้ได้เฉพาะผู้บริหาร)</span>'}</h3><div class="rgrid">${['nava','wan'].map(s=>{const c=C[s]||{};return `<div class="card"><b style="font-size:16px">${CO[s]}</b>
+ el.innerHTML=`<h3 style="margin-top:24px">🏦 ช่องทางรับเงินที่ร้านค้าเห็น${can?'':' <span class="upd">(แก้ได้เฉพาะผู้บริหาร)</span>'}</h3><div class="rgrid">${['nava','wan','ccnv'].map(s=>{const c=C[s]||{};return `<div class="card"><b style="font-size:16px">${CO[s]}</b>
   <label class="upd">ธนาคาร<input data-cf="${s}:bank" value="${esc(c.bank)}" ${can?'':'disabled'} placeholder="เช่น กสิกรไทย"></label>
   <label class="upd">เลขที่บัญชี<input data-cf="${s}:acc" value="${esc(c.acc)}" ${can?'':'disabled'} placeholder="xxx-x-xxxxx-x"></label>
   <label class="upd">ชื่อบัญชี<input data-cf="${s}:name" value="${esc(c.name)}" ${can?'':'disabled'}></label>
