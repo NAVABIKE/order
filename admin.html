@@ -247,7 +247,9 @@ const PPH={book:'รับจองอยู่',wait:'ปิดรับจอ�
 function pdt2(s){const d=new Date(s);return isNaN(d)?s:`${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear()+543} ${d.toTimeString().slice(0,5)} น.`}
 function preView(){$('wrap').innerHTML='<div id="pv"><p>กำลังโหลด…</p></div>';loadPre()}
 async function loadPre(){try{const r=await api({op:'pre'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}PD=r;PA={};
-  if(PD.lot)for(const x of PD.rows){PA[x.k]=Object.assign({},x.alloc||preDefault(x))}renderPre()}catch(_){$('pv').innerHTML='<p class="err">โหลดข้อมูลไม่สำเร็จ <button class="btn o" onclick="loadPre()">ลองใหม่</button></p>'}}
+  if(PD.lot)for(const x of PD.rows){PA[x.k]=Object.assign({},x.alloc||preDefault(x));
+   // เซิร์ฟเวอร์ไม่เก็บค่า 0 → ร้านที่บันทึกจำนวนแล้ว รุ่นที่จองแต่ไม่มีในที่ได้ = ได้ 0 คัน (16 ธ.ค. 2569)
+   if(x.alloc)for(const k in x.req)if((x.req[k]||0)&&PA[x.k][k]==null)PA[x.k][k]=0}renderPre()}catch(_){$('pv').innerHTML='<p class="err">โหลดข้อมูลไม่สำเร็จ <button class="btn o" onclick="loadPre()">ลองใหม่</button></p>'}}
 function preTot(k,src){let s=0;for(const x of PD.rows)s+=Number((src=='req'?x.req:PA[x.k]||{})[k])||0;return s}
 function preDefault(x){const o={};for(const it of PD.lot.items){const q=x.req[it.k]||0;if(!q)continue;if(preTot(it.k,'req')<=it.q)o[it.k]=q}return o}
 function preExtra(k){let s=0;for(const x of PD.rows)for(const e of x.extra||[])s+=Number(e.items[k])||0;return s}
