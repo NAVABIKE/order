@@ -456,7 +456,7 @@ function reqsView(){if(!RF)RF=defFilter();
  $('wrap').innerHTML=`<div class="chips" id="rchips"></div>
  <div class="bar"><input id="rq" placeholder="ค้นหา เลขที่ / ชื่อคน / รหัส / ชื่อสินค้า" value="${esc(RQ)}"><button class="btn o" id="rrf">🔄 รีเฟรช</button><span class="upd" id="rupd"></span></div>
  <div id="rlist"><div class="empty">กำลังโหลดใบเบิก…</div></div>
- ${isR('shop')?'<button class="btn fab" id="rnew">＋ สั่งของจากโกดัง</button>':''}`;
+ ${isR('shop')||isR('acct')?'<button class="btn fab" id="rnew">＋ สั่งของจากโกดัง</button>':''}`;
  $('rq').oninput=e=>{RQ=e.target.value;renderReqs()};$('rrf').onclick=()=>loadReqs(true);
  if($('rnew'))$('rnew').onclick=composer;
  loadReqs(true)}
