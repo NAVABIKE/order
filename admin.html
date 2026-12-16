@@ -102,6 +102,12 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .cfull{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}
 .chead{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--navy);color:#fff}.chead b{font-size:17px}.chead .btn.o{padding:7px 12px}.chead .upd{color:#c9d3e6;margin-left:auto;font-size:12px;text-align:right}
 .cbar{padding:8px 12px 0}.cbar input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;background:#fff}
+.cbw{position:relative;flex:none}.cbw .cbr,.cbw .csub{scroll-behavior:smooth}
+.harr{position:absolute;top:50%;transform:translateY(-40%);z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:var(--navy);font-size:24px;font-weight:700;line-height:1;box-shadow:0 2px 8px #0b2a5b40;cursor:pointer;display:none}
+.harr.l{left:4px}.harr.r{right:4px}.cbw.sl .harr.l,.cbw.sr .harr.r{display:block}
+.cbw.sl::before,.cbw.sr::after{content:'';position:absolute;top:0;bottom:0;width:48px;z-index:2;pointer-events:none}
+.cbw.sl::before{left:0;background:linear-gradient(90deg,var(--bg,#f3f5f9),transparent)}.cbw.sr::after{right:0;background:linear-gradient(270deg,var(--bg,#f3f5f9),transparent)}
+.cbr.drag,.csub.drag{cursor:grabbing}.cbr.drag button,.csub.drag button{pointer-events:none}
 .cbr,.csub{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none;flex:none}.cbr::-webkit-scrollbar,.csub::-webkit-scrollbar{display:none}
 .cbr button{flex:none;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:700;font-size:15px;background:#fff;color:var(--navy);box-shadow:0 1px 3px #0b2a5b1f;cursor:pointer}
 .cbr button small{display:block;font-weight:500;font-size:11.5px;color:var(--mut)}.cbr button.on{background:var(--navy);color:#fff}.cbr button.on small{color:#c9d3e6}
@@ -577,12 +583,13 @@ async function composer(){loadDraft();CQ='';
  const el=document.createElement('div');el.className='cfull';el.id='comp';el.innerHTML=`
   <div class="chead"><button class="btn o" id="cx">← กลับ</button><b>🏪 สั่งของจากโกดัง</b><span class="upd" id="cdate"></span></div>
   <div class="cbar"><input id="cq" placeholder="🔍 ค้นหาชื่อสินค้า (ไม่ต้องพิมพ์ก็ได้ กดเลือกจากรูปด้านล่าง)"></div>
-  <div class="cbr" id="cbr"></div><div class="csub" id="csub"></div>
+  <div class="cbw"><button class="harr l" data-hs="cbr">‹</button><div class="cbr" id="cbr"></div><button class="harr r" data-hs="cbr">›</button></div><div class="cbw"><button class="harr l" data-hs="csub">‹</button><div class="csub" id="csub"></div><button class="harr r" data-hs="csub">›</button></div>
   <div class="cgrid" id="cgrid"><div class="empty">กำลังโหลดสินค้า…</div></div>
   <div class="cfoot"><div id="csum">ยังไม่ได้เลือกสินค้า</div><button class="btn" id="cview" disabled>ดูรายการ / ส่งใบเบิก →</button></div>`;
  document.body.appendChild(el);document.body.style.overflow='hidden';
  const close=()=>{el.remove();document.body.style.overflow=''};
  $('cx').onclick=close;
+ ['cbr','csub'].forEach(id=>hScroll($(id)));
  $('cq').oninput=e=>{CQ=e.target.value;drawGrid()};
  $('cview').onclick=review;
  drawFoot();
@@ -593,6 +600,16 @@ async function composer(){loadDraft();CQ='';
  $('cdate').textContent=d.length?'สต๊อก ณ '+d.join(' · '):'';
  if(!ITEMS.length){$('cgrid').innerHTML='<div class="empty">ยังไม่มีข้อมูลสต๊อกโกดัง<br>ให้คุณเปิ้ลอัปโหลดไฟล์สต๊อก Express ในเมนู 📦 อัปโหลดสต๊อก ก่อน<br><br>ระหว่างนี้กด "ดูรายการ / ส่งใบเบิก" แล้วเพิ่มสินค้าเองได้</div>';$('cview').disabled=false;return}
  const B=brands();if(!B.find(x=>x[0]==CB))CB=B[0][0];CS='';drawBrands();drawGrid()}
+// เมนูแบรนด์เลื่อนซ้าย-ขวา: ปุ่มลูกศร · ลูกกลิ้งเมาส์ · กดลาก (16 ธ.ค. 2569)
+function hScroll(el){const w=el.parentNode,upd=()=>{const m=el.scrollWidth-el.clientWidth;w.classList.toggle('sl',el.scrollLeft>4);w.classList.toggle('sr',el.scrollLeft<m-4)};
+ w.querySelectorAll('.harr').forEach(b=>b.onclick=()=>el.scrollBy({left:(b.classList.contains('l')?-1:1)*el.clientWidth*.7}));
+ el.addEventListener('scroll',upd,{passive:true});new ResizeObserver(upd).observe(el);new MutationObserver(()=>{upd();const on=el.querySelector('.on');if(on&&el.dataset.lastOn!==on.textContent){el.dataset.lastOn=on.textContent;const l=on.offsetLeft-el.offsetLeft,r=l+on.offsetWidth;if(l<el.scrollLeft||r>el.scrollLeft+el.clientWidth)el.scrollLeft=l-el.clientWidth/2+on.offsetWidth/2}}).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ el.addEventListener('wheel',e=>{if(el.scrollWidth<=el.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();el.style.scrollBehavior='auto';el.scrollLeft+=e.deltaY;el.style.scrollBehavior=''},{passive:false});
+ let sx=0,sl=0,down=false,moved=false;
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;down=true;moved=false;sx=e.clientX;sl=el.scrollLeft});
+ window.addEventListener('pointermove',e=>{if(!down)return;const d=e.clientX-sx;if(!moved&&Math.abs(d)>6){moved=true;el.classList.add('drag');el.style.scrollBehavior='auto'}if(moved)el.scrollLeft=sl-d});
+ window.addEventListener('pointerup',()=>{if(!down)return;down=false;if(moved){setTimeout(()=>{el.classList.remove('drag');el.style.scrollBehavior=''},0)}});
+ upd()}
 function drawBrands(){const B=brands();
  $('cbr').innerHTML=B.map(([b,n])=>`<button data-b="${esc(b)}" class="${CB==b&&!CQ?'on':''}">${esc(b)}<small>${n}</small></button>`).join('');
  $('cbr').querySelectorAll('button').forEach(x=>x.onclick=()=>{CB=x.dataset.b;CS='';CQ='';$('cq').value='';drawBrands();drawGrid();$('cgrid').scrollTop=0})}
