@@ -142,6 +142,19 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .bilp{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#f8fafd;font-size:13.5px;margin:4px 0}.bilp .bc{display:block;padding:5px 0;border-top:1px solid var(--line);cursor:pointer}.bilp .bc.used{opacity:.55}
 .anote{background:#fff8db;border:1px solid #f3d36b;border-radius:8px;padding:7px 9px;font-size:14px;position:relative}.anote .anh{font-size:12px;color:#8a6d1a;font-weight:600;margin-bottom:2px;padding-right:40px}.anote .ant{white-space:pre-wrap;color:#3b2f05}.anote .anedit{position:absolute;top:5px;right:6px;border:0;background:none;color:#8a6d1a;font:inherit;font-size:12px;cursor:pointer}.anote textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #e6c65a;border-radius:6px;padding:6px;margin-top:4px}.anote .anb{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.anote .anb .btn{padding:6px 14px;font-size:14px}.anbtn{border-color:#e6c65a!important;color:#8a6d1a!important}
 .b-ds{background:#fff1d6;color:#b45309}.dsx{background:#fff7e6;border:1px solid #f5c26b;border-radius:8px;padding:7px 9px;font-size:14px;display:flex;flex-direction:column;gap:6px}.dsx .dsh{color:#92400e}.lblb{align-self:flex-start;border:0;background:#f59e0b;color:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.lblb:disabled{opacity:.6}
+.dlead{font-size:16px;line-height:1.7;margin:4px 0}.dnote{color:var(--mut);font-size:13px;margin:2px 0 8px;line-height:1.6}
+.dks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:10px 0 6px}.dk{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfcfe}
+.dkk{font-size:12.5px;color:var(--mut)}.dkv{font-size:24px;font-weight:700;color:var(--navy);margin:2px 0;white-space:nowrap}.dkd{font-size:12.5px;color:var(--mut)}
+#dsh h3{font-size:16px;color:var(--navy);margin:20px 0 6px}.dbox{border:1px solid var(--line);border-radius:12px;padding:10px}.dsv{width:100%;height:auto;display:block}
+.dsv .gl{stroke:#eef1f5}.dsv .tk{fill:#7a8291;font-size:11px}.dsv .b0,.dlg .b0,.dag .b0{fill:var(--navy);background:var(--navy)}.dsv .b1,.dlg .b1,.dag .b1{fill:#c4ccd8;background:#c4ccd8}.dag .br{background:var(--red)}
+.dsv .l0{fill:none;stroke:var(--navy);stroke-width:2}.dsv .l1{fill:none;stroke:#b5bfcd;stroke-width:2}.dsv .l0d{fill:var(--navy)}.dsv .l1d{fill:#b5bfcd}
+.dlg{display:flex;gap:14px;font-size:12.5px;color:var(--mut);margin-top:4px}.dlg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.dag{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.dag span{width:110px;flex:none}.dag i{height:16px;border-radius:3px;display:block}.dag b{font-weight:600;white-space:nowrap}
+.dtw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}.dt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.dt th{background:#f4f6fa;color:var(--mut);font-weight:600;text-align:right;padding:7px 8px;white-space:nowrap}.dt td{text-align:right;padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap}
+.dt .l{text-align:left}.dt td.nm{white-space:normal;min-width:150px}.dt .mut{color:var(--mut)}.dtag{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:4px}
+.dg{color:var(--green)}.db{color:var(--red)}.dw{color:#b26a00}.d2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.dtip{position:fixed;z-index:40;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px #0b2a5b22;border-radius:8px;padding:5px 9px;font-size:12.5px;pointer-events:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -189,16 +202,16 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 
 // ---------- shell ----------
 let TAB='';
-const TABS_S={reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง'};
-const TABS={reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
-function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','pre','stock','act','wait','grow']:r=='all'?['reqs','orders','pay','pre','stock','act','wait','grow']:r=='acct'?['reqs','orders','pay','pre','stock']:r=='pick'?['reqs','orders']:['reqs']}
+const TABS_S={dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง'};
+const TABS={dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
+function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','pre','stock','act','wait','grow','dash']:r=='all'?['reqs','orders','pay','pre','stock','act','wait','grow','dash']:r=='acct'?['reqs','orders','pay','pre','stock']:r=='pick'?['reqs','orders']:['reqs']}
 function main(){const T=myTabs();if(!T.includes(TAB))TAB=T.includes('orders')?'orders':T[0];
  $('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์ <span class="me">· คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1>${bellSrc().length?'<button id="bell" class="bell" title="การแจ้งเตือน">🔔<b id="belln" hidden></b></button>':''}<button id="out">ออกจากระบบ</button></header><div id="bellp" class="bellp" hidden></div>
  <div class="tabs">${T.length>1?T.map(t=>{const m=TABS[t].match(/^(\S+)\s+(.*)$/)||['',TABS[t],''];return `<button data-t="${t}"><span class="te">${m[1]}</span> <span class="lf">${m[2]}</span><span class="ls">${TABS_S[t]||m[2]}</span></button>`}).join(''):''}</div><div class="wrap" id="wrap"></div>`;
  $('out').onclick=()=>{try{sessionStorage.removeItem('nava_admin');localStorage.removeItem('nava_staff')}catch(_){}PW=null;SU=null;ME=null;clearInterval(TIMER);clearInterval(RTIMER);clearInterval(BTIMER);document.title='หลังร้าน นาวาไบค์';loginView()};
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});show();bellInit();
  if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000)}}
-function show(){document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t==TAB);});TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():reqsView()}
+function show(){document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t==TAB);});TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():reqsView()}
 
 
 // ---------- กระดิ่งแจ้งเตือน (20 ธ.ค. 2569) ----------
@@ -914,6 +927,82 @@ function cfgRender(){const el=$('pcfg');if(!el||!PAYD)return;const can=ME&&(ME.r
   const f=el.querySelector(`[data-qrf="${s}"]`).files[0];if(f)o.qr={name:f.name,mime:f.type,b64:await toB64(f)};
   const m=el.querySelector(`[data-cfmsg="${s}"]`);b.disabled=true;m.textContent='กำลังบันทึก…';
   try{const r=await api(o);if(!r.ok)throw new Error(r.msg||'');m.textContent='✅ บันทึกแล้ว';const c=r.cfg[s];PAYD.cfg[s]={bank:c.bank||'',acc:c.acc||'',name:c.name||'',note:c.note||'',qr:!!c.qr};setTimeout(cfgRender,800)}catch(e){m.textContent='❌ บันทึกไม่สำเร็จ '+(e.message||'')}b.disabled=false})}
+
+// ---------- 📊 ภาพรวมยอดขาย (เฉพาะผู้บริหาร + แอดมิน) — 20 ธ.ค. 2569 ----------
+// ข้อมูลจาก Apps Script op 'dash' (สเปรดชีต NavaBike Dashboard ที่สร้างจาก Express ทุกชั่วโมง: นาวาไบค์ทั้งหมด + CCNV เฉพาะ JAVA)
+let DSH=null,DSHB='',DSHT=0;
+const DTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const dN=x=>x==null||isNaN(x)?'—':Math.round(x).toLocaleString('en-US');
+const dS=x=>{if(x==null||isNaN(x))return'—';const a=Math.abs(x);return a>=1e6?(x/1e6).toFixed(a>=1e8?0:2)+' ล้าน':a>=1e3?(x/1e3).toFixed(0)+' พัน':Math.round(x).toLocaleString('en-US')};
+const dP=x=>x==null||isNaN(x)?'—':(x>0?'+':'')+x.toFixed(1)+'%';
+const dQ=x=>x==null||isNaN(x)?'—':(Math.round(x*10)/10).toLocaleString('en-US');
+const dD=s=>s?Number(s.slice(8,10))+' '+DTH[+s.slice(5,7)-1]+' '+String(+s.slice(0,4)+543).slice(2):'—';
+const dG=v=>v==null?'':v>=0?'dg':'db';
+const dCh=c=>/^(CASH|SHOPEE)/.test(c);
+function dashView(){$('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">📊 ภาพรวมยอดขาย</b><button class="btn o" id="drf">🔄 รีเฟรช</button><span class="upd" id="dupd"></span></div><div id="dsh"><div class="empty">กำลังโหลด…</div></div>`;$('drf').onclick=()=>dashLoad(true);dashLoad(false)}
+async function dashLoad(force){
+ if(DSH&&!force&&Date.now()-DSHT<10*6e4)return dashRender();
+ try{const r=await api({op:'dash'});if(!r||!r.ok)throw new Error(r&&r.msg||'โหลดไม่ได้');
+  const TXT=['code','name','brand','status','date','month','first_buy','last_buy','last_sale','last_purchase','key','value'];
+  const rows=v=>{if(!v||!v.length)return[];const c=v[0];return v.slice(1).map(r=>Object.fromEntries(c.map((k,i)=>{const x=r[i]??'';return[k,TXT.includes(k)?x:(x===''?null:Number(String(x).replace(/,/g,'')))]})))};
+  DSH={};['meta','daily','monthly','brand_month','dealers','products'].forEach(k=>DSH[k]=rows(r[k]));DSH.M=Object.fromEntries(DSH.meta.map(x=>[x.key,x.value]));DSHT=Date.now();dashRender()}
+ catch(e){if($('dsh'))$('dsh').innerHTML=`<div class="empty">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message)}</div>`}}
+function dashCalc(){const D=DSH,M=D.M,t=M.today,ly=M.ly_same_day,sum=(a,f)=>a.reduce((s,r)=>s+(f(r)||0),0),pick=(a,b)=>D.daily.filter(r=>r.date>=a&&r.date<=b),chg=(x,y)=>y?Math.round((x-y)/Math.abs(y)*1000)/10:null;
+ const cm=pick(t.slice(0,8)+'01',t),lm=pick(ly.slice(0,8)+'01',ly),cy=pick(t.slice(0,5)+'01-01',t),lyy=pick(ly.slice(0,5)+'01-01',ly);
+ const K={mtd:sum(cm,r=>r.ex),mtd_ly:sum(lm,r=>r.ex),ytd:sum(cy,r=>r.ex),ytd_ly:sum(lyy,r=>r.ex),gp:sum(cy,r=>r.gp),gp_ly:sum(lyy,r=>r.gp)};
+ K.mtd_chg=chg(K.mtd,K.mtd_ly);K.ytd_chg=chg(K.ytd,K.ytd_ly);K.gpp=K.ytd?K.gp/K.ytd*100:null;K.gpp_ly=K.ytd_ly?K.gp_ly/K.ytd_ly*100:null;
+ K.act=D.dealers.filter(r=>r.days_since!=null&&r.days_since<=90&&r.sales12>0).length;K.quiet=D.dealers.filter(r=>r.months12>=3&&r.sales12>=50000&&r.days_since>45&&!dCh(r.code)).length;
+ K.ar=sum(D.dealers,r=>r.ar_total);K.ard=sum(D.dealers,r=>r.ar_1_30+r.ar_31_60+r.ar_61_90+r.ar_90p);
+ const dead=r=>r.status=='ค้างสต๊อก'||r.status=='สต๊อกเยอะเกิน';K.stock=sum(D.products,r=>r.stock>0?r.stock_value:0);K.dead=sum(D.products.filter(dead),r=>r.stock>0?r.stock_value:0);
+ K.reo=D.products.filter(r=>(r.status=='ควรสั่งเพิ่ม'||r.status=='ของหมด-ขายได้')&&r.shops365>=3).length;
+ const y=+t.slice(0,4),bym=Object.fromEntries(D.monthly.map(r=>[r.month,r]));K.months=DTH.map((l,i)=>{const mm=String(i+1).padStart(2,'0'),a=bym[y+'-'+mm],b=bym[(y-1)+'-'+mm];return{l,a:a?a.ex:null,b:b?b.ex:null,ga:a?a.gp_pct:null,gb:b?b.gp_pct:null}});
+ const m=+t.slice(5,7),last=m==1?1:m-1,B={};D.brand_month.forEach(r=>{const ry=+r.month.slice(0,4),rm=+r.month.slice(5,7);if(rm>last)return;const b=B[r.brand]||(B[r.brand]={brand:r.brand,ex:0,ly:0,gp:0});if(ry==y){b.ex+=r.ex;b.gp+=r.gp}else if(ry==y-1)b.ly+=r.ex});
+ const BL=Object.values(B).filter(b=>b.ex||b.ly),bt=BL.reduce((s,b)=>s+b.ex,0);K.brands=BL.map(b=>Object.assign(b,{chg:b.ly?(b.ex-b.ly)/b.ly*100:null,share:bt?b.ex/bt*100:null,gpp:b.ex?b.gp/b.ex*100:null})).sort((a,b)=>b.ex-a.ex);K.bper='ม.ค.–'+DTH[last-1];
+ K.aging=[['ยังไม่ถึงกำหนด','ar_not_due'],['เกิน 1–30 วัน','ar_1_30'],['เกิน 31–60 วัน','ar_31_60'],['เกิน 61–90 วัน','ar_61_90'],['เกิน 90 วัน','ar_90p']].map(([l,f])=>({l,v:sum(D.dealers,r=>r[f])}));
+ return K}
+function dBars(rows){const W=760,H=240,L=52,Bt=22,T=8,mx=Math.max(1,...rows.flatMap(r=>[r.a||0,r.b||0])),step=Math.pow(10,Math.floor(Math.log10(mx))),top=Math.ceil(mx/step)*step,y=v=>H-Bt-(H-Bt-T)*v/top,bw=(W-L)/12;
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="dsv" role="img" aria-label="ยอดขายรายเดือน ปีนี้เทียบปีก่อน">`;for(let i=0;i<=4;i++){const v=top*i/4;s+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" class="tk">${v/1e6}M</text>`}
+ rows.forEach((r,i)=>{const x=L+i*bw,w=bw*0.36;if(r.b!=null)s+=`<rect x="${x+bw*0.12}" y="${y(Math.max(0,r.b))}" width="${w}" height="${Math.max(0,y(0)-y(Math.max(0,r.b)))}" class="b1"/>`;if(r.a!=null)s+=`<rect x="${x+bw*0.12+w+2}" y="${y(Math.max(0,r.a))}" width="${w}" height="${Math.max(0,y(0)-y(Math.max(0,r.a)))}" class="b0"/>`;
+  s+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" class="tk">${r.l}</text><rect x="${x}" y="0" width="${bw}" height="${H-Bt}" fill="transparent" data-tip="${r.l} · ปีนี้ ${dN(r.a)} · ปีก่อน ${dN(r.b)}${r.a!=null&&r.b?' · '+dP((r.a-r.b)/r.b*100):''}"/>`});
+ return s+'</svg>'}
+function dLines(rows){const W=760,H=190,L=40,Bt=22,T=8,vals=rows.flatMap(r=>[r.ga,r.gb]).filter(v=>v!=null),lo=Math.min(0,...vals),hi=Math.max(50,...vals),y=v=>H-Bt-(H-Bt-T)*(v-lo)/(hi-lo),bw=(W-L)/12,x=i=>L+bw*i+bw/2;
+ let s=`<svg viewBox="0 0 ${W} ${H}" class="dsv" role="img" aria-label="กำไรขั้นต้นเปอร์เซ็นต์รายเดือน">`;for(let v=Math.ceil(lo/10)*10;v<=hi;v+=10)s+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" class="tk">${v}%</text>`;
+ [['gb','l1'],['ga','l0']].forEach(([f,c])=>{const P=rows.map((r,i)=>r[f]==null?null:[x(i),y(r[f])]).filter(Boolean);s+=`<polyline points="${P.map(p=>p.join(',')).join(' ')}" class="${c}"/>`+P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" class="${c}d"/>`).join('')});
+ rows.forEach((r,i)=>{s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" class="tk">${r.l}</text><rect x="${L+bw*i}" y="0" width="${bw}" height="${H-Bt}" fill="transparent" data-tip="${r.l} · ปีนี้ ${r.ga==null?'—':r.ga.toFixed(1)+'%'} · ปีก่อน ${r.gb==null?'—':r.gb.toFixed(1)+'%'}"/>`});return s+'</svg>'}
+function dTable(head,rows,nl=2){return `<div class="dtw"><table class="dt"><thead><tr>${head.map((h,i)=>`<th${i<nl?' class="l"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${head.length}" class="l mut">ไม่มีรายการ</td></tr>`}</tbody></table></div>`}
+const dShop=r=>`<td class="l nm">${esc(r.name||r.code)}${dCh(r.code)?`<span class="dtag">${r.code.startsWith('SHOPEE')?'ออนไลน์':'หน้าร้าน'}</span>`:''}</td>`;
+function dashRender(){const el=$('dsh');if(!el||!DSH)return;const D=DSH,K=dashCalc(),pb=DSHB,byB=r=>!pb||r.brand==pb;
+ const ex=D.M.express_asof;$('dupd').textContent=ex?'ข้อมูล Express ณ '+dD(ex.slice(0,10))+' '+ex.slice(11,16)+' น.':'';
+ const tile=(k,v,d)=>`<div class="dk"><div class="dkk">${k}</div><div class="dkv">${v}</div><div class="dkd">${d}</div></div>`;
+ const brands=[...new Set(D.products.filter(r=>r.qty365>0||r.stock>0).map(r=>r.brand))].sort();
+ const reo=D.products.filter(r=>(r.status=='ควรสั่งเพิ่ม'||r.status=='ของหมด-ขายได้')&&r.shops365>=3&&byB(r)).sort((a,b)=>(b.qty365?b.sales365/b.qty365*b.qty90:0)-(a.qty365?a.sales365/a.qty365*a.qty90:0)).slice(0,40);
+ const promo=D.products.filter(r=>(r.status=='ค้างสต๊อก'||r.status=='สต๊อกเยอะเกิน')&&byB(r)).sort((a,b)=>b.stock_value-a.stock_value).slice(0,40);
+ const top=D.products.filter(r=>r.sales365>0&&byB(r)).sort((a,b)=>b.sales365-a.sales365).slice(0,25);
+ const amx=Math.max(1,...K.aging.map(a=>a.v));
+ el.innerHTML=`<p class="dlead">เดือนนี้ถึงวันนี้ขายได้ <b>${dN(K.mtd)}</b> บาท (<b class="${dG(K.mtd_chg)}">${dP(K.mtd_chg)}</b> เทียบช่วงเดียวกันปีก่อน) · ทั้งปีขายได้ <b>${dN(K.ytd)}</b> บาท (<b class="${dG(K.ytd_chg)}">${dP(K.ytd_chg)}</b>) · มีสินค้า <b>${K.reo}</b> รายการที่ควรสั่งเพิ่มหรือของหมดทั้งที่ยังขายได้</p>
+ <p class="dnote">ยอดขายทุกตัวเป็น <b>ก่อน VAT</b> หักใบลดหนี้แล้ว · รวมนาวาไบค์ทั้งหมด + CCNV เฉพาะ JAVA (ไม่นับที่ CCNV ขายให้นาวาไบค์) · ลูกหนี้เฉพาะนาวาไบค์</p>
+ <div class="dks">${tile('ยอดขายเดือนนี้ (ถึงวันนี้)',dS(K.mtd),`<span class="${dG(K.mtd_chg)}">${dP(K.mtd_chg)}</span> เทียบปีก่อน (${dS(K.mtd_ly)})`)}${tile('ยอดขายทั้งปี (ถึงวันนี้)',dS(K.ytd),`<span class="${dG(K.ytd_chg)}">${dP(K.ytd_chg)}</span> เทียบปีก่อน (${dS(K.ytd_ly)})`)}
+ ${tile('กำไรขั้นต้น % ทั้งปี',K.gpp==null?'—':K.gpp.toFixed(1)+'%',`ปีก่อน ${K.gpp_ly==null?'—':K.gpp_ly.toFixed(1)+'%'} · กำไร ${dS(K.gp)}`)}${tile('ร้านที่สั่งซื้อใน 90 วัน',K.act,`ร้านประจำที่เงียบเกิน 45 วัน ${K.quiet} ร้าน`)}
+ ${tile('ลูกหนี้คงค้าง',dS(K.ar),`เกินกำหนด <span class="db">${dS(K.ard)}</span> (${K.ar?(K.ard/K.ar*100).toFixed(1):'—'}%)`)}${tile('มูลค่าสต๊อก (ราคาทุน)',dS(K.stock),`ของค้าง/เยอะเกิน ${dS(K.dead)}`)}</div>
+ <h3>ยอดขายรายเดือน: ปีนี้เทียบปีก่อน</h3><div class="dbox dch">${dBars(K.months)}<div class="dlg"><span><i class="b0"></i>ปีนี้</span><span><i class="b1"></i>ปีก่อน</span></div></div>
+ <h3>กำไรขั้นต้น % รายเดือน</h3><div class="dbox dch">${dLines(K.months)}<div class="dlg"><span><i class="b0"></i>ปีนี้</span><span><i class="b1"></i>ปีก่อน</span></div></div>
+ <h3>ยอดขายตามแบรนด์ (${K.bper} เทียบช่วงเดียวกันปีก่อน)</h3>${dTable(['แบรนด์','ยอดขายปีนี้','ปีก่อน','เปลี่ยนแปลง','สัดส่วน %','กำไร %'],K.brands.map(b=>`<tr><td class="l">${esc(b.brand)}</td><td>${dN(b.ex)}</td><td>${dN(b.ly)}</td><td class="${dG(b.chg)}">${b.chg==null?'ใหม่':dP(b.chg)}</td><td>${b.share==null?'—':b.share.toFixed(1)}</td><td>${b.gpp==null?'—':b.gpp.toFixed(1)}</td></tr>`),1)}
+ <h3>ร้านใหญ่ 20 อันดับ (12 เดือนล่าสุด)</h3>${dTable(['ร้าน','ยอด 12 เดือน','12 เดือนก่อนหน้า','โต','กำไร %','เดือนที่ซื้อ','ซื้อล่าสุด (วัน)','ค้างชำระ'],D.dealers.filter(r=>r.sales12>0).sort((a,b)=>b.sales12-a.sales12).slice(0,20).map(r=>`<tr>${dShop(r)}<td>${dN(r.sales12)}</td><td>${dN(r.sales_prev12)}</td><td class="${dG(r.growth_pct)}">${r.growth_pct==null?'ใหม่':dP(r.growth_pct)}</td><td>${r.gp_pct==null?'—':r.gp_pct.toFixed(1)}</td><td>${r.months12}</td><td class="${r.days_since>45?'dw':''}">${r.days_since??'—'}</td><td class="${r.ar_90p>0?'db':''}">${r.ar_total?dN(r.ar_total):'—'}</td></tr>`),1)}
+ <div class="d2"><div><h3>ร้านประจำที่เงียบไป — ควรโทรหา</h3><p class="dnote">ซื้อ 3 เดือนขึ้นไปในรอบปี ยอด 50,000 ขึ้นไป แต่ไม่ได้ซื้อเกิน 45 วัน</p>${dTable(['ร้าน','ยอด 12 เดือน','ซื้อล่าสุด','เงียบ (วัน)'],D.dealers.filter(r=>r.months12>=3&&r.sales12>=50000&&r.days_since>45&&!dCh(r.code)).sort((a,b)=>b.sales12-a.sales12).slice(0,20).map(r=>`<tr>${dShop(r)}<td>${dN(r.sales12)}</td><td>${dD(r.last_buy)}</td><td class="dw">${r.days_since}</td></tr>`),1)}</div>
+ <div><h3>ร้านที่ยอดตกแรง</h3><p class="dnote">ปีก่อนหน้า 100,000 ขึ้นไป แต่ลดลงเกิน 30%</p>${dTable(['ร้าน','ยอด 12 เดือน','ก่อนหน้า','โต'],D.dealers.filter(r=>r.sales_prev12>=100000&&r.growth_pct!=null&&r.growth_pct<=-30).sort((a,b)=>(a.sales12-a.sales_prev12)-(b.sales12-b.sales_prev12)).slice(0,20).map(r=>`<tr>${dShop(r)}<td>${dN(r.sales12)}</td><td>${dN(r.sales_prev12)}</td><td class="db">${dP(r.growth_pct)}</td></tr>`),1)}</div></div>
+ <div class="bar" style="margin-top:18px"><h3 style="margin:0;flex:1">สินค้า: ควรสั่งเพิ่ม / ของค้าง / ขายดี</h3><select id="dbr"><option value="">ทุกแบรนด์</option>${brands.map(b=>`<option${b==pb?' selected':''}>${esc(b)}</option>`).join('')}</select></div>
+ <h3>ควรสั่งสินค้าเพิ่ม</h3><p class="dnote">ขายได้ใน 90 วันแต่สต๊อกพอขายไม่ถึง 45 วันหรือหมดแล้ว · ขายให้ 3 ร้านขึ้นไปในรอบปี · เรียงตามยอดเงินที่ขายได้ใน 90 วัน · "พอขาย" = สต๊อก ÷ ยอดขายเฉลี่ยต่อวัน (90 วัน)</p>
+ ${dTable(['รหัส','สินค้า','ขาย 30 วัน','ขาย 90 วัน','สต๊อก','พอขาย (วัน)','ร้านที่ซื้อ','ซื้อเข้าล่าสุด'],reo.map(r=>`<tr><td class="l">${esc(r.code)}</td><td class="l nm">${esc(r.name)}</td><td>${dQ(r.qty30)}</td><td>${dQ(r.qty90)}</td><td class="${r.stock<=0?'db':''}">${dQ(r.stock)}</td><td class="${r.cover_days!=null&&r.cover_days<20?'db':'dw'}">${r.cover_days??'—'}</td><td>${r.shops365}</td><td>${dD(r.last_purchase)}</td></tr>`),2)}
+ <h3>ของค้างสต๊อก — ควรจัดโปรระบาย</h3><p class="dnote">มีสต๊อกแต่ไม่ได้ขายเกิน 120 วัน หรือพอขายเกิน 1 ปี · เรียงตามเงินที่จมอยู่ (ราคาทุน)</p>
+ ${dTable(['รหัส','สินค้า','สต๊อก','มูลค่าทุน','ขายในปี','พอขาย (วัน)','ไม่ได้ขาย (วัน)','สถานะ'],promo.map(r=>`<tr><td class="l">${esc(r.code)}</td><td class="l nm">${esc(r.name)}</td><td>${dQ(r.stock)}</td><td>${dN(r.stock_value)}</td><td>${dQ(r.qty365)}</td><td>${r.cover_days??'—'}</td><td class="dw">${r.days_no_sale??'ไม่มีขายใน 2 ปี'}</td><td>${esc(r.status)}</td></tr>`),2)}
+ <h3>สินค้าขายดี 12 เดือนล่าสุด</h3>${dTable(['รหัส','สินค้า','จำนวน','ยอดขาย','กำไร %','จำนวนร้าน','สต๊อก'],top.map(r=>`<tr><td class="l">${esc(r.code)}</td><td class="l nm">${esc(r.name)}</td><td>${dQ(r.qty365)}</td><td>${dN(r.sales365)}</td><td class="${r.gp_pct!=null&&r.gp_pct<15?'db':''}">${r.gp_pct==null?'—':r.gp_pct.toFixed(1)}</td><td>${r.shops365}</td><td class="${r.stock<=0?'db':''}">${dQ(r.stock)}</td></tr>`),2)}
+ <h3>ลูกหนี้: ค้างนานแค่ไหน (นาวาไบค์)</h3><div class="dbox">${K.aging.map((a,i)=>`<div class="dag"><span>${a.l}</span><i style="width:${Math.max(.5,a.v/amx*100)}%" class="${i==0?'b0':i>=3?'br':'b1'}"></i><b>${dS(a.v)}</b></div>`).join('')}</div>
+ ${dTable(['ร้าน','ค้างทั้งหมด','เกิน 1–30','31–60','61–90','เกิน 90 วัน'],D.dealers.filter(r=>r.ar_1_30+r.ar_31_60+r.ar_61_90+r.ar_90p>1).sort((a,b)=>(b.ar_31_60+b.ar_61_90+b.ar_90p*2+b.ar_1_30*.5)-(a.ar_31_60+a.ar_61_90+a.ar_90p*2+a.ar_1_30*.5)).slice(0,20).map(r=>`<tr>${dShop(r)}<td>${dN(r.ar_total)}</td><td>${r.ar_1_30?dN(r.ar_1_30):'—'}</td><td class="${r.ar_31_60?'dw':''}">${r.ar_31_60?dN(r.ar_31_60):'—'}</td><td class="${r.ar_61_90?'db':''}">${r.ar_61_90?dN(r.ar_61_90):'—'}</td><td class="${r.ar_90p?'db':''}">${r.ar_90p?dN(r.ar_90p):'—'}</td></tr>`),1)}
+ <details class="dnote" style="margin-top:14px"><summary>ตัวเลขแต่ละตัวคิดยังไง</summary>ยอดขาย = บิลขายสด (HS) + ใบกำกับ (IV/IS) − ใบลดหนี้ (SR) ที่ไม่ถูกยกเลิก คิดก่อน VAT · กำไรขั้นต้น = ยอดขายก่อน VAT − ต้นทุนตาม Express (ยังไม่หักค่าขนส่ง ค่าแรง ค่าโฆษณา) · เทียบช่วงเดียวกันปีก่อน = 1 ม.ค. ถึงวันที่เดียวกันของปีก่อน · พอขาย = สต๊อกทุกคลัง ÷ (ขาย 90 วัน ÷ 90) · ของค้าง = มีสต๊อกแต่ไม่มีขายเกิน 120 วัน · แบรนด์แยกจากตัวหน้ารหัส (DH = Dahon, RY = RoyalBaby, JAVA/JV = JAVA) · ลูกหนี้นับจากวันครบกำหนดในบิล · อัปเดตจาก Express อัตโนมัติทุกชั่วโมง</details>`;
+ $('dbr').onchange=e=>{DSHB=e.target.value;dashRender()};
+ const tip=$('dtip')||Object.assign(document.body.appendChild(document.createElement('div')),{id:'dtip',className:'dtip',hidden:true});
+ el.querySelectorAll('[data-tip]').forEach(n=>{n.onpointermove=ev=>{tip.textContent=n.dataset.tip;tip.hidden=false;tip.style.left=Math.min(ev.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(ev.clientY-38)+'px'};n.onpointerleave=()=>{tip.hidden=true}});
+}
 </script>
 </body>
 </html>
