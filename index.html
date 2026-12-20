@@ -441,6 +441,16 @@ async function myAct(kind,id){const o=MYL.find(x=>x.id==id);if(!o)return;
 function myKey(){if(DEALER)return DEALER.ck;let k='';try{k=localStorage.getItem('nava_rk')||'';if(!k){k='r'+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('nava_rk',k)}}catch(_){k=''}return k}
 function myHist(){try{return JSON.parse(localStorage.getItem(K('nava_orders'))||'[]')}catch(_){return[]}}
 const OST={'ใหม่':['ได้รับออเดอร์แล้ว · รอเปิดบิล',0],'เปิดบิลแล้ว':['เปิดบิลแล้ว · รอส่งของ',1],'ส่งของแล้ว':['ส่งของแล้ว',2],'ยกเลิก':['ยกเลิกแล้ว',3]};
+// ของที่เปิดบิลจริง เทียบกับที่สั่ง (20 ธ.ค. 2569) — ข้อมูลจากบิลใน Express
+function keyName(k){const [id,i]=String(k).split(':').map(Number),p=P.find(x=>x.id==id);if(!p)return 'สินค้า '+k;const l=p.v&&p.v[i]&&p.v[i][0];return p.name+(l&&l!='มาตรฐาน'?' ('+l+')':'')}
+function billBox(b,esc){const CO={nava:'นาวาไบค์',wan:'หวานรถพับ',ccnv:'CCNV'},n2=x=>Number(x).toLocaleString('th-TH',{maximumFractionDigits:2});
+ const D=(b.docs||[]).filter(d=>!d.wait),C=Object.entries(b.cmp||{});if(!D.length)return '';
+ const miss=C.filter(([k,[q,g]])=>g!=null&&g<q);
+ const rows=C.map(([k,[q,g]])=>`<tr><td>${esc(keyName(k))}</td><td class="n">สั่ง ${n2(q)}</td><td class="n">${g==null?'<span class="na">รอข้อมูลบิล</span>':g>=q?`<span class="ok">✓ ได้ ${n2(g)}</span>`:g>0?`<span class="pt">ได้ ${n2(g)}</span>`:'<span class="no">✗ ไม่ได้ส่ง</span>'}</td></tr>`).join('');
+ const ex=(b.extra||[]).map(x=>`<tr><td>${esc(x[0])}</td><td class="n"></td><td class="n">+ ${n2(x[1])}</td></tr>`).join('');
+ return `<div class="bx${miss.length?' warn':''}"><div class="bh">🧾 ของที่เปิดบิลจริง · ${D.map(d=>`${esc(d.doc)} (${CO[d.src]||d.src}) ฿${n2(d.net)}`).join(' + ')}</div>
+ <div style="margin-bottom:4px">${miss.length?`⚠️ มี ${miss.length} รายการที่ไม่ได้ส่งหรือได้ไม่ครบ (ของอาจหมดตอนจัดของ) · ยอดที่ต้องชำระตามบิลจริง`:'✅ ได้ของครบตามที่สั่ง'}</div>
+ <table>${rows}${ex?`<tr><td colspan="3" style="font-weight:600;padding-top:6px">รายการเพิ่มในบิล</td></tr>${ex}`:''}</table></div>`}
 function moRender(L,note){const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];const dt=ms=>{const d=new Date(ms);return `${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear()+543} · ${d.toTimeString().slice(0,5)}`};
  const esc=x=>String(x??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  let h=`<h2>📋 ออเดอร์ของฉัน</h2><div class="note" style="margin:0">${DEALER?'ร้าน '+DEALER.shop+' · ':''}ออเดอร์ที่ส่งผ่านเว็บ ย้อนหลัง 30 รายการล่าสุด</div>`;
@@ -449,7 +459,7 @@ function moRender(L,note){const TH=['ม.ค.','ก.พ.','มี.ค.','เม.
  h+=L.map(o=>{const st=OST[o.st]||null,k=st?st[1]:-1;return `<div class="it"><div class="h"><span class="id">${esc(o.id)}</span><span class="d">${dt(o.t)}</span></div>
   <div>${o.n||''} ชิ้น · <b>${fmt(o.s??o.sum??0)}</b></div>${o.ship?`<div style="font-size:14px">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}
   ${st?`<span class="st s${k}">${st[0]}</span>${k<3?`<div class="steps"><span class="on">ได้รับออเดอร์</span><span class="${k>=1?'on':''}">เปิดบิล</span><span class="${k>=2?'on':''}">ส่งของ</span></div>`:''}`:'<span class="st s3">เช็กสถานะไม่ได้ตอนนี้</span>'}
-  ${o.items?`<details><summary>ดูรายการสินค้า</summary><pre>${esc(o.items)}</pre></details>`:''}${DEALER&&o.st=='ใหม่'&&o.data?`<div class="acts" style="margin-top:8px"><button class="btn o" data-oedit="${esc(o.id)}" style="padding:7px">✏️ แก้ไขออเดอร์</button><button class="btn o" data-ocancel="${esc(o.id)}" style="padding:7px;color:#e2231a">ยกเลิกออเดอร์</button></div><div class="note" style="margin-top:4px">แก้ไข/ยกเลิกได้จนกว่านาวาไบค์จะเปิดบิล</div>`:''}</div>`}).join('');
+  ${o.bill&&k>=1&&k<3?billBox(o.bill,esc):''}${o.items?`<details><summary>ดูรายการสินค้า${o.bill&&k>=1&&k<3?'ที่สั่ง':''}</summary><pre>${esc(o.items)}</pre></details>`:''}${DEALER&&o.st=='ใหม่'&&o.data?`<div class="acts" style="margin-top:8px"><button class="btn o" data-oedit="${esc(o.id)}" style="padding:7px">✏️ แก้ไขออเดอร์</button><button class="btn o" data-ocancel="${esc(o.id)}" style="padding:7px;color:#e2231a">ยกเลิกออเดอร์</button></div><div class="note" style="margin-top:4px">แก้ไข/ยกเลิกได้จนกว่านาวาไบค์จะเปิดบิล</div>`:''}</div>`}).join('');
  $('mox').innerHTML=h+'<button class="btn g" id="moc" style="margin-top:14px;width:100%">ปิด</button>'}
 let MYL=[],EDIT=null;
 async function openMy(){$('mo').classList.add('on');const loc=myHist();moRender(loc,'กำลังโหลดสถานะล่าสุด…');logv('ดูออเดอร์ของฉัน','');
@@ -688,7 +698,13 @@ async function dsSend(){if(SENDING)return;const L=lines();if(!L.length){smsg('�
 .dbt .bl{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;cursor:pointer}
 .dbt .bl.on{border-color:#008c45;background:#f0faf4}.dbt .bl.pd{opacity:.6;cursor:default;background:#f7f8fa}.dbt .bl input{width:20px;height:20px;flex:none}
 .dbt .bl .m{flex:1;min-width:0}.dbt .bl .doc{font-weight:700;color:#0b2a5b}.dbt .bl .d{font-size:12.5px;color:#5a6270}.dbt .bl .v{font-weight:700;white-space:nowrap}
-.dbt .od{color:#b45309;font-weight:500}.dbt .pdb{display:inline-block;background:#fff1e6;color:#c2410c;border-radius:6px;padding:0 6px;font-size:12px;font-weight:600}
+.dbt .od{color:#b45309;font-weight:500}
+.dbt .vw{border:none;background:none;color:#0b2a5b;text-decoration:underline;font:inherit;font-size:12.5px;padding:0 0 0 6px;cursor:pointer}
+.bit{border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;margin:-4px 0 0;padding:8px 10px;background:#f8fafd;font-size:13px}
+.bit table{width:100%;border-collapse:collapse}.bit td{padding:3px 2px;vertical-align:top}.bit td.n{text-align:right;white-space:nowrap}.bit .tt{font-weight:700;border-top:1px solid var(--line)}
+.bx{margin-top:8px;border:1px solid #cfe3d6;background:#f3faf5;border-radius:10px;padding:8px 10px;font-size:13.5px}.bx.warn{border-color:#f3c38b;background:#fff8ef}
+.bx .bh{font-weight:700;margin-bottom:4px}.bx table{width:100%;border-collapse:collapse}.bx td{padding:3px 2px;vertical-align:top;border-top:1px solid #e7ece9}.bx td.n{text-align:right;white-space:nowrap}
+.bx .ok{color:#008c45;font-weight:600}.bx .no{color:#e2231a;font-weight:600}.bx .pt{color:#c2410c;font-weight:600}.bx .na{color:#5a6270}.dbt .pdb{display:inline-block;background:#fff1e6;color:#c2410c;border-radius:6px;padding:0 6px;font-size:12px;font-weight:600}
 .dbt .ft{position:sticky;bottom:-20px;background:#fff;padding:10px 0 4px;margin-top:8px;border-top:1px solid var(--line)}
 .dbt .tot{font-size:24px;font-weight:700;color:#0b2a5b}.dbt .acc{background:#f0f6ff;border-radius:12px;padding:12px;margin:10px 0;line-height:1.7}
 .dbt .acc .no{font-size:22px;font-weight:700;letter-spacing:1px;color:#0b2a5b}.dbt .cpb{border:1px solid #b8c2d3;background:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer;margin-left:6px}
@@ -729,7 +745,7 @@ function dRender(){const el=$('dbx'),G=DEBT.co[DSRC]||{bills:[]},S=Object.keys(D
  else h+=`<div style="margin-top:10px;font-weight:600">${DCO[DSRC]}</div>`;
  if(DSTEP=='list'){const B=G.bills.slice().sort((a,b)=>(dDate(a.due||a.dt)||0)-(dDate(b.due||b.dt)||0));const free=B.filter(b=>!b.pend);
   h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span>ยอดรวม <b>${dB(dTotal(DSRC))}</b> · ${B.length} บิล</span>${free.length?`<button class="lnk" id="dall">${free.every(b=>DSEL[b.doc])?'ไม่เลือกทั้งหมด':'เลือกทั้งหมด'}</button>`:''}</div>`;
-  const bRow=b=>{const late=b.due?dLate(b.due):0;return `<div class="bl ${b.pend?'pd':DSEL[b.doc]?'on':''}" ${b.pend?'':`data-dbill="${dE(b.doc)}"`}><input type="checkbox" ${DSEL[b.doc]?'checked':''} ${b.pend?'disabled':''} tabindex="-1"><div class="m"><div class="doc">${dE(b.doc)}${b.pend?` <span class="pdb">${dE(b.pend)}</span>`:''}</div><div class="d">วันที่ ${dE(b.dt)}${b.due?` · ครบกำหนด ${dE(b.due)}`:''}${late>0?` <span class="od">ครบกำหนดแล้ว</span>`:''}${!b.due&&b.bal>0&&dLate(b.dt)>=30?` <span class="od">ออกบิล ${dLate(b.dt)} วันแล้ว</span>`:''}${b.bal<0?' <span class="pdb" style="background:#e8f6ee;color:#008c45">ใบลดหนี้/คืนสินค้า</span>':''}${Math.abs(b.amt-b.bal)>0.009&&b.amt?` · ยอดบิล ${dB(b.amt)}`:''}</div></div><div class="v">${dB(b.bal)}</div></div>`};
+  const bRow=b=>{const late=b.due?dLate(b.due):0;return `<div class="bl ${b.pend?'pd':DSEL[b.doc]?'on':''}" ${b.pend?'':`data-dbill="${dE(b.doc)}"`}><input type="checkbox" ${DSEL[b.doc]?'checked':''} ${b.pend?'disabled':''} tabindex="-1"><div class="m"><div class="doc">${dE(b.doc)}<button class="vw" data-dview="${dE(b.doc)}">${DOPEN[DSRC+b.doc]?'ซ่อนรายการ':'ดูรายการ'}</button>${b.pend?` <span class="pdb">${dE(b.pend)}</span>`:''}</div><div class="d">วันที่ ${dE(b.dt)}${b.due?` · ครบกำหนด ${dE(b.due)}`:''}${late>0?` <span class="od">ครบกำหนดแล้ว</span>`:''}${!b.due&&b.bal>0&&dLate(b.dt)>=30?` <span class="od">ออกบิล ${dLate(b.dt)} วันแล้ว</span>`:''}${b.bal<0?' <span class="pdb" style="background:#e8f6ee;color:#008c45">ใบลดหนี้/คืนสินค้า</span>':''}${Math.abs(b.amt-b.bal)>0.009&&b.amt?` · ยอดบิล ${dB(b.amt)}`:''}</div></div><div class="v">${dB(b.bal)}</div></div>${DOPEN[DSRC+b.doc]?dItems(b.doc):''}`};
   if(DSPLIT.includes(String(DEBT.shop).toUpperCase())&&new Set(B.map(b=>b.c)).size>1){const G2={};B.forEach(b=>(G2[b.c]=G2[b.c]||[]).push(b));Object.keys(G2).sort().forEach(c=>{const L=G2[c],fr=L.filter(b=>!b.pend);h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:6px 10px;background:#eef3fb;border-radius:8px"><span>รหัสลูกค้า <b>${dE(c)}</b> · ยอด <b>${dB(L.reduce((a,b)=>a+b.bal,0))}</b> · ${L.length} บิล</span>${fr.length?`<button class="lnk" data-dgrp="${dE(c)}">${fr.every(b=>DSEL[b.doc])?'ไม่เลือก':'เลือกทั้งหมด'}</button>`:''}</div>`+L.map(bRow).join('')})}
   else h+=B.map(bRow).join('');
   const L=dSel(),t=L.reduce((a,b)=>a+b.bal,0);
@@ -754,6 +770,14 @@ function dRender(){const el=$('dbx'),G=DEBT.co[DSRC]||{bills:[]},S=Object.keys(D
  el.innerHTML=h;
  {const q=$('ppq');if(q&&DSTEP=='pay'){const fb=()=>{q.innerHTML=`<span style="font-size:13px">สแกนแล้วใส่ยอดเอง</span><br><img src="${q.dataset.fb}" alt="QR">`};ppDraw('ppq',q.dataset.pp).then(()=>{if(q.dataset.fail)fb()})}}
  if(DSTEP=='pay'&&DSRC!='wan'&&(G.pay||{}).qr&&!DQR[DSRC])fetch(LOGURL+'?a=payqr&s='+DSRC+'&k='+DEALER.ck).then(r=>r.json()).then(r=>{if(r.ok){DQR[DSRC]=r.img;if(DSTEP=='pay')dRender()}else{const q=$('dqr');if(q)q.textContent='โหลด QR ไม่สำเร็จ'}}).catch(()=>{const q=$('dqr');if(q)q.textContent='โหลด QR ไม่สำเร็จ'})}
+// รายการสินค้าในบิล (20 ธ.ค. 2569)
+let DOPEN={},DBILL={};
+function dItems(doc){const x=DBILL[DSRC+doc];if(!x)return '<div class="bit">กำลังโหลดรายการ…</div>';if(x.err)return `<div class="bit">${x.err=='notfound'?'ยังไม่มีรายการสินค้าของบิลนี้ (บิลเก่าหรือเพิ่งเปิด ลองใหม่ภายหลัง)':'โหลดรายการไม่สำเร็จ ลองใหม่อีกครั้ง'}</div>`;
+ if(x.noit||!x.it.length)return '<div class="bit">ไม่มีรายละเอียดสินค้าของบิลนี้ในระบบ (บิลเก่า) · สอบถามนาวาไบค์ทาง LINE ได้</div>';
+ const n2=v=>Number(v).toLocaleString('th-TH',{maximumFractionDigits:2});
+ return `<div class="bit"><table>${x.it.map(r=>`<tr><td>${dE(r[0])}</td><td class="n">${n2(r[1])} × ${n2(r[2])}${r[3]?' −'+dE(r[3]):''}</td><td class="n">${dB(r[4])}</td></tr>`).join('')}<tr class="tt"><td>ยอดบิล (รวม VAT)</td><td></td><td class="n">${dB(x.net)}</td></tr></table></div>`}
+async function dView(doc){const k=DSRC+doc;DOPEN[k]=!DOPEN[k];dRender();if(!DOPEN[k]||(DBILL[k]&&!DBILL[k].err))return;
+ try{const r=await fetch(LOGURL+'?a=bill&k='+DEALER.ck+'&s='+DSRC+'&d='+encodeURIComponent(doc)).then(x=>x.json());DBILL[k]=r.ok?r.bill:{err:r.err||'x'};logv('ดูรายการในบิล',doc)}catch(_){DBILL[k]={err:'x'}}if(DOPEN[k])dRender()}
 function dHist(){const P=(DEBT.pays||[]);if(!P.length)return'';return `<details style="margin-top:12px"><summary style="cursor:pointer;color:#0b2a5b;font-size:14px">ประวัติการแจ้งโอน (${P.length})</summary>${P.map(p=>`<div style="font-size:13px;border-top:1px solid var(--line);padding:6px 0">${dE(p.id)} · ${DCO[p.src]} · ${dB(p.amt)} · <b style="color:${p.st=='ตรวจแล้ว'?'#008c45':p.st=='ไม่ถูกต้อง'?'#e2231a':'#c2410c'}">${p.st=='ตรวจแล้ว'?'ยอดเข้าแล้ว':p.st=='ไม่ถูกต้อง'?'ไม่ถูกต้อง · ติดต่อนาวาไบค์':'รอตรวจ'}</b><br><span style="color:#5a6270">${new Date(p.t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})} · บิล ${p.docs.map(dE).join(', ')}</span></div>`).join('')}</details>`}
 function dShrink(f){return new Promise(res=>{if(!/^image\/(jpe?g|png|webp)$/.test(f.type)||f.size<900e3){const fr=new FileReader();fr.onload=()=>res({name:f.name,mime:f.type||'application/octet-stream',b64:String(fr.result).split(',')[1]});fr.readAsDataURL(f);return}
  const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,1800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res({name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:'image/jpeg',b64:c.toDataURL('image/jpeg',.85).split(',')[1]})};img.onerror=()=>{URL.revokeObjectURL(u);const fr=new FileReader();fr.onload=()=>res({name:f.name,mime:f.type,b64:String(fr.result).split(',')[1]});fr.readAsDataURL(f)};img.src=u})}
@@ -768,6 +792,7 @@ async function dSend(){if(DSEND)return;const er=$('derr'),f=$('dslip').files[0],
 document.addEventListener('click',e=>{const t=e.target;if(t.id=='dbo'){debtOpen();return}
  if(!$('dbt').contains(t))return;if(t.id=='dbt'||t.id=='dbc'){$('dbt').classList.remove('on');return}
  const sb=t.closest('[data-dsrc]');if(sb){DSRC=sb.dataset.dsrc;DSEL={};DSTEP='list';dRender();return}
+ const vw=t.closest('[data-dview]');if(vw){dView(vw.dataset.dview);return}
  const bl=t.closest('[data-dbill]');if(bl){const d=bl.dataset.dbill;DSEL[d]=!DSEL[d];dRender();return}
  const gb=t.closest('[data-dgrp]');if(gb){const L=((DEBT.co[DSRC]||{}).bills||[]).filter(b=>b.c==gb.dataset.dgrp&&!b.pend),all=L.every(b=>DSEL[b.doc]);L.forEach(b=>{DSEL[b.doc]=!all});dRender();return}
  if(t.id=='dall'){const free=((DEBT.co[DSRC]||{}).bills||[]).filter(b=>!b.pend),all=free.every(b=>DSEL[b.doc]);DSEL={};if(!all)free.forEach(b=>DSEL[b.doc]=true);dRender();return}
