@@ -209,6 +209,32 @@ main{max-width:none;margin:0;padding:14px 0}
 }
 @media(min-width:1000px){.stick .gtabs{display:none!important}}
 .promo{background:#fff4e5;color:#b45309;border:1px dashed #f59e0b;border-radius:8px;padding:6px 9px;font-size:13px;font-weight:600;margin:6px 0 2px;line-height:1.35}.promo small{font-weight:500;color:#92400e}
+#ss{position:fixed;inset:0;z-index:25;background:#eef1f5;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;font-size:16px;line-height:1.5}
+#ss.on{display:block}#ss *{min-width:0}
+#ss .sh{background:#fff;border-top:8px solid var(--green);padding:12px 16px 14px;position:sticky;top:0;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+#ss .sh>div,#ss .sm{max-width:1080px;margin:0 auto}
+#ss .sh h1{font-size:22px;margin:4px 0 0;line-height:1.2}#ss .sh p{margin:2px 0 0;color:var(--muted);font-size:14px}
+#ss .sx{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;min-height:44px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
+#ss .sm{padding:14px 12px 48px;display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#ss section{background:#fff;border-radius:16px;padding:18px}#ss .full{grid-column:1/-1}
+#ss h2{font-size:20px;margin:0;line-height:1.2}#ss .s{color:var(--muted);font-size:14px;margin:2px 0 12px}
+#ss .k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}#ss .k b{display:block;font-size:clamp(28px,6vw,44px);line-height:1.1;font-weight:700}#ss .k p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+#ss .up,#ss .dn{white-space:nowrap;font-weight:600}#ss .up{color:var(--green)}#ss .dn{color:var(--red)}
+#ss .bar{position:relative;height:16px;border-radius:99px;background:#e6eaf0;margin:14px 0 30px}#ss .bar i{display:block;height:100%;border-radius:99px;background:var(--green)}#ss .bar span{position:absolute;top:20px;transform:translateX(-50%);font-size:13px;color:var(--muted);white-space:nowrap}#ss .bar u{position:absolute;top:-4px;height:24px;width:2px;background:var(--navy)}
+#ss .go{background:#fff7e6;color:#b45309;border-radius:10px;padding:10px 12px;font-weight:500}#ss .go.ok{background:#e8f6ee;color:#00703a}
+#ss .r{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+#ss .r img,#ss .r .no{width:56px;height:56px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff}#ss .r .no{display:grid;place-items:center;font-size:13px;color:var(--muted);background:#f4f6fa;text-align:center}
+#ss .r b{font-weight:600;line-height:1.3;display:block}#ss .r small{font-size:14px;color:var(--muted);display:block}#ss .r small em{font-style:normal;color:#b45309;font-weight:600}
+#ss .st0{color:var(--red)}#ss .st1{color:#b45309}#ss .st2{color:var(--green)}
+#ss .add{border:0;background:var(--green);color:#fff;border-radius:10px;min-height:44px;padding:0 14px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}#ss .add.on{background:#e8f6ee;color:#00703a}#ss .add.x{background:#fff;border:1px solid var(--navy);color:var(--navy)}
+#ss .n{text-align:right;white-space:nowrap}#ss .n b{font-size:20px}
+#ss .tb{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center}#ss .tb button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:0 18px;font:inherit;cursor:pointer}#ss .tb button[aria-pressed=true]{background:var(--navy);color:#fff}#ss .so{font-size:15px}#ss .so span{color:var(--muted)}#ss .so button[aria-pressed=true]{background:var(--green);border-color:var(--green)}
+#ss details{border-top:1px solid var(--line)}#ss summary{cursor:pointer;padding:12px 0;font-weight:600}
+#ss .ch{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:190px}#ss .ch div{display:flex;align-items:flex-end;justify-content:center;gap:2px;border-bottom:1px solid var(--navy);cursor:pointer}#ss .ch i{width:44%;max-width:18px;border-radius:3px 3px 0 0;background:var(--green);min-height:1px}#ss .ch i.l{background:#c3cad6}
+#ss .mx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:13px;color:var(--muted);text-align:center;margin-top:4px}#ss .lg2{display:flex;gap:16px;font-size:14px;margin:6px 0;flex-wrap:wrap}#ss .lg2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}#ss #sstip{font-size:14px;min-height:42px;margin-bottom:6px}
+#ss .b{margin:10px 0;font-size:15px}#ss .b div{display:flex;justify-content:space-between;gap:8px}#ss .b i{display:block;height:10px;border-radius:99px;background:var(--navy);margin-top:3px}
+#ss .em{background:#f4f6fa;border-radius:10px;padding:14px;color:var(--muted);margin:0}
+@media(max-width:760px){#ss .sm{grid-template-columns:minmax(0,1fr);padding:10px 10px 40px;gap:10px}#ss section{padding:16px 14px}#ss .k{gap:18px 12px}#ss .due .r{grid-template-columns:56px minmax(0,1fr)}#ss .due .r>:nth-child(3){grid-column:2;justify-self:start}#ss .bar span:last-child{transform:translateX(-80%)}#ss .mx span:nth-child(even){visibility:hidden}}
 </style>
 </head>
 <body>
@@ -268,6 +294,7 @@ main{max-width:none;margin:0;padding:14px 0}
 <div class="lg mo" id="mo"><div class="bx" id="mox"></div></div>
 <script>(function(){const L=()=>document.querySelectorAll('.lg');const f=()=>{const on=[...L()].some(e=>e.classList.contains('on'));if(on){document.body.dataset.lgl=1;document.body.style.overflow='hidden'}else if(document.body.dataset.lgl){delete document.body.dataset.lgl;document.body.style.overflow=''}};const o=new MutationObserver(f);const go=()=>L().forEach(e=>o.observe(e,{attributes:true,attributeFilter:['class']}));document.readyState=='loading'?document.addEventListener('DOMContentLoaded',go):go()})()</script>
 <div class="lg rb" id="rb"><div class="bx" id="rbx"></div></div>
+<div id="ss" role="dialog" aria-label="ร้านของฉัน"><div class="sh"><div style="display:flex;gap:12px;align-items:center;justify-content:space-between"><div><h1>📊 ร้านของฉัน <span id="ssnm"></span></h1><p id="ssas"></p></div><button class="sx" id="ssx">← กลับไปสั่งของ</button></div></div><div class="sm" id="ssm"></div></div>
 <div class="lg" id="lg"><div class="bx"><h2>🔑 สำหรับร้านค้าตัวแทน</h2><div class="note" style="margin-top:0">ใส่รหัสร้านที่ได้รับจากนาวาไบค์ เพื่อดูราคาส่งและสั่งสินค้าแบบร้านค้า (ใส่ครั้งเดียว เครื่องนี้จะจำไว้)</div><input id="code" autocomplete="off" placeholder="รหัสร้าน" aria-label="รหัสร้าน"><div class="msg" id="lmsg"></div><div class="acts"><button class="btn g" id="lgo" style="background:var(--green)">เข้าสู่ระบบ</button><button class="btn o" id="lx">ยกเลิก</button></div></div></div>
 <div class="viewer" id="viewer"><button class="vx" id="vx" aria-label="ปิด">✕</button><div class="vtitle" id="vtitle"></div><div class="track" id="track"></div><button class="vnav vp" id="vp" aria-label="ก่อนหน้า">‹</button><button class="vnav vn" id="vn" aria-label="ถัดไป">›</button><div class="vcount" id="vcount"></div></div>
 <script>
@@ -527,7 +554,7 @@ async function unlock(code){code=normc(code);if(!code)return false;
    applyPriv();loadWait();return true}
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
-function logout(){save();DEALER=null;window.DEBT=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
+function logout(){if(window.ssReset)ssReset();save();DEALER=null;window.DEBT=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
 const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
 $('sbtn').onclick=()=>{const st=$('stick');st.classList.toggle('sopen');if(st.classList.contains('sopen'))setTimeout(()=>$('q').focus(),30);else if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'))}};
@@ -539,7 +566,7 @@ let PPOP=false;
 function promoPop(){if(!DEALER||PPOP)return;const d12=d12On();const A=(d12?[{name:'🔥 12.12 จักรยาน DAHON 2 คัน ลด 1,200 บาท',txt:'วันนี้วันเดียว (ถึง 23:59 น.) · สั่งครบ 2 คัน รุ่นไหนก็ได้ ยกเว้น Ageless และ SUV · ร้านละ 1 สิทธิ์ · หักส่วนลดให้อัตโนมัติ',brand:'จักรยาน DAHON'}]:[]).concat(PROMOS.filter(promoOn));if(!A.length)return;const k=K(d12?'nava_promo_seen1212':'nava_promo_seen');let last=0;try{last=+localStorage.getItem(k)||0}catch(_){}if(Date.now()-last<(d12?864e5:7*864e5))return;PPOP=true;try{localStorage.setItem(k,Date.now())}catch(_){}
  $('mox').innerHTML=`<h2>${d12?'🔥 โปร 12.12 วันนี้วันเดียว!':'🎁 โปรโมชั่นเดือนนี้'}</h2><div class="note" style="margin:0">สำหรับร้าน ${DEALER.shop}</div>`+A.map((o,i)=>`<div class="it"><div style="font-weight:700;color:#b45309">${o.name}</div><div style="font-size:14px;margin-top:2px">${o.txt}</div><button class="btn o" data-pgo="${i}" style="margin-top:8px;width:100%;padding:8px">ดูสินค้าในโปรนี้</button></div>`).join('')+'<button class="btn g" id="moc" style="margin-top:14px;width:100%">ปิด</button>';$('mo').classList.add('on');
  $('mox').querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{const o=A[+b.dataset.pgo];$('mo').classList.remove('on');curBrand=o.brand;curCat='ทั้งหมด';$('q').value=o.q||'';render();window.scrollTo(0,0)});logv('เห็นป๊อปอัปโปร','')}
-function acctUI(){const my=(DEALER||myHist().length)?'<button class="rbtn" id="myo">📋 ออเดอร์ของฉัน</button>':'';$('acct').innerHTML=DEALER?`<span class="who">✅ ร้าน ${DEALER.shop} · เห็นราคาส่ง</span>${window.PRE?'<button class="rbtn pbtn" id="preo">📅 จองรถล็อตใหม่</button>':''}${DEALER.r?'<button class="rbtn" id="rbo">🎯 ยอด rebate</button>':''}${my}<button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">🔑 ร้านค้าตัวแทน ใส่รหัสดูราคาส่ง</button>${my}`}
+function acctUI(){const my=(DEALER||myHist().length)?'<button class="rbtn" id="myo">📋 ออเดอร์ของฉัน</button>':'';$('acct').innerHTML=DEALER?`<span class="who">✅ ร้าน ${DEALER.shop} · เห็นราคาส่ง</span>${window.PRE?'<button class="rbtn pbtn" id="preo">📅 จองรถล็อตใหม่</button>':''}<button class="rbtn" id="sso">📊 ร้านของฉัน</button>${DEALER.r?'<button class="rbtn" id="rbo">🎯 ยอด rebate</button>':''}${my}<button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">🔑 ร้านค้าตัวแทน ใส่รหัสดูราคาส่ง</button>${my}`}
 document.addEventListener('click',e=>{if(e.target.id=='lin'){$('lg').classList.add('on');$('lmsg').textContent='';setTimeout(()=>$('code').focus(),50)}
  if(e.target.id=='lout'){logout()} if(e.target.id=='lx'||e.target.id=='lg')$('lg').classList.remove('on');
  if(e.target.id=='myo'||e.target.id=='mylink'){e.preventDefault();if(e.target.id=='mylink')$('sheet').classList.remove('on');openMy()}
@@ -550,13 +577,13 @@ document.addEventListener('click',e=>{if(e.target.id=='lin'){$('lg').classList.a
  if(e.target.id=='rbo'){$('rbx').innerHTML=rebHTML()+'<button class="btn g" id="rbc" style="margin-top:12px;width:100%">ปิด</button>';$('rb').classList.add('on');logv('ดู rebate','')}
  if(e.target.id=='rbc'||e.target.id=='rb')$('rb').classList.remove('on')});
 async function doLogin(){$('lmsg').style.color='#5a6270';$('lmsg').textContent='กำลังตรวจสอบ…';
- if(await unlock($('code').value)){save0();load();save();logv('เข้าสู่ระบบ','');pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit();$('lg').classList.remove('on');$('code').value='';modeUI();render()}
+ if(await unlock($('code').value)){save0();load();save();logv('เข้าสู่ระบบ','');pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit();if(window.ssInit)ssInit();$('lg').classList.remove('on');$('code').value='';modeUI();render()}
  else{$('lmsg').style.color='#e2231a';$('lmsg').textContent='รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง หรือติดต่อนาวาไบค์'}}
 $('lgo').onclick=doLogin;$('code').addEventListener('keydown',e=>{if(e.key=='Enter')doLogin()});
 async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-]+)/);
  if(m){c=m[1];history.replaceState(null,'',location.pathname+location.search)}
  if(!c){try{c=sessionStorage.getItem('nava_code')}catch(_){}}
- if(c&&await unlock(c)){load();save();pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}}
+ if(c&&await unlock(c)){load();save();pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit();if(window.ssInit)ssInit()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}}
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render()}
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();modeUI();
 fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();fetch(LOGURL+'?a=stock').then(r=>r.json()).then(applyStock).catch(()=>{});return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
@@ -803,5 +830,105 @@ new MutationObserver(()=>{if(DEBT&&DEALER&&!$('dbo'))debtBtn()}).observe($('acct
 if(DEALER&&!DEBT)debtInit();
 </script>
 <script>function setHH(){var h=document.querySelector('.stick');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}addEventListener('resize',setHH);addEventListener('load',setHH);new ResizeObserver(setHH).observe(document.querySelector('.stick'));setHH();</script>
+<script>
+// ===== ร้านของฉัน: สถิติร้านจาก Express (20 ธ.ค. 2569) =====
+(function(){
+const BIKE_RE=/^(DH\d|RY\d|RYB?-?XCOOL|FIKA|BICECO|JAVA|STD|SS-|SUN-|CRU|GIOS|DRH|MINI-|BSIDE|NUTSU|FUNXT|MINT)/;
+const BRL=[[/^DH\d/,'จักรยาน DAHON'],[/^DHO/,'อุปกรณ์ DAHON'],[/^RY/,'RoyalBaby'],[/^JAVA/,'JAVA'],[/^FIKA/,'FIKA'],[/^BICECO/,'BICECO'],[/^LP-/,'Litepro'],[/^GPRO/,'G-PRO ONE'],[/^OG/,'ONEGOO'],[/^TUBE/,'ยางใน'],[/^TIRE/,'ยางนอก'],[/^GIP/,'Gipsy'],[/^(DDL|DL-)/,'DDL'],[/^(SS-|SUN-)/,'Sunpeed'],[/^STD/,'Strider']];
+const brandOf=c=>(BRL.find(b=>b[0].test(c))||[0,'อื่นๆ'])[1];
+const pd=s=>Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8)),DAY=864e5;
+const med=a=>{const b=[...a].sort((x,y)=>x-y),n=b.length;return n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2};
+const sumM=(m,a,b)=>{let t=0;for(const k in m)if(k>=a&&k<=b)t+=m[k];return t};
+function shift(today,mo){let y=+today.slice(0,4),m=+today.slice(4,6)-1+mo,d=+today.slice(6);y+=Math.floor(m/12);m=(m%12+12)%12;d=Math.min(d,new Date(Date.UTC(y,m+1,0)).getUTCDate());const p=n=>String(n).padStart(2,'0');return[`${y}${p(m+1)}01`,`${y}${p(m+1)}${p(d)}`]}
+function calc(S,today,rev){
+ const r={},c=shift(today,0),p=shift(today,-1),l=shift(today,-12),y=today.slice(0,4),ly=String(y-1);r.c=c;r.p=p;r.l=l;
+ r.mtd=sumM(S.m,...c);r.pm=sumM(S.m,...p);r.lm=sumM(S.m,...l);
+ r.ytd=sumM(S.m,y+'0101',today);r.lytd=sumM(S.m,ly+'0101',ly+today.slice(4));
+ r.mon=[];for(let i=-11;i<=0;i++){const a=shift(y+today.slice(4,6)+'01',i)[0].slice(0,6),b=(a.slice(0,4)-1)+a.slice(4);r.mon.push({k:a,v:sumM(S.m,a+'01',a+'31'),lv:sumM(S.m,b+'01',b+'31')})}
+ r.mon[11].lv=r.lm;
+ const G={};
+ for(const [src,code,name,ds,amt] of S.it){if(/ค่า|เคลม|แถม/.test(name))continue;const vk=rev[code]||null,w=vk?vk.split(':')[0]:null,k=w||code,g=G[k]||(G[k]={k,w,code,name,src,ds:{},amt:0,vs:{},bike:BIKE_RE.test(code)||/^จักรยาน/.test(name),brand:brandOf(code)});g.amt+=amt;let q=0;for(const d in ds){g.ds[d]=(g.ds[d]||0)+ds[d];q+=ds[d]}if(vk)g.vs[vk]=(g.vs[vk]||0)+q}
+ r.items=Object.values(G).map(g=>{const D=Object.keys(g.ds).filter(d=>g.ds[d]>0).sort();g.q=Object.values(g.ds).reduce((a,b)=>a+b,0);g.last=D[D.length-1]||'';
+  const B=[];for(const d of D){const z=B[B.length-1];if(z&&pd(d)-z.e<=3*DAY){z.e=pd(d);z.q+=g.ds[d]}else B.push({t:pd(d),e:pd(d),q:g.ds[d]})}
+  g.n=B.length;g.since=g.last?Math.round((pd(today)-pd(g.last))/DAY):null;
+  if(B.length>=3){g.gap=Math.round(med(B.slice(1).map((b,i)=>(b.t-B[i].t)/DAY)));g.usual=Math.max(1,Math.round(med(B.map(b=>b.q))))}
+  return g}).filter(g=>g.q>0);
+ const br={};for(const g of r.items)br[g.brand]=(br[g.brand]||0)+g.amt;r.brands=Object.entries(br).sort((a,b)=>b[1]-a[1]);
+ r.top=r.items.filter(g=>g.amt>0).sort((a,b)=>b.amt-a.amt);r.topq=[...r.top].sort((a,b)=>b.q-a.q||b.amt-a.amt);
+ r.due=r.items.filter(g=>!g.bike&&g.gap>=7&&g.since>=g.gap&&g.since<=Math.max(g.gap*3,60)).sort((a,b)=>b.n-a.n||b.since/b.gap-a.since/a.gap);
+ r.soon=r.items.filter(g=>!g.bike&&g.gap>=14&&g.since>=g.gap*.75&&g.since<g.gap).sort((a,b)=>b.n-a.n);
+ r.gone=r.items.filter(g=>!g.bike&&g.gap>=7&&g.since>Math.max(g.gap*3,60)).sort((a,b)=>b.n-a.n);
+ return r}
+const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const n0=v=>Math.round(v).toLocaleString('en-US'),B=v=>(v<0?'−':'')+'฿'+n0(Math.abs(v)),E=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const dt=s=>`${+s.slice(6)} ${MO[+s.slice(4,6)-1]} ${String(+s.slice(0,4)+543).slice(2)}`;
+const rg=a=>`${+a[0].slice(6)}–${+a[1].slice(6)} ${MO[+a[0].slice(4,6)-1]}`;
+const pct=(v,b)=>`<span class="${v>=b?'up':'dn'}">${v>=b?'▲ +':'▼ −'}${(x=>x<10&&x>0?x.toFixed(1):n0(x))(Math.abs(v-b)/b*100)}%</span>`;
+const cmp=(v,b,l)=>b<=0?`${l} ไม่มียอด`:`${l} ${B(b)} ${pct(v,b)}`;
+let SD=null,REV=null,R=null,TD='',bike=true,byQ=false,busy=null;
+const q=id=>document.getElementById(id);
+async function load(){
+ if(!DEALER||!DEALER.ck)return null;
+ if(SD&&Date.now()-SD.t<10*60e3)return SD;
+ const r=await fetch(LOGURL+'?a=shopstat&k='+DEALER.ck).then(x=>x.json());
+ if(!r||!r.ok)throw new Error(r&&r.err||'x');
+ SD={t:Date.now(),at:r.at,d:r.d};
+ // rebate: ใช้ยอดสดจาก Express แทนค่าที่ฝังไว้ (เฉพาะร้านที่เห็นปุ่ม rebate อยู่แล้ว)
+ if(DEALER.r&&r.d&&r.d.rb&&/^\d{8}$/.test(r.at)){DEALER.r={p:r.d.rb.p,t:r.d.rb.t,d:`${r.at.slice(0,4)}-${r.at.slice(4,6)}-${r.at.slice(6,8)}`}}
+ return SD}
+async function rev(){
+ if(REV)return REV;const c=await fetch('codemap.json').then(r=>r.json());REV={};
+ for(const k in c.m)for(const code of c.m[k])REV[code]=k;return REV}
+// สินค้าบนเว็บ: เลือกสีที่ร้านซื้อบ่อยสุดและมีของ
+function web(g){
+ if(!g.w)return null;const p=P.find(x=>x.id==g.w);if(!p||!p.v)return null;
+ const vs=Object.entries(g.vs).sort((a,b)=>b[1]-a[1]).map(a=>a[0]),ok=vs.find(k=>{const i=+k.split(':')[1];return p.v[i]&&p.v[i][1]>0});
+ const vk=ok||vs[0],i=+vk.split(':')[1],v=p.v[i];if(!v)return null;
+ const lab=v[0]&&v[0]!='มาตรฐาน'&&p.v.length>1?` (${v[0]})`:'';
+ return{p,vk,st:v[1],lab,n:sname(p.name)+lab,img:p.img||''}}
+const ST=['หมด','เหลือน้อย','มีสินค้า'];
+function row(g,k){const w=web(g),s=w?(w.st<=0?0:stTxt(w.p,w.st)=='เหลือน้อย'?1:2):0;
+ const pic=w&&w.img?`<img src="${w.img}" alt="" loading="lazy">`:'<span class="no">ไม่มีรูป</span>',nm=w?w.n:g.name;
+ let act='<small>ยังไม่มีในหน้าสั่งของ</small>';
+ if(w){const n=Math.max(1,Math.min(g.usual||1,w.st));
+  act=w.st>0?`<button class="add${(cart[w.vk]||0)?' on':''}" data-sa="${w.vk}" data-n="${n}">${(cart[w.vk]||0)?'✓ ใส่ตะกร้าแล้ว':'ใส่ตะกร้า '+n}</button>`:(WAIT.has(w.vk)?'<button class="add on" disabled>✓ จะแจ้งเมื่อมีของ</button>':`<button class="add x" data-sn="${w.vk}">แจ้งเมื่อมีของ</button>`)}
+ return `<div class="r">${pic}<div><b>${E(nm)}</b><small>ปกติซื้อทุก ${g.gap} วัน ${k=='soon'?`ครั้งล่าสุด ${g.since} วันก่อน`:`<em>ตอนนี้ ${g.since} วันแล้ว</em>`}</small><small>เคยซื้อครั้งละประมาณ ${g.usual} ชิ้น ซื้อมาแล้ว ${g.n} ครั้ง ${w?`<span class="st${s}">${ST[s]}</span>`:''}</small></div>${act}</div>`}
+function reb(){
+ if(!DEALER.r)return'';const o=rebNow();if(!o)return'';const t=o.t,a=rebAt(t),mx=REB[0].min*1.1,pc=v=>Math.min(100,v/mx*100),days=Math.max(0,Math.ceil((o.P.end-new Date())/864e5));
+ return `<section class="full"><h2>🎯 ยอด rebate จักรยาน DAHON</h2><p class="s">รอบ ${o.P.label} เหลืออีก ${days} วัน · นับยอดรวม VAT หักคืนสินค้าแล้ว ไม่นับ DAHON SUV</p><b style="font-size:30px">${B(t)}</b><div class="bar"><i style="width:${pc(t)}%"></i>${REB.slice().reverse().map(x=>`<u style="left:${pc(x.min)}%"></u><span style="left:${pc(x.min)}%">${x.min/1e5} แสน ได้ ${x.pct}%</span>`).join('')}</div><div class="go ${a.next?'':'ok'}">${a.hit?`ตอนนี้ได้ ${a.hit.pct}% ประมาณ ${B(Math.round(t*a.hit.pct/100))}`:''}${a.next?`${a.hit?' · ':''}สั่งอีก ${B(a.need)} จะได้ ${a.next.pct}%`:' · ถึงขั้นสูงสุดแล้ว 🎉'}</div></section>`}
+function top(){const u=bike?'คัน':'ชิ้น',L=(byQ?R.topq:R.top).filter(g=>g.bike==bike).slice(0,10);
+ q('sstop').innerHTML=L.map((g,i)=>{const w=web(g),pic=w&&w.img?`<img src="${w.img}" alt="" loading="lazy">`:'<span class="no">ไม่มีรูป</span>';return `<div class="r">${pic}<div><b>${i+1}. ${E(w?w.n:g.name)}</b><small>ซื้อ ${g.n} ครั้ง ล่าสุด ${dt(g.last)}</small></div><div class="n"><b>${byQ?n0(g.q)+' '+u:B(g.amt)}</b><small>${byQ?B(g.amt):n0(g.q)+' '+u}</small></div></div>`}).join('')||'<p class="em">ยังไม่มีรายการใน 12 เดือนนี้</p>';
+ for(const [id,on] of [['sst1',bike],['sst2',!bike],['sso1',!byQ],['sso2',byQ]])q(id).setAttribute('aria-pressed',on)}
+function tip(i){const m=R.mon[i],cur=i==11;q('sstip').innerHTML=`<b>${MO[+m.k.slice(4)-1]} ${+m.k.slice(0,4)+543}${cur?` (ถึงวันที่ ${+TD.slice(6)})`:''} ${B(m.v)}</b><br><span style="color:var(--muted)">ปีก่อน${cur?` (${rg(R.l)})`:''} ${m.lv<=0?'ไม่มียอด':B(m.lv)+' '+pct(m.v,m.lv)}</span>`}
+function draw(){
+ const S=SD.d,T=TD=SD.at;q('ssnm').textContent=DEALER.shop;q('ssas').textContent=`ยอดซื้อจากนาวาไบค์และหวานรถพับ ยอดรวม VAT หักคืนสินค้าแล้ว ข้อมูลถึง ${dt(T)}`;
+ const M=q('ssm');
+ if(!S||!S.m||!Object.keys(S.m).length){M.innerHTML='<section class="full"><p class="em">ยังไม่มีข้อมูลการซื้อของร้านนี้ใน 12 เดือนที่ผ่านมา</p></section>';return}
+ R=calc(S,T,REV);
+ const mx=Math.max(1,...R.mon.flatMap(m=>[m.v,m.lv||0])),t=R.brands.filter(b=>b[1]>0),sum=t.reduce((a,b)=>a+b[1],0);let L=t.filter(b=>b[0]!='อื่นๆ').slice(0,6);const rest=sum-L.reduce((a,b)=>a+b[1],0);if(rest>1)L.push(['แบรนด์อื่น',rest]);const bm=Math.max(1,...L.map(b=>b[1]));
+ const pn=MO[+R.p[0].slice(4,6)-1];
+ M.innerHTML=`<section class="full k"><div>เดือนนี้ (${rg(R.c)})<b>${B(R.mtd)}</b><p>${cmp(R.mtd,R.pm,rg(R.p))}</p><p>${cmp(R.mtd,R.lm,rg(R.l)+' ปีก่อน')}</p></div><div>ปีนี้ (ม.ค. ถึงวันนี้)<b>${B(R.ytd)}</b><p>${cmp(R.ytd,R.lytd,'ช่วงเดียวกันปีก่อน')}</p></div></section>`
+ +reb()
+ +`<section class="full due"><h2>ถึงรอบเติมของ</h2><p class="s">ดูจากระยะห่างที่ร้านเคยซื้อในรอบ 12 เดือน ไม่รวมจักรยาน ลองเช็กของในร้านก่อนสั่ง</p>${R.due.slice(0,15).map(g=>row(g)).join('')||'<p class="em">ตอนนี้ยังไม่มีสินค้าที่ถึงรอบเติม</p>'}${R.soon.length?`<details><summary>ใกล้ถึงรอบ ${Math.min(8,R.soon.length)} รายการ</summary>${R.soon.slice(0,8).map(g=>row(g,'soon')).join('')}</details>`:''}${R.gone.length?`<details${R.due.length?'':' open'}><summary>เคยซื้อประจำ แต่ไม่ได้ซื้อนานแล้ว ${Math.min(12,R.gone.length)} รายการ</summary>${R.gone.slice(0,12).map(g=>row(g)).join('')}</details>`:''}</section>`
+ +`<section><h2>ยอดซื้อ 12 เดือน</h2><div class="lg2"><span><i style="background:var(--green)"></i>12 เดือนล่าสุด</span><span><i style="background:#c3cad6"></i>ช่วงเดียวกันปีก่อน</span></div><div id="sstip" aria-live="polite"></div><div class="ch" id="ssch">${R.mon.map((m,i)=>`<div data-si="${i}"><i class="l" style="height:${Math.max(0,m.lv||0)/mx*100}%"></i><i style="height:${Math.max(0,m.v)/mx*100}%"></i></div>`).join('')}</div><div class="mx">${R.mon.map(m=>`<span>${MO[+m.k.slice(4)-1]}</span>`).join('')}</div></section>`
+ +`<section><h2>ซื้อแบรนด์ไหนมากสุด</h2><p class="s">ยอดรวม VAT 12 เดือนล่าสุด</p>${L.map(b=>`<div class="b"><div><span>${E(b[0])}</span><span>${B(b[1])} (${Math.round(b[1]/sum*100)}%)</span></div><i style="width:${b[1]/bm*100}%"></i></div>`).join('')}</section>`
+ +`<section class="full"><h2>สินค้าที่ร้านซื้อมากสุด</h2><p class="s">12 เดือนล่าสุด ยอดเงินรวม VAT</p><div class="tb"><button id="sst1" aria-pressed="true">จักรยาน</button><button id="sst2" aria-pressed="false">อะไหล่และอุปกรณ์</button></div><div class="tb so"><span>เรียงตาม</span><button id="sso1" aria-pressed="true">ยอดเงิน</button><button id="sso2" aria-pressed="false">จำนวน</button></div><div id="sstop"></div></section>`;
+ tip(11);top()}
+async function open(){
+ if(!DEALER)return;const o=q('ss');o.classList.add('on');document.body.style.overflow='hidden';o.scrollTop=0;q('ssnm').textContent=DEALER.shop;
+ if(!SD)q('ssm').innerHTML='<section class="full"><p class="em">กำลังโหลดข้อมูล…</p></section>';
+ try{await Promise.all([load(),rev()]);draw();logv('ดูร้านของฉัน','')}catch(e){q('ssm').innerHTML='<section class="full"><p class="em">โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง หรือติดต่อนาวาไบค์</p></section>'}}
+function close(){q('ss').classList.remove('on');document.body.style.overflow=''}
+window.ssOpen=open;window.ssClose=close;window.ssInit=()=>{SD=null;load().then(()=>{if(typeof acctUI=='function')acctUI()}).catch(()=>{})};window.ssReset=()=>{SD=null;close()};
+document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+ if(t.id=='sso'){open();return}if(t.id=='ssx'){close();return}
+ const a=t.closest('[data-sa]');if(a){const k=a.dataset.sa,n=+a.dataset.n;setQty(k,(cart[k]||0)+n);render();a.classList.add('on');a.textContent='✓ ใส่ตะกร้าแล้ว';logv('ร้านของฉัน ใส่ตะกร้า',keyName(k));return}
+ const nb=t.closest('[data-sn]');if(nb){ntf(nb.dataset.sn);nb.className='add on';nb.disabled=true;nb.textContent='✓ จะแจ้งเมื่อมีของ';return}
+ const c=t.closest('[data-si]');if(c&&R)tip(+c.dataset.si);
+ if(t.id=='sst1'||t.id=='sst2'){bike=t.id=='sst1';top()}if(t.id=='sso1'||t.id=='sso2'){byQ=t.id=='sso2';top()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&q('ss').classList.contains('on'))close()});
+document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('[data-si]');if(c&&R)tip(+c.dataset.si)});
+})();
+</script>
 </body>
 </html>
