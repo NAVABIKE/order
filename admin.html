@@ -138,6 +138,8 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .ptb tr.z td{color:#9aa3af}.ptb tr.ov td{background:#fff4f3}.ptb td.bad{color:var(--red);font-weight:700}.ptb .tag{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
 .ptb tr.sub td{border-top:0;text-align:left;padding-top:0;padding-bottom:10px}.ptb .ps{display:inline-block;background:var(--bg);border-radius:8px;padding:3px 8px;margin:3px 4px 0 0;font-size:13px}
 .ptb .ps input{width:52px;font:inherit;padding:2px 4px;border:1px solid var(--line);border-radius:6px;text-align:center}.ptb .ps input.need{border-color:var(--red);background:#fff4f3}
+.bil{font-size:13.5px;margin:6px 0 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lnkb{border:none;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:0}
+.bilp{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#f8fafd;font-size:13.5px;margin:4px 0}.bilp .bc{display:block;padding:5px 0;border-top:1px solid var(--line);cursor:pointer}.bilp .bc.used{opacity:.55}
 .anote{background:#fff8db;border:1px solid #f3d36b;border-radius:8px;padding:7px 9px;font-size:14px;position:relative}.anote .anh{font-size:12px;color:#8a6d1a;font-weight:600;margin-bottom:2px;padding-right:40px}.anote .ant{white-space:pre-wrap;color:#3b2f05}.anote .anedit{position:absolute;top:5px;right:6px;border:0;background:none;color:#8a6d1a;font:inherit;font-size:12px;cursor:pointer}.anote textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #e6c65a;border-radius:6px;padding:6px;margin-top:4px}.anote .anb{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.anote .anb .btn{padding:6px 14px;font-size:14px}.anbtn{border-color:#e6c65a!important;color:#8a6d1a!important}
 .b-ds{background:#fff1d6;color:#b45309}.dsx{background:#fff7e6;border:1px solid #f5c26b;border-radius:8px;padding:7px 9px;font-size:14px;display:flex;flex-direction:column;gap:6px}.dsx .dsh{color:#92400e}.lblb{align-self:flex-start;border:0;background:#f59e0b;color:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.lblb:disabled{opacity:.6}
 </style>
@@ -404,11 +406,15 @@ function renderOrders(){if(ME&&ME.role=='pick')return renderPick();if(!$('list')
   <div class="sum">${fmt(o.sum)} <span class="t" style="font-weight:400">· ${o.n} ชิ้น</span></div>
   ${o.type=='ส่งแทน'||o.ds?dsHtml(o):''}<pre>${esc(o.items)}</pre>${o.ship?`<div class="ship">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}
   ${canShip()?`<button class="shipb" data-ship="${esc(o.id)}">🚚 ${o.ship?'แก้ค่าขนส่ง':'เพิ่มค่าขนส่ง'}</button>`:''}
-  ${anoteHtml(o)}
+  ${anoteHtml(o)}${billHtml(o)}
   <div class="st">${STS.map((s,i)=>`<button class="k${i} ${o.st==s?'on':''}" data-id="${esc(o.id)}" data-s="${s}" ${BUSY[o.id]?'disabled':''}>${s}</button>`).join('')}<button class="cp" data-cp="${esc(o.id)}" title="คัดลอก">📋</button></div>
   ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}</div>`}).join('')+'</div>';
  $('list').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSt(b.dataset.id,b.dataset.s));
  $('list').querySelectorAll('[data-ship]').forEach(b=>b.onclick=()=>setShip(b.dataset.ship));
+ $('list').querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>billOpen(b.dataset.bill));
+ $('list').querySelectorAll('[data-bck]').forEach(c=>c.onchange=()=>{BSEL[c.dataset.bck]=c.checked});
+ $('list').querySelectorAll('[data-bsave]').forEach(b=>b.onclick=()=>billSave(b.dataset.bsave,b));
+ $('list').querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>{BOPEN=null;renderOrders()});
  $('list').querySelectorAll('[data-lbl]').forEach(b=>b.onclick=()=>getLabel(b,b.dataset.lbl,b.dataset.fid));
  $('list').querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{ANED=b.dataset.an;renderOrders();const t=document.querySelector('[data-ant]');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}});
  $('list').querySelectorAll('[data-anx]').forEach(b=>b.onclick=()=>{ANED=null;renderOrders()});
@@ -433,8 +439,27 @@ async function setShip(id){const o=O.find(x=>x.id==id);if(!o)return;const v=prom
  const old=o.ship;o.ship=n;BUSY[id]=1;renderOrders();try{const r=await api({op:'ship',id,ship:n});if(!r.ok)throw 0}catch(e){o.ship=old;alert('บันทึกค่าขนส่งไม่สำเร็จ ลองใหม่อีกครั้ง')}delete BUSY[id];renderOrders()}
 async function setSt(id,s){const o=O.find(x=>x.id==id);if(!o||o.st==s)return;if(s=='ยกเลิก'&&!confirm(`ยกเลิกออเดอร์ ${id} ?`))return;
  const old=o.st;o.st=s;o.su=Date.now();BUSY[id]=1;renderOrders();
- try{const r=await api({op:'status',id,st:s});if(!r.ok)throw 0}catch(e){o.st=old;alert('บันทึกสถานะไม่สำเร็จ ลองใหม่อีกครั้ง')}
- delete BUSY[id];renderOrders()}
+ let ok=false;try{const r=await api({op:'status',id,st:s});if(!r.ok)throw 0;ok=true}catch(e){o.st=old;alert('บันทึกสถานะไม่สำเร็จ ลองใหม่อีกครั้ง')}
+ delete BUSY[id];renderOrders();if(ok&&s=='เปิดบิลแล้ว'&&canBill()&&!o.bz)billOpen(id)}
+// ---------- ผูกออเดอร์กับบิล Express (20 ธ.ค. 2569) — ให้ร้านเห็นของที่เปิดบิลจริง ----------
+const BCO={nava:'นาวาไบค์',wan:'หวานรถพับ',ccnv:'CCNV'};let BOPEN=null,BSUG=null,BSEL={};
+function canBill(){return ME&&['all','admin','acct'].includes(ME.role)}
+const bDt=d=>d&&d.length==8?`${+d.slice(6)}/${+d.slice(4,6)}/${(+d.slice(0,4)+543)%100}`:'';
+function billHtml(o){if(!canBill())return '';const L=(o.bz||'').split(/\s+/).filter(Boolean);
+ let h=`<div class="bil">${L.length?`🧾 บิล Express: <b>${L.map(x=>esc(x.split(':')[1])+' ('+(BCO[x.split(':')[0]]||'')+')').join(', ')}</b>${o.bzby?` <span class="t">· ${esc(o.bzby)}</span>`:''}`:(o.st=='เปิดบิลแล้ว'||o.st=='ส่งของแล้ว'?'<span style="color:#b45309">🧾 ยังไม่ได้ผูกบิล Express</span>':'')}
+  ${o.st!='ใหม่'&&o.st!='ยกเลิก'?`<button class="lnkb" data-bill="${esc(o.id)}">${L.length?'แก้ไข':'เลือกบิล'}</button>`:''}</div>`;
+ if(BOPEN==o.id)h+=billPanel(o);return h}
+function billPanel(o){if(!BSUG)return '<div class="bilp">กำลังหาบิล…</div>';if(BSUG.err)return `<div class="bilp err">${esc(BSUG.err)}</div>`;
+ const C=BSUG.cands||[];
+ return `<div class="bilp"><div class="t" style="margin-bottom:6px">บิล Express ของร้าน ${esc(o.code||o.shop)} ที่เปิดช่วงวันสั่ง · เลือกบิลของออเดอร์นี้ (ได้หลายใบถ้าแยกบริษัท)${BSUG.upd?' · ข้อมูล '+esc(String(BSUG.upd).replace('อัปเดต ','')):''}</div>
+  ${C.length?C.map(c=>{const k=c.src+':'+c.doc;return `<label class="bc${c.used?' used':''}"><input type="checkbox" data-bck="${k}" ${BSEL[k]?'checked':''} ${c.used?'disabled':''}> <b>${esc(c.doc)}</b> ${BCO[c.src]} · ${bDt(c.dt)} · ${fmt(c.net)} · ${c.n} รายการ${c.ov?` · <span class="up">ตรงกับออเดอร์ ${c.ov} รายการ</span>`:''}${c.used?` · <span class="dn">ผูกกับ ${esc(c.used)} แล้ว</span>`:''}</label>`}).join('')
+   :'<div class="empty" style="padding:10px">ยังไม่พบบิลของร้านนี้ในข้อมูล Express · ข้อมูลอัปเดตทุกชั่วโมง ระบบจะจับคู่ให้เองเมื่อเจอบิลที่ตรงกับออเดอร์</div>'}
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-bsave="${esc(o.id)}" style="padding:6px 12px">บันทึก</button><button class="btn o" data-bx="1" style="padding:6px 12px">ปิด</button></div></div>`}
+async function billOpen(id){if(BOPEN==id){BOPEN=null;renderOrders();return}BOPEN=id;BSUG=null;BSEL={};renderOrders();
+ try{const r=await api({op:'billsug',id});if(!r.ok)throw new Error(r.msg||'');BSUG=r;(r.z||'').split(/\s+/).filter(Boolean).forEach(k=>BSEL[k]=1)}catch(e){BSUG={err:'โหลดไม่สำเร็จ '+(e.message||'')}}if(BOPEN==id)renderOrders()}
+async function billSave(id,b){b.disabled=true;b.textContent='กำลังบันทึก…';const docs=Object.keys(BSEL).filter(k=>BSEL[k]);
+ try{const r=await api({op:'billlink',id,docs});if(!r.ok)throw new Error(r.msg||'');const o=O.find(x=>x.id==id);if(o){o.bz=r.z;o.bzby=r.z?(ME.role=='admin'?'แอดมิน':'คุณ'+ME.name):''}BOPEN=null;renderOrders()}
+ catch(e){alert('บันทึกไม่สำเร็จ '+(e.message||''));b.disabled=false;b.textContent='บันทึก'}}
 
 // ---------- จัดส่งของ (คุณมึด / คุณเน) — เพิ่ม 11 ธ.ค. 2569 ----------
 // เห็นเฉพาะ เปิดบิลแล้ว (กดส่งได้) และ ส่งของแล้ว (ดูอย่างเดียว)
