@@ -256,6 +256,8 @@ function bellRender(first){const p=$('bellp');if(!p)return;const seen=bellSeen()
 // ---------- แจ้งเมื่อของเข้า · ตะกร้าค้าง · ร้านที่เงียบไป (12 ธ.ค. 2569) ----------
 let WD=null,GD=null,GDAYS=30;
 const vlab=x=>esc(x.name)+(x.lab&&x.lab!='มาตรฐาน'?' ('+esc(x.lab)+')':'');
+// ลิงก์ส่วนตัวของร้าน (รหัสร้านมาจาก Apps Script codes: เฉพาะคนที่ล็อกอินหลังร้าน) — 21 ธ.ค. 2569
+const shopLink=(D,s)=>{const n=x=>String(x||'').replace(/^ร้าน\s*/,'').toUpperCase().replace(/[^A-Z0-9ก-๙]/g,''),C=(D&&D.codes)||{},k=Object.keys(C).find(x=>n(x)==n(s));return 'https://order.navabike.com/'+(k?'#k='+C[k]:'')};
 async function cpText(b,t){try{await navigator.clipboard.writeText(t);b.textContent='✅ คัดลอกแล้ว'}catch(_){b.textContent='คัดลอกไม่ได้'}}
 function waitView(){$('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">🔔 ร้านที่กดแจ้งเมื่อมีของ</b><button class="btn o" id="wrf">🔄 รีเฟรช</button><span class="upd" id="wupd"></span></div><div id="wlist"><div class="empty">กำลังโหลด…</div></div>`;$('wrf').onclick=wLoad;wLoad()}
 async function wLoad(){try{const r=await api({op:'waitlist'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
@@ -277,7 +279,7 @@ function wRender(){const el=$('wlist');if(!el||!WD)return;const S=WD.stock||{},W
  if(done.length)h+=`<details style="margin-top:14px"><summary>แจ้งร้านแล้ว ${done.length} รายการ (60 วันล่าสุด)</summary>${done.map(x=>`<div class="upd" style="padding:3px 0">ร้าน ${esc(x.s)} · ${vlab(x)} · ${esc(x.by)}</div>`).join('')}</details>`;
  el.innerHTML=h;
  el.querySelectorAll('[data-wcopy]').forEach(b=>b.onclick=()=>{const s=b.dataset.wcopy,L=by[s]||[];
-  cpText(b,`สวัสดีครับ ร้าน ${s}\nสินค้าที่แจ้งไว้เข้าแล้วครับ\n${L.map(x=>'• '+x.name+(x.lab&&x.lab!='มาตรฐาน'?' ('+x.lab+')':'')).join('\n')}\nสั่งได้ที่ลิงก์ร้านเดิมเลยครับ https://order.navabike.com`)});
+  cpText(b,`สวัสดีครับ ร้าน ${s}\nสินค้าที่แจ้งไว้เข้าแล้วครับ\n${L.map(x=>'• '+x.name+(x.lab&&x.lab!='มาตรฐาน'?' ('+x.lab+')':'')).join('\n')}\nกดสั่งได้ที่ลิงก์ของร้านเลยครับ (มีราคาส่ง)\n${shopLink(WD,s)}`)});
  el.querySelectorAll('[data-wdone]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='กำลังบันทึก…';
   try{const r=await api({op:'waitdone',rows:b.dataset.wdone.split(',').map(Number)});if(!r.ok)throw 0;wLoad()}catch(_){b.disabled=false;b.textContent='บันทึกไม่สำเร็จ ลองใหม่'}})}
 
@@ -304,9 +306,9 @@ function gRender(){const el=$('glist');if(!el||!GD)return;const now=Date.now(),D
  el.innerHTML=h;
  el.querySelectorAll('#gdays button').forEach(b=>b.onclick=()=>{GDAYS=+b.dataset.d;gRender()});
  el.querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{const c=C[+b.dataset.gc];
-  cpText(b,`สวัสดีครับ ร้าน ${c.s}\nเห็นว่ายังมีสินค้าค้างในตะกร้าอยู่ ${c.n} ชิ้น (ยอด ${fmt(c.sum)}) ครับ\nถ้าพร้อมสั่ง กดส่งออเดอร์ในเว็บได้เลย หรือมีอะไรสอบถามทักมาได้ครับ`)});
+  cpText(b,`สวัสดีครับ ร้าน ${c.s}\nเห็นว่ายังมีสินค้าค้างในตะกร้าอยู่ ${c.n} ชิ้น (ยอด ${fmt(c.sum)}) ครับ\nถ้าพร้อมสั่ง กดส่งออเดอร์ในเว็บได้เลยครับ\n${shopLink(GD,c.s)}\nมีอะไรสอบถามทักมาได้ครับ`)});
  el.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>{const s=Q[+b.dataset.gq];
-  cpText(b,`สวัสดีครับ ร้าน ${s.s}\nช่วงนี้มีสินค้าเข้าใหม่และโปรโมชั่นครับ ดูราคาส่งได้ที่ลิงก์ร้านเดิมเลยครับ https://order.navabike.com\nต้องการอะไรเพิ่มทักมาได้เลยครับ`)})}
+  cpText(b,`สวัสดีครับ ร้าน ${s.s}\nช่วงนี้มีสินค้าเข้าใหม่และโปรโมชั่นครับ ดูราคาส่งได้ที่ลิงก์ของร้านเลยครับ\n${shopLink(GD,s.s)}\nต้องการอะไรเพิ่มทักมาได้เลยครับ`)})}
 
 // ---------- จองรถล็อตใหม่ (10 ธ.ค. 2569) ----------
 let PD=null,PA={},PTAB='item';
