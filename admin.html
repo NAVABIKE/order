@@ -173,6 +173,23 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .phc .ac{display:flex;gap:6px;padding:0 10px 10px}
 .phc .ac .btn{flex:1;padding:9px 8px;font-size:14px}
 .phc .ac .del{flex:0 0 auto;background:#fff;color:#c0392b;border:1px solid #e9b8b2}
+.pdl{display:flex;flex-direction:column;gap:8px}
+.pdr{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:#fff}
+.pdr:hover{border-color:var(--navy)}.pdr img,.pdr .ni{width:56px;height:56px;object-fit:contain;border-radius:8px;background:#f3f5f9;flex:0 0 56px}
+.pdr .t{flex:1;min-width:0}.pdr .t b{display:block;font-size:14px}.pdr .t small{color:#6b7587;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdr .ed{font-size:12px;background:#fff4d6;color:#8a5a00;border-radius:8px;padding:2px 6px;margin-left:4px}
+.pde{display:flex;flex-direction:column;gap:12px}.pde label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--navy)}
+.pde input,.pde textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-weight:400;color:#1b2333}
+.pde textarea{min-height:110px;resize:vertical}.pde .base{font-weight:400;color:#8a94a6;font-size:12px}
+.pdv{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:flex-start}
+.pdv .im{width:76px;height:76px;flex:0 0 76px;border-radius:10px;background:#f3f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.pdv .im img{width:100%;height:100%;object-fit:contain}.pdv .im .none{font-size:11px;color:#8a94a6;text-align:center}
+.pdv .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.pdv .hd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pdv .st{font-size:12px;border-radius:8px;padding:2px 7px;background:#e8f6ee;color:#0a7a3e}.pdv .st.out{background:#fdecea;color:#c0392b}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;align-items:center;gap:4px;background:#eef2f8;border-radius:16px;padding:4px 6px 4px 10px;font-size:13px;font-family:ui-monospace,monospace}
+.chip button{border:0;background:none;color:#c0392b;font-size:15px;cursor:pointer;padding:0 4px}
+.chip .i{font-family:inherit;font-size:11px;color:#6b7587}.addc{display:flex;gap:6px}.addc input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;text-transform:uppercase}
+.pdsave{position:sticky;bottom:0;background:#fff;padding:10px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
 </style>
 </head>
 <body>
@@ -220,16 +237,16 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 
 // ---------- shell ----------
 let TAB='';
-const TABS_S={photo:'รูปสินค้า',dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง'};
-const TABS={photo:'📷 รูปสินค้า',dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
-function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','pre','stock','act','wait','grow','dash','photo']:r=='all'?['reqs','orders','pay','pre','stock','act','wait','grow','dash','photo']:r=='acct'?['reqs','orders','pay','pre','stock']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs','photo']:['reqs']}
+const TABS_S={prod:'สินค้า',photo:'รูปสินค้า',dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง'};
+const TABS={prod:'🛠️ แก้ไขสินค้า',photo:'📷 รูปสินค้า',dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
+function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','pre','stock','act','wait','grow','dash','prod','photo']:r=='all'?['reqs','orders','pay','pre','stock','act','wait','grow','dash','prod','photo']:r=='acct'?['reqs','orders','pay','pre','stock','prod','photo']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs','prod','photo']:['reqs']}
 function main(){const T=myTabs();if(!T.includes(TAB))TAB=T.includes('orders')?'orders':T[0];
  $('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์ <span class="me">· คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1>${bellSrc().length?'<button id="bell" class="bell" title="การแจ้งเตือน">🔔<b id="belln" hidden></b></button>':''}<button id="out">ออกจากระบบ</button></header><div id="bellp" class="bellp" hidden></div>
  <div class="tabs">${T.length>1?T.map(t=>{const m=TABS[t].match(/^(\S+)\s+(.*)$/)||['',TABS[t],''];return `<button data-t="${t}"><span class="te">${m[1]}</span> <span class="lf">${m[2]}</span><span class="ls">${TABS_S[t]||m[2]}</span></button>`}).join(''):''}</div><div class="wrap" id="wrap"></div>`;
  $('out').onclick=()=>{try{sessionStorage.removeItem('nava_admin');localStorage.removeItem('nava_staff')}catch(_){}PW=null;SU=null;ME=null;clearInterval(TIMER);clearInterval(RTIMER);clearInterval(BTIMER);document.title='หลังร้าน นาวาไบค์';loginView()};
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});show();bellInit();
  if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000)}}
-function show(){document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t==TAB);});TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():TAB=='photo'?photoView():reqsView()}
+function show(){document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t==TAB);});TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():TAB=='photo'?photoView():TAB=='prod'?prodView():reqsView()}
 
 
 // ---------- กระดิ่งแจ้งเตือน (20 ธ.ค. 2569) ----------
@@ -316,12 +333,78 @@ function phCard(x){const u=PHL[x.k],p=x.p,miss=x.main?!x.cur:x.miss;
 function phResize(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{const M=1200,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};
  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
-function phPick(k){const fi=$('phfile');fi.value='';fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;
+function phPick(k,after){const fi=$('phfile');fi.value='';fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;
  const x=phItems().find(i=>i.k==k);if(!x)return;const b=document.querySelector(`[data-up="${k}"]`);if(b){b.disabled=true;b.textContent='กำลังอัปโหลด…'}
  try{const d=await phResize(f);const r=await api({op:'phup',k,name:x.p.name,label:x.lab,data:d});if(!r||!r.ok)throw new Error(r&&r.msg||'อัปโหลดไม่สำเร็จ');
-  PHL[k]={url:r.url,by:ME.role=='admin'?'แอดมิน':'คุณ'+ME.name,t:Date.now()};phRender()}
+  PHL[k]={url:r.url,by:ME.role=='admin'?'แอดมิน':'คุณ'+ME.name,t:Date.now()};after?after():phRender()}
  catch(e){alert((e&&e.message)||'อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง');if(b){b.disabled=false;b.textContent=PHL[k]?'🔄 เปลี่ยนรูป':'📷 เพิ่มรูป'}}};fi.click()}
 async function phDel(k){if(!confirm('ลบรูปนี้ออกจากหน้าเว็บ?'))return;try{const r=await api({op:'phdel',k});if(!r||!r.ok)throw 0;delete PHL[k];phRender()}catch(_){alert('ลบไม่สำเร็จ ลองใหม่')}}
+// ---------- 🛠️ แก้ไขสินค้า (22 ธ.ค. 2569) ----------
+// ค่าที่แก้เก็บที่ Apps Script แท็บ "แก้ไขสินค้า" (ทับ all.json + codemap.json) · หน้าเว็บใช้ ?a=prod · สต๊อกใช้รหัสที่แก้ในรอบซิงก์ถัดไป
+let PDO=null,PDCM=null,PDST=null,PDB='',PDQ='',PDID=null,PDE=null,PDCK={};
+function cmMerge(cm,A){cm.m=cm.m||{};cm.w=cm.w||{};for(const id in A||{}){const o=A[id];if(o.codes)for(const j in o.codes){const cs=o.codes[j]||[];if(cs.length)cm.m[id+':'+j]=cs;else delete cm.m[id+':'+j]}if(o.w)for(const c in o.w)cm.w[c]=o.w[c]}return cm}
+async function prodView(){$('wrap').innerHTML='<div class="empty">กำลังโหลดสินค้า…</div>';
+ try{if(!PHP)PHP=await (await fetch('all.json?t='+Date.now())).json();
+  const [o,cm,st,ph]=await Promise.all([api({op:'pedlist'}),fetch('codemap.json?t='+Date.now()).then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{}})),api({op:'phlist'}).catch(()=>null)]);
+  if(!o||!o.ok)throw 0;PDO=o.prods||{};PDCM=cmMerge(cm,PDO);PDST=st&&st.s||{};if(ph&&ph.ok)PHL=ph.photos||{}}
+ catch(_){$('wrap').innerHTML='<div class="empty">โหลดไม่สำเร็จ <button class="btn o" id="pdre">ลองใหม่</button></div>';$('pdre').onclick=prodView;return}
+ PDID!=null?pdEdit(PDID):pdList();phGal()}
+const pdV=(p,f)=>{const o=PDO[p.id]||{};return o[f]!==undefined&&o[f]!==null?o[f]:p[f]};
+function pdImg(p,j){const u=PHL[p.id+':'+(j==null?'m':j)];if(u)return u.url;if(j==null)return p.img||'';const x=(p.vimg||[])[j];if(x===0)return p.img||'';if(x==null)return '';return PHG&&PHG[p.id]?PHG[p.id][x-1]||'':''}
+function pdList(){PDID=null;const brands=[...new Set(PHP.map(p=>p.brand))];
+ let L=PHP;if(PDB)L=L.filter(p=>p.brand==PDB);if(PDQ){const q=PDQ.toLowerCase();L=L.filter(p=>(pdV(p,'name')+' '+pdV(p,'sub')+' '+(p.v||[]).map((v,j)=>v[0]+' '+(PDCM.m[p.id+':'+j]||[]).join(' ')).join(' ')).toLowerCase().includes(q))}
+ $('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">🛠️ แก้ไขสินค้า</b><span class="upd">ชื่อ · สเปก · รายละเอียด · ราคาปลีก · รหัส Express · รูป</span></div>
+ <div class="phbar"><select id="pdb"><option value="">ทุกแบรนด์ (${PHP.length})</option>${brands.map(b=>`<option ${b==PDB?'selected':''}>${esc(b)}</option>`).join('')}</select><input id="pdq" placeholder="ค้นหาชื่อ / สี / รหัส Express" value="${esc(PDQ)}" style="flex:1;min-width:180px"></div>
+ <div class="pdl">${L.map(p=>{const vs=p.v||[],nc=vs.filter((v,j)=>(PDCM.m[p.id+':'+j]||[]).length).length,img=pdImg(p);
+  return `<div class="pdr" data-pid="${p.id}">${img?`<img src="${img}" alt="" loading="lazy">`:'<div class="ni"></div>'}<div class="t"><b>${esc(pdV(p,'name'))}${PDO[p.id]?'<span class="ed">แก้แล้ว</span>':''}</b><small>${esc(p.brand)} · #${p.id} · ${vs.length} สี/แบบ · ผูกรหัส ${nc}/${vs.length}${pdV(p,'retail')?' · ฿'+Number(pdV(p,'retail')).toLocaleString():''}</small></div><span style="color:var(--navy)">›</span></div>`}).join('')||'<div class="empty">ไม่พบสินค้า</div>'}</div>`;
+ $('pdb').onchange=e=>{PDB=e.target.value;pdList()};
+ $('pdq').oninput=e=>{PDQ=e.target.value;clearTimeout(pdList.t);pdList.t=setTimeout(()=>{pdList();const q=$('pdq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},350)};
+ document.querySelectorAll('.pdr').forEach(r=>r.onclick=()=>{PDE=null;PDCK={};pdEdit(+r.dataset.pid)})}
+function pdEdit(id){const p=PHP.find(x=>x.id==id);if(!p)return pdList();PDID=id;window.scrollTo(0,0);
+ if(!PDE)PDE={name:pdV(p,'name'),sub:pdV(p,'sub')||'',desc:pdV(p,'desc')||'',retail:pdV(p,'retail')??'',codes:Object.fromEntries((p.v||[]).map((v,j)=>[j,[...(PDCM.m[id+':'+j]||[])]]))};
+ const vs=p.v||[],multi=vs.length>1;
+ const vrow=(v,j)=>{const cs=PDE.codes[j]||[],q=PDST[id+':'+j],img=pdImg(p,multi?j:null),k=multi?id+':'+j:id+':m';
+  return `<div class="pdv"><div class="im">${img?`<img src="${img}" alt="">`:'<span class="none">ยังไม่มีรูป</span>'}</div><div class="bd">
+  <div class="hd"><b>${esc(v[0])}</b>${q==null?'':`<span class="st ${q>0?'':'out'}">สต๊อกบนเว็บ ${q}</span>`}<button class="btn o" data-up="${k}" style="padding:5px 10px;font-size:13px;margin-left:auto">📷 ${img?'เปลี่ยนรูป':'เพิ่มรูป'}</button></div>
+  <div class="chips">${cs.map((c,i)=>{const ck=PDCK[c];return `<span class="chip">${esc(c)}${ck?` <span class="i">${ck.co?esc((ck.co=='wan'?'หวานรถพับ':'นาวาไบค์')+' · '+(ck.q||0)+' ชิ้น · '+(ck.name||'')):'❗ ไม่พบใน Express'}</span>`:''}<button data-rm="${j}:${i}" title="เอาออก">×</button></span>`}).join('')||'<span class="base">ยังไม่ผูกรหัส Express (สต๊อกไม่อัปเดตอัตโนมัติ)</span>'}</div>
+  <div class="addc"><input data-add="${j}" placeholder="เพิ่มรหัส Express เช่น DH26-K9-BK"><button class="btn o" data-addb="${j}" style="padding:6px 12px">+ ผูกรหัส</button></div></div></div>`};
+ const bs=(f,lab)=>p[f]!=null&&String(pdV(p,f)??'')!==String(p[f]??'')?`<span class="base">เดิม: ${esc(f=='retail'?'฿'+Number(p[f]).toLocaleString():p[f])}</span>`:'';
+ $('wrap').innerHTML=`<div class="bar"><button class="btn o" id="pdback">‹ กลับ</button><b style="font-size:16px">#${p.id} · ${esc(p.brand)}</b><span class="upd">${esc(p.cat||'')}</span></div>
+ <div class="pde">
+  ${multi?`<div class="pdv"><div class="im">${pdImg(p)?`<img src="${pdImg(p)}" alt="">`:'<span class="none">ยังไม่มีรูป</span>'}</div><div class="bd"><b>รูปหลักของสินค้า</b><span class="base">รูปแรกที่ลูกค้าเห็นบนการ์ดสินค้า</span><div><button class="btn o" data-up="${p.id}:m" style="padding:5px 10px;font-size:13px">📷 ${pdImg(p)?'เปลี่ยนรูป':'เพิ่มรูป'}</button></div></div></div>`:''}
+  <label>ชื่อสินค้า<input id="pdn" value="${esc(PDE.name)}" maxlength="120">${bs('name')}</label>
+  <label>บรรทัดสเปกใต้ชื่อ<input id="pds" value="${esc(PDE.sub)}" maxlength="200">${bs('sub')}</label>
+  <label>ราคาปลีก (บาท)<input id="pdr" type="number" inputmode="numeric" min="0" value="${esc(PDE.retail)}">${bs('retail')}<span class="base">ราคาส่งร้านค้าไม่เปลี่ยนตาม · ถ้าจะแก้ราคาส่งบอกคุณอาทิตย์/Claude</span></label>
+  <label>รายละเอียดสินค้า (ลูกค้ากด "ดูรายละเอียด" บนหน้าเว็บ)<textarea id="pdd" maxlength="4000" placeholder="เช่น วัสดุ น้ำหนัก ขนาดที่ใส่ได้ รุ่นที่ใช้ได้ วิธีติดตั้ง">${esc(PDE.desc)}</textarea></label>
+  <b style="color:var(--navy)">${multi?'สี / แบบ · รหัส Express · รูป':'รหัส Express · รูป'}</b>
+  ${vs.map(vrow).join('')}
+  <div class="pdsave"><button class="btn" id="pdsv">💾 บันทึก</button><span class="upd" id="pdmsg">${PDO[id]?'สินค้านี้มีค่าที่แก้ไว้แล้ว':''}</span></div>
+ </div><input type="file" id="phfile" accept="image/*" hidden>`;
+ const keep=()=>{PDE.name=$('pdn').value;PDE.sub=$('pds').value;PDE.retail=$('pdr').value;PDE.desc=$('pdd').value};
+ $('pdback').onclick=()=>{PDE=null;pdList()};
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{keep();const [j,i]=b.dataset.rm.split(':');PDE.codes[j].splice(+i,1);pdEdit(id)});
+ const add=async j=>{keep();const inp=document.querySelector(`[data-add="${j}"]`),c=inp.value.trim().toUpperCase().replace(/\s+/g,'');if(!c)return;
+  if(!/^[A-Z0-9][A-Z0-9\-\/\.]{1,39}$/.test(c)){alert('รหัสไม่ถูกต้อง');return}
+  const own=Object.keys(PDCM.m).find(k=>k!=id+':'+j&&(PDCM.m[k]||[]).includes(c));
+  if(own&&!confirm('รหัส '+c+' ผูกกับสินค้าอื่นอยู่แล้ว (#'+own.split(':')[0]+') ผูกซ้ำที่นี่ด้วยไหม?'))return;
+  (PDE.codes[j]=PDE.codes[j]||[]);if(!PDE.codes[j].includes(c))PDE.codes[j].push(c);pdEdit(id);
+  try{const r=await api({op:'pedcheck',codes:[c]});if(r&&r.ok){PDCK[c]=r.codes[c]||{};if(PDID==id)pdEdit(id)}}catch(_){}};
+ document.querySelectorAll('[data-addb]').forEach(b=>b.onclick=()=>add(b.dataset.addb));
+ document.querySelectorAll('[data-add]').forEach(i=>i.onkeydown=e=>{if(e.key=='Enter')add(i.dataset.add)});
+ document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{keep();phPick(b.dataset.up,()=>pdEdit(id))});
+ const unk=[...new Set(Object.values(PDE.codes).flat())].filter(c=>!PDCK[c]);
+ if(unk.length)api({op:'pedcheck',codes:unk}).then(r=>{if(r&&r.ok){unk.forEach(c=>PDCK[c]=r.codes[c]||{});if(PDID==id)pdEdit(id)}}).catch(()=>{});
+ $('pdsv').onclick=async()=>{keep();const set={},o=PDO[id]||{};
+  const fld=(f,v,base)=>{const cur=o[f]!==undefined?o[f]:base;if(String(v)===String(cur??''))return;set[f]=String(v)===String(base??'')?null:v};
+  fld('name',PDE.name.trim(),p.name);fld('sub',PDE.sub.trim(),p.sub);fld('desc',PDE.desc.trim(),p.desc);
+  const rv=PDE.retail===''?'':Math.round(+PDE.retail);if(rv!==''&&!(rv>=0)){alert('ราคาไม่ถูกต้อง');return}fld('retail',rv,p.retail);
+  if(PDE.name.trim()===''){alert('ต้องมีชื่อสินค้า');return}
+  const codes={};(p.v||[]).forEach((v,j)=>{const a=(PDCM.m[id+':'+j]||[]).join('|'),b=(PDE.codes[j]||[]).join('|');if(a!==b)codes[j]=PDE.codes[j]||[]});
+  if(!Object.keys(set).length&&!Object.keys(codes).length){$('pdmsg').textContent='ไม่มีอะไรเปลี่ยน';return}
+  const b=$('pdsv');b.disabled=true;b.textContent='กำลังบันทึก…';
+  try{const r=await api({op:'pedsave',id,pname:PDE.name.trim(),set,codes:Object.keys(codes).length?codes:undefined});if(!r||!r.ok)throw new Error(r&&r.msg||'บันทึกไม่สำเร็จ');
+   PDO[id]=r.prod;PDCM=cmMerge(PDCM,{[id]:r.prod});PDE=null;pdEdit(id);$('pdmsg').textContent='✓ บันทึกแล้ว ขึ้นหน้าเว็บภายในไม่กี่นาที'+(Object.keys(codes).length?' · สต๊อกตามรหัสใหม่ในรอบซิงก์ถัดไป':'')}
+  catch(e){b.disabled=false;b.textContent='💾 บันทึก';$('pdmsg').textContent=(e&&e.message)||'บันทึกไม่สำเร็จ'}}}
 function waitView(){$('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">🔔 ร้านที่กดแจ้งเมื่อมีของ</b><button class="btn o" id="wrf">🔄 รีเฟรช</button><span class="upd" id="wupd"></span></div><div id="wlist"><div class="empty">กำลังโหลด…</div></div>`;$('wrf').onclick=wLoad;wLoad()}
 async function wLoad(){try{const r=await api({op:'waitlist'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   WD=r;$('wupd')&&($('wupd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));wRender()}
@@ -816,7 +899,7 @@ async function sendReq(){if(!DRAFT.items.length){$('cerr').textContent='ยั�
 
 // ---------- stock upload ----------
 var PROD=null,CM=null,CUR=null,FILES=[],CHG=null,DONE='';
-async function ensureData(){if(!PROD){const [a,c,s]=await Promise.all([fetch('all.json').then(r=>r.json()),fetch('codemap.json').then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{},d:{}}))]);PROD=a;CM=c;CUR=s}}
+async function ensureData(){if(!PROD){const [a,c,s]=await Promise.all([fetch('all.json').then(r=>r.json()),fetch('codemap.json').then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{},d:{}}))]);PROD=a;CM=c;CUR=s;try{const o=await api({op:'pedlist'});if(o&&o.ok)cmMerge(CM,o.prods)}catch(_){}}}
 function fmtAt(t){const d=new Date(t);return isNaN(d)?String(t||''):d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})}
 function fmtUpd(t){const d=new Date(t);if(isNaN(d))return esc(String(t||''));const o={timeZone:'Asia/Bangkok'};const ds=d.toLocaleDateString('th-TH',{...o,dateStyle:'medium'}),ts=d.toLocaleTimeString('th-TH',{...o,hour:'2-digit',minute:'2-digit'});const m=Math.floor((Date.now()-d)/60000);const ago=m<1?'เมื่อสักครู่':m<60?m+' นาทีที่แล้ว':m<1440?Math.floor(m/60)+' ชม.ที่แล้ว':Math.floor(m/1440)+' วันที่แล้ว';return `<b>อัปเดตล่าสุด ${esc(ds)} เวลา ${esc(ts)} น.</b> <span style="opacity:.75">(${ago})</span>`}
 function uploadInfo(src){const u=(CUR&&CUR.ub||{})[src];return u&&u.at?`${fmtUpd(u.at)}${u.by?' โดย '+esc(u.by):''}`:''}
