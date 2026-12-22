@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<title>ติดตามสถานะรถ · City Bike</title>
+<meta property="og:title" content="ติดตามสถานะรถ · City Bike">
+<meta property="og:description" content="ดูว่ารถอยู่ขั้นตอนไหน ใครดูแล และค่าใช้จ่ายเท่าไร">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b2a5b;--green:#00793c;--amber:#8a5a00;--ink:#1c2430;--mut:#566073;--line:#dfe4ec;--bg:#f1f4f9}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Kanit,"Noto Sans Thai",system-ui,sans-serif;font-size:16px;line-height:1.55}
+main{max-width:560px;margin:auto;background:#fff;min-height:100vh;padding-bottom:40px}
+header{background:var(--navy);color:#fff;padding:22px 20px 24px}header .r{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#c9d5ea}
+h1{font-size:25px;line-height:1.3;font-weight:600;margin:14px 0 2px;overflow-wrap:anywhere;text-wrap:balance}header p{margin:0;color:#dbe4f3}
+.now{padding:20px;border-bottom:1px solid var(--line)}.now b{display:block;font-size:22px;font-weight:600;color:var(--navy);line-height:1.35}.now.wait b{color:var(--amber)}.now.ok b{color:var(--green)}.now p{margin:4px 0 0;color:var(--mut)}
+section{padding:20px 20px 0}h2{font-size:17px;font-weight:600;margin:0 0 10px;color:var(--navy)}
+ol{list-style:none;margin:0;padding:0}li{position:relative;padding:0 0 20px 38px}li:last-child{padding-bottom:0}
+li::before{content:"";position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;border:2px solid #b9c3d3;background:#fff;z-index:1}
+li::after{content:"";position:absolute;left:11px;top:24px;bottom:-2px;width:2px;background:#d5dce7}li:last-child::after{display:none}
+li.d::before{background:var(--green);border-color:var(--green);content:"✓";color:#fff;font-size:14px;line-height:20px;text-align:center}li.d::after{background:var(--green)}
+li.c::before{border:7px solid var(--navy)}li.c.h::before{border-color:#d98a00}
+li strong{font-weight:500;display:block;color:var(--mut)}li.d strong,li.c strong{color:var(--ink)}li.c strong{font-weight:600}li span{display:block;font-size:14.5px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}td+td{text-align:right;white-space:nowrap;padding-left:14px}td:first-child{overflow-wrap:anywhere}td small{display:block;color:var(--mut);font-size:14px}
+tfoot td{border-bottom:0;font-weight:600;font-size:20px;color:var(--navy);padding-top:12px}
+.want{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.none{color:var(--mut);margin:0}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ph a{aspect-ratio:1;display:block}.ph img{width:100%;height:100%;object-fit:cover;border-radius:10px;background:var(--bg);display:block}
+.ft{padding:24px 20px 0;color:var(--mut);font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+button{font:inherit;font-weight:500;color:var(--navy);background:#fff;border:1px solid #b9c3d3;border-radius:10px;min-height:44px;padding:8px 16px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #7aa2e8;outline-offset:2px}
+.msg{padding:80px 24px;text-align:center;color:var(--mut)}.msg b{display:block;color:var(--navy);font-size:20px;font-weight:600;margin-bottom:6px}.msg button{margin-top:16px}
+</style>
+</head>
+<body><main id="m" aria-live="polite"><div class="msg">กำลังโหลดสถานะรถ…</div></main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbyXI9MYeD_hz8rD87NnfrLQE5UPP_3EudOnNtsrzrj_R5J4bMi_J-l5JGZOg81kNY4l/exec';
+const M=document.getElementById('m'),TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bt=n=>(Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})+' บาท';
+const dt=ms=>{const d=new Date(ms+7*36e5);return `${d.getUTCDate()} ${TH[d.getUTCMonth()]} ${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')} น.`};
+const dd=s=>{const a=s.split('-');return +a[2]+' '+TH[a[1]-1]};
+const NOW={'รอคิว':['','รอคิว','ยังไม่เริ่มทำ ช่างจะเริ่มเมื่อถึงคิวของคุณ'],'กำลังทำ':['','กำลังทำ',''],'พักงาน':['wait','พักงานชั่วคราว','ช่างจะกลับมาทำต่อ'],'รอตรวจ':['','ทำเสร็จแล้ว รอตรวจ','กำลังรอตรวจความเรียบร้อยก่อนส่งมอบ'],'พร้อมรับ':['ok','เสร็จแล้ว พร้อมให้มารับ','ตรวจความเรียบร้อยแล้ว มารับรถที่ร้านได้เลย'],'ส่งมอบแล้ว':['ok','รับรถเรียบร้อยแล้ว','ขอบคุณที่ใช้บริการ'],'ยกเลิก':['wait','งานนี้ถูกยกเลิก','สอบถามเพิ่มเติมได้ที่ร้าน']};
+let last=0;
+function draw(r){const n=[...(NOW[r.st]||['',r.st,''])];
+ if(r.st=='พักงาน'&&r.hold=='รออะไหล่'){n[1]='รออะไหล่';n[2]='ช่างจะทำต่อเมื่ออะไหล่มาถึง'}
+ if(r.st=='พักงาน'&&r.hold=='รอลูกค้ายืนยันราคา'){n[1]='รอคุณยืนยันราคา';n[2]='ดูค่าใช้จ่ายด้านล่าง แล้วแจ้งร้านว่าให้ทำต่อหรือไม่'}
+ if(r.st=='รอคิว'&&r.mech)n[2]='คุณ'+r.mech+' จะเป็นคนดูแลรถคันนี้';if(r.st=='กำลังทำ')n[2]='คุณ'+r.mech+' กำลังดูแลรถของคุณ';
+ const at={'รอคิว':1,'กำลังทำ':2,'พักงาน':2,'รอตรวจ':3,'พร้อมรับ':4,'ส่งมอบแล้ว':5}[r.st];
+ const S=[['รับรถเข้าร้าน',`${dt(r.t)} โดยคุณ${esc(r.by)}`],['รอคิว',''],['ช่างลงมือทำ',r.mech?`ช่างคุณ${esc(r.mech)}${r.start?' · เริ่ม '+dt(r.start):''}`:'ยังไม่มีช่างรับงาน'],['ตรวจก่อนส่งมอบ',r.qc?`ตรวจโดยคุณ${esc(r.qc.by)} · ${dt(r.qc.t)}`:''],['พร้อมรับรถ',r.out?'รับรถแล้ว '+dt(r.out):'']];
+ const sum=r.parts.reduce((a,x)=>a+x.q*x.p,0)+r.labor;
+ M.innerHTML=`<header><div class="r"><span>City Bike</span><span>${esc(r.id)}</span></div><h1>${esc(r.bike)}</h1><p>คุณ${esc(r.name)} · ${esc(r.type)}</p></header>
+ <div class="now ${n[0]}"><b>${esc(n[1])}</b><p>${esc(n[2])}</p>${r.due&&at<4?`<p>นัดรับรถ ${dd(r.due)}</p>`:''}</div>
+ ${at?`<section><h2>ขั้นตอน</h2><ol>${S.map((s,i)=>`<li class="${i<at?'d':i==at?'c'+(n[0]=='wait'?' h':''):''}"${i==at?' aria-current="step"':''}><strong>${s[0]}</strong>${s[1]?`<span>${s[1]}</span>`:''}</li>`).join('')}</ol></section>`:''}
+ <section><h2>อะไหล่และค่าใช้จ่าย</h2>${r.parts.length||r.labor?`<table><tbody>${r.parts.map(x=>`<tr><td>${esc(x.n)}${x.q>1?`<small>${x.q} ${x.p?'× '+bt(x.p):'ชิ้น'}</small>`:''}</td><td>${x.p?bt(x.q*x.p):'รอราคา'}</td></tr>`).join('')}${r.labor?`<tr><td>ค่าบริการ</td><td>${bt(r.labor)}</td></tr>`:''}</tbody><tfoot><tr><td>รวม</td><td>${bt(sum)}</td></tr></tfoot></table>${at<4?'<p class="none" style="font-size:14px">ยอดอาจเปลี่ยนได้จนกว่างานจะเสร็จ</p>':''}`:'<p class="none">ยังไม่มีรายการ ร้านจะใส่ให้หลังตรวจรถแล้ว</p>'}</section>
+ ${r.want?`<section><h2>งานที่แจ้งไว้</h2><p class="want">${esc(r.want)}</p></section>`:''}
+ ${r.ph.length?`<section><h2>รูปรถ</h2><div class="ph">${r.ph.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u.replace(/=w\d+$/,'=w400'))}" alt="รูปรถ ${i+1}" loading="lazy"></a>`).join('')}</div></section>`:''}
+ <div class="ft"><span>อัปเดตล่าสุด ${dt(r.u)}</span><button id="rf">ดูสถานะล่าสุด</button></div>`;
+ document.getElementById('rf').onclick=e=>{e.target.disabled=true;e.target.textContent='กำลังโหลด…';load()}}
+function bad(h,p,again){M.innerHTML=`<div class="msg"><b>${h}</b>${p}${again?'<br><button id="ag">ลองใหม่</button>':''}</div>`;if(again)document.getElementById('ag').onclick=load}
+async function load(){const k=(location.hash.match(/k=([a-f0-9]{32})/)||[])[1];if(!k)return bad('ลิงก์ไม่ครบ','เปิดจากลิงก์ที่ร้านส่งให้อีกครั้ง หรือสอบถามที่ร้าน');
+ try{const r=await (await fetch(API+'?a=svtrack&k='+k)).json();if(!r.ok){last=0;return bad('ไม่พบงานนี้','ตรวจลิงก์อีกครั้ง หรือสอบถามที่ร้าน')}last=1;draw(r)}
+ catch(_){if(last){const b=document.getElementById('rf');if(b){b.disabled=false;b.textContent='โหลดไม่ได้ ลองใหม่'}}else bad('เชื่อมต่อไม่ได้','ตรวจอินเทอร์เน็ตแล้วลองใหม่',1)}}
+load();addEventListener('hashchange',load);setInterval(()=>{if(!document.hidden&&last)load()},120000);
+</script>
+</body>
+</html>
