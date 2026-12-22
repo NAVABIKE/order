@@ -155,6 +155,24 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .dt .l{text-align:left}.dt td.nm{white-space:normal;min-width:150px}.dt .mut{color:var(--mut)}.dtag{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:4px}
 .dg{color:var(--green)}.db{color:var(--red)}.dw{color:#b26a00}.d2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
 .dtip{position:fixed;z-index:40;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px #0b2a5b22;border-radius:8px;padding:5px 9px;font-size:12.5px;pointer-events:none;white-space:nowrap}
+.phbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.phbar .f{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font:inherit;cursor:pointer}
+.phbar .f.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.phbar select,.phbar input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
+.phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+@media(max-width:520px){.phg{grid-template-columns:1fr 1fr;gap:8px}.phc .tx{padding:8px}.phc .tx b{font-size:13px}.phc .ac{padding:0 8px 8px}.phc .ac .btn{padding:8px 4px;font-size:13px}}
+.phc{border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:#fff}
+.phc.done{border-color:#9bd3b0}
+.phc .im{aspect-ratio:1;background:#f3f5f9;display:flex;align-items:center;justify-content:center;position:relative}
+.phc .im img{width:100%;height:100%;object-fit:contain}
+.phc .im .old{opacity:.35}
+.phc .im .tag{position:absolute;top:8px;left:8px;background:#fff;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:600}
+.phc .im .none{color:#8a94a6;font-size:14px}
+.phc .tx{padding:10px;display:flex;flex-direction:column;gap:3px;flex:1}
+.phc .tx b{font-size:14px}.phc .tx .c{color:var(--navy);font-weight:600}.phc .tx small{color:#6b7587}
+.phc .ac{display:flex;gap:6px;padding:0 10px 10px}
+.phc .ac .btn{flex:1;padding:9px 8px;font-size:14px}
+.phc .ac .del{flex:0 0 auto;background:#fff;color:#c0392b;border:1px solid #e9b8b2}
 </style>
 </head>
 <body>
@@ -202,16 +220,16 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 
 // ---------- shell ----------
 let TAB='';
-const TABS_S={dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง'};
-const TABS={dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
-function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','pre','stock','act','wait','grow','dash']:r=='all'?['reqs','orders','pay','pre','stock','act','wait','grow','dash']:r=='acct'?['reqs','orders','pay','pre','stock']:r=='pick'?['reqs','orders']:['reqs']}
+const TABS_S={photo:'รูปสินค้า',dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง'};
+const TABS={photo:'📷 รูปสินค้า',dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
+function myTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','pre','stock','act','wait','grow','dash','photo']:r=='all'?['reqs','orders','pay','pre','stock','act','wait','grow','dash','photo']:r=='acct'?['reqs','orders','pay','pre','stock']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs','photo']:['reqs']}
 function main(){const T=myTabs();if(!T.includes(TAB))TAB=T.includes('orders')?'orders':T[0];
  $('app').innerHTML=`<header><h1>หลังร้าน นาวาไบค์ <span class="me">· คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1>${bellSrc().length?'<button id="bell" class="bell" title="การแจ้งเตือน">🔔<b id="belln" hidden></b></button>':''}<button id="out">ออกจากระบบ</button></header><div id="bellp" class="bellp" hidden></div>
  <div class="tabs">${T.length>1?T.map(t=>{const m=TABS[t].match(/^(\S+)\s+(.*)$/)||['',TABS[t],''];return `<button data-t="${t}"><span class="te">${m[1]}</span> <span class="lf">${m[2]}</span><span class="ls">${TABS_S[t]||m[2]}</span></button>`}).join(''):''}</div><div class="wrap" id="wrap"></div>`;
  $('out').onclick=()=>{try{sessionStorage.removeItem('nava_admin');localStorage.removeItem('nava_staff')}catch(_){}PW=null;SU=null;ME=null;clearInterval(TIMER);clearInterval(RTIMER);clearInterval(BTIMER);document.title='หลังร้าน นาวาไบค์';loginView()};
  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;show()});show();bellInit();
  if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000)}}
-function show(){document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t==TAB);});TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():reqsView()}
+function show(){document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t==TAB);});TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():TAB=='photo'?photoView():reqsView()}
 
 
 // ---------- กระดิ่งแจ้งเตือน (20 ธ.ค. 2569) ----------
@@ -259,6 +277,45 @@ const vlab=x=>esc(x.name)+(x.lab&&x.lab!='มาตรฐาน'?' ('+esc(x.lab)
 // ลิงก์ส่วนตัวของร้าน (รหัสร้านมาจาก Apps Script codes: เฉพาะคนที่ล็อกอินหลังร้าน) — 21 ธ.ค. 2569
 const shopLink=(D,s)=>{const n=x=>String(x||'').replace(/^ร้าน\s*/,'').toUpperCase().replace(/[^A-Z0-9ก-๙]/g,''),C=(D&&D.codes)||{},k=Object.keys(C).find(x=>n(x)==n(s));return 'https://order.navabike.com/'+(k?'#k='+C[k]:'')};
 async function cpText(b,t){try{await navigator.clipboard.writeText(t);b.textContent='✅ คัดลอกแล้ว'}catch(_){b.textContent='คัดลอกไม่ได้'}}
+// ---------- 📷 รูปสินค้า (22 ธ.ค. 2569) ----------
+// รายการ: สินค้าที่ยังไม่มีรูปเลย (key id:m) + สีที่ยังไม่มีรูปของตัวเอง (key id:ลำดับสี) จาก all.json
+// อัปโหลด: ย่อรูปในเครื่องเป็น JPEG ด้านยาว ≤1200px → Apps Script op phup → Drive → หน้าเว็บดึง ?a=photos ขึ้นทันที
+let PHP=null,PHL={},PHF='todo',PHB='',PHQ='';
+async function photoView(){$('wrap').innerHTML='<div class="empty">กำลังโหลดรายการสินค้า…</div>';
+ try{if(!PHP)PHP=await (await fetch('all.json?t='+Date.now())).json();const r=await api({op:'phlist'});if(!r||!r.ok)throw 0;PHL=r.photos||{}}
+ catch(_){$('wrap').innerHTML='<div class="empty">โหลดไม่สำเร็จ <button class="btn o" id="phre">ลองใหม่</button></div>';$('phre').onclick=photoView;return}
+ phRender()}
+function phItems(){const L=[];PHP.forEach(p=>{const vs=(p.v||[]).map(v=>String(v[0])),vi=p.vimg||[];
+ if(!p.img)L.push({k:p.id+':m',p,lab:'รูปหลักของสินค้า',main:1});
+ if(vs.length>1)vs.forEach((v,j)=>{if(vi[j]==null)L.push({k:p.id+':'+j,p,lab:v})})});return L}
+function phRender(){const A=phItems(),done=A.filter(x=>PHL[x.k]),todo=A.filter(x=>!PHL[x.k]);
+ const brands=[...new Set(A.map(x=>x.p.brand))];
+ let L=PHF=='todo'?todo:PHF=='done'?done:A;if(PHB)L=L.filter(x=>x.p.brand==PHB);
+ if(PHQ){const q=PHQ.toLowerCase();L=L.filter(x=>(x.p.name+' '+x.lab).toLowerCase().includes(q))}
+ L.sort((a,b)=>(b.main||0)-(a.main||0));
+ $('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">📷 รูปสินค้าที่ยังไม่มี</b><span class="upd">อัปโหลดแล้วขึ้นหน้าเว็บทันที</span></div>
+ <div class="phbar"><button class="f ${PHF=='todo'?'on':''}" data-f="todo">ยังไม่มีรูป ${todo.length}</button><button class="f ${PHF=='done'?'on':''}" data-f="done">อัปโหลดแล้ว ${done.length}</button><button class="f ${PHF=='all'?'on':''}" data-f="all">ทั้งหมด ${A.length}</button>
+ <select id="phb"><option value="">ทุกแบรนด์</option>${brands.map(b=>`<option ${b==PHB?'selected':''}>${esc(b)}</option>`).join('')}</select><input id="phq" placeholder="ค้นหาชื่อสินค้า / สี" value="${esc(PHQ)}"></div>
+ ${L.length?`<div class="phg">${L.map(phCard).join('')}</div>`:`<div class="empty">${PHF=='todo'?'ครบแล้ว 🎉 ไม่มีรายการที่ยังขาดรูป':'ไม่มีรายการ'}</div>`}
+ <input type="file" id="phfile" accept="image/*" hidden>`;
+ document.querySelectorAll('.phbar .f').forEach(b=>b.onclick=()=>{PHF=b.dataset.f;phRender()});
+ $('phb').onchange=e=>{PHB=e.target.value;phRender()};
+ $('phq').oninput=e=>{PHQ=e.target.value;clearTimeout(phRender.t);phRender.t=setTimeout(()=>{phRender();const q=$('phq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},400)};
+ document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>phPick(b.dataset.up));
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>phDel(b.dataset.del))}
+function phCard(x){const u=PHL[x.k],p=x.p;
+ const pic=u?`<img src="${esc(u.url)}" alt="">`:p.img?`<img class="old" src="${p.img}" alt=""><span class="tag">ยังไม่มีรูปสีนี้</span>`:'<span class="none">ยังไม่มีรูป</span>';
+ return `<div class="phc ${u?'done':''}"><div class="im">${pic}</div><div class="tx"><small>${esc(p.brand)} · #${p.id}</small><b>${esc(p.name)}</b><span class="c">${esc(x.lab)}</span>${u?`<small>✓ อัปโหลดโดย ${esc(u.by)}${u.t?' · '+new Date(u.t).toLocaleDateString('th-TH',{day:'numeric',month:'short'}):''}</small>`:''}</div>
+ <div class="ac"><button class="btn" data-up="${x.k}">${u?'🔄 เปลี่ยนรูป':'📷 เพิ่มรูป'}</button>${u?`<button class="btn del" data-del="${x.k}">ลบ</button>`:''}</div></div>`}
+function phResize(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const M=1200,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};
+ im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+function phPick(k){const fi=$('phfile');fi.value='';fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;
+ const x=phItems().find(i=>i.k==k);if(!x)return;const b=document.querySelector(`[data-up="${k}"]`);if(b){b.disabled=true;b.textContent='กำลังอัปโหลด…'}
+ try{const d=await phResize(f);const r=await api({op:'phup',k,name:x.p.name,label:x.lab,data:d});if(!r||!r.ok)throw new Error(r&&r.msg||'อัปโหลดไม่สำเร็จ');
+  PHL[k]={url:r.url,by:ME.role=='admin'?'แอดมิน':'คุณ'+ME.name,t:Date.now()};phRender()}
+ catch(e){alert((e&&e.message)||'อัปโหลดไม่สำเร็จ ลองใหม่อีกครั้ง');if(b){b.disabled=false;b.textContent=PHL[k]?'🔄 เปลี่ยนรูป':'📷 เพิ่มรูป'}}};fi.click()}
+async function phDel(k){if(!confirm('ลบรูปนี้ออกจากหน้าเว็บ?'))return;try{const r=await api({op:'phdel',k});if(!r||!r.ok)throw 0;delete PHL[k];phRender()}catch(_){alert('ลบไม่สำเร็จ ลองใหม่')}}
 function waitView(){$('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">🔔 ร้านที่กดแจ้งเมื่อมีของ</b><button class="btn o" id="wrf">🔄 รีเฟรช</button><span class="upd" id="wupd"></span></div><div id="wlist"><div class="empty">กำลังโหลด…</div></div>`;$('wrf').onclick=wLoad;wLoad()}
 async function wLoad(){try{const r=await api({op:'waitlist'});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   WD=r;$('wupd')&&($('wupd').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));wRender()}
