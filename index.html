@@ -515,7 +515,7 @@ let PH={};
 function applyPhotos(){if(!P.length)return 0;let ch=0;const B={};for(const p of P)B[p.id]=p;
  const K=Object.keys(PH).sort((a,b)=>{const x=a.split(':'),y=b.split(':');return x[0]-y[0]||(x[1]=='m'?-1:y[1]=='m'?1:x[1]-y[1])});
  for(const k of K){const [id,j]=k.split(':'),p=B[id],u=PH[k];if(!p||!u)continue;
-  if(j=='m'){if(p.img!==u&&(!p.img||p._phm)){p.img=u;p._phm=1;ch=1}continue}
+  if(j=='m'){if(p.img!==u){p.img=u;p._phm=1;ch=1}continue}
   const i=+j;if(!p.v||!p.v[i])continue;if(!p.vimg)p.vimg=p.v.map(()=>null);
   if(!p.img){p.img=u;p._phm=1;p.vimg[i]=0;ch=1;continue}
   if(p.img===u){if(p.vimg[i]!==0){p.vimg[i]=0;ch=1}continue}

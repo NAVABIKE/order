@@ -280,33 +280,39 @@ async function cpText(b,t){try{await navigator.clipboard.writeText(t);b.textCont
 // ---------- 📷 รูปสินค้า (22 ธ.ค. 2569) ----------
 // รายการ: สินค้าที่ยังไม่มีรูปเลย (key id:m) + สีที่ยังไม่มีรูปของตัวเอง (key id:ลำดับสี) จาก all.json
 // อัปโหลด: ย่อรูปในเครื่องเป็น JPEG ด้านยาว ≤1200px → Apps Script op phup → Drive → หน้าเว็บดึง ?a=photos ขึ้นทันที
-let PHP=null,PHL={},PHF='todo',PHB='',PHQ='';
+let PHP=null,PHL={},PHF='todo',PHB='',PHQ='',PHG=null,PHGL=0;
 async function photoView(){$('wrap').innerHTML='<div class="empty">กำลังโหลดรายการสินค้า…</div>';
  try{if(!PHP)PHP=await (await fetch('all.json?t='+Date.now())).json();const r=await api({op:'phlist'});if(!r||!r.ok)throw 0;PHL=r.photos||{}}
  catch(_){$('wrap').innerHTML='<div class="empty">โหลดไม่สำเร็จ <button class="btn o" id="phre">ลองใหม่</button></div>';$('phre').onclick=photoView;return}
- phRender()}
+ phRender();phGal()}
+// รูปแยกสีที่มีอยู่แล้ว (gal.json + gal2.json) โหลดทีหลัง เพื่อโชว์รูปปัจจุบันในโหมด "มีรูปแล้ว"
+async function phGal(){if(PHG||PHGL)return;PHGL=1;try{const a=await (await fetch('gal.json')).json(),b=await (await fetch('gal2.json')).json();PHG=Object.assign(a,b);if(TAB=='photo')phRender()}catch(_){PHGL=0}}
+// ทุกสินค้า: รูปหลัก (id:m) + ทุกสีของสินค้าที่มีหลายสี (id:ลำดับสี) · cur = รูปที่หน้าเว็บใช้ตอนนี้
 function phItems(){const L=[];PHP.forEach(p=>{const vs=(p.v||[]).map(v=>String(v[0])),vi=p.vimg||[];
- if(!p.img)L.push({k:p.id+':m',p,lab:'รูปหลักของสินค้า',main:1});
- if(vs.length>1)vs.forEach((v,j)=>{if(vi[j]==null)L.push({k:p.id+':'+j,p,lab:v})})});return L}
-function phRender(){const A=phItems(),done=A.filter(x=>PHL[x.k]),todo=A.filter(x=>!PHL[x.k]);
+ L.push({k:p.id+':m',p,lab:vs.length>1?'รูปหลักของสินค้า':'รูปสินค้า'+(vs[0]&&vs[0]!='มาตรฐาน'?' · '+vs[0]:''),main:1,cur:p.img||''});
+ if(vs.length>1)vs.forEach((v,j)=>{const x=vi[j];let cur='',own=0;
+  if(x===0){cur=p.img||''}else if(x!=null){own=1;cur=PHG&&PHG[p.id]?PHG[p.id][x-1]||'':(PHG?'':'?')}
+  L.push({k:p.id+':'+j,p,lab:v,cur,miss:x==null||!p.img&&x===0})});});return L}
+function phRender(){const A=phItems(),miss=x=>x.main?!x.cur:x.miss,done=A.filter(x=>PHL[x.k]),todo=A.filter(x=>!PHL[x.k]&&miss(x)),has=A.filter(x=>!PHL[x.k]&&!miss(x));
  const brands=[...new Set(A.map(x=>x.p.brand))];
- let L=PHF=='todo'?todo:PHF=='done'?done:A;if(PHB)L=L.filter(x=>x.p.brand==PHB);
+ let L=PHF=='todo'?todo:PHF=='done'?done:PHF=='has'?has:A;if(PHB)L=L.filter(x=>x.p.brand==PHB);
  if(PHQ){const q=PHQ.toLowerCase();L=L.filter(x=>(x.p.name+' '+x.lab).toLowerCase().includes(q))}
- L.sort((a,b)=>(b.main||0)-(a.main||0));
- $('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">📷 รูปสินค้าที่ยังไม่มี</b><span class="upd">อัปโหลดแล้วขึ้นหน้าเว็บทันที</span></div>
- <div class="phbar"><button class="f ${PHF=='todo'?'on':''}" data-f="todo">ยังไม่มีรูป ${todo.length}</button><button class="f ${PHF=='done'?'on':''}" data-f="done">อัปโหลดแล้ว ${done.length}</button><button class="f ${PHF=='all'?'on':''}" data-f="all">ทั้งหมด ${A.length}</button>
+ if(PHF=='todo')L.sort((a,b)=>(b.main||0)-(a.main||0));
+ const MAX=120,more=L.length>MAX;
+ $('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">📷 รูปสินค้า</b><span class="upd">อัปโหลดแล้วขึ้นหน้าเว็บทันที</span></div>
+ <div class="phbar"><button class="f ${PHF=='todo'?'on':''}" data-f="todo">ยังไม่มีรูป ${todo.length}</button><button class="f ${PHF=='has'?'on':''}" data-f="has">มีรูปแล้ว · เปลี่ยนได้ ${has.length}</button><button class="f ${PHF=='done'?'on':''}" data-f="done">อัปโหลดแล้ว ${done.length}</button>
  <select id="phb"><option value="">ทุกแบรนด์</option>${brands.map(b=>`<option ${b==PHB?'selected':''}>${esc(b)}</option>`).join('')}</select><input id="phq" placeholder="ค้นหาชื่อสินค้า / สี" value="${esc(PHQ)}"></div>
- ${L.length?`<div class="phg">${L.map(phCard).join('')}</div>`:`<div class="empty">${PHF=='todo'?'ครบแล้ว 🎉 ไม่มีรายการที่ยังขาดรูป':'ไม่มีรายการ'}</div>`}
+ ${L.length?`<div class="phg">${L.slice(0,MAX).map(phCard).join('')}</div>${more?`<div class="empty">แสดง ${MAX} จาก ${L.length} รายการ · เลือกแบรนด์หรือพิมพ์ค้นหาเพื่อดูที่เหลือ</div>`:''}`:`<div class="empty">${PHF=='todo'?'ครบแล้ว 🎉 ไม่มีรายการที่ยังขาดรูป':'ไม่มีรายการ'}</div>`}
  <input type="file" id="phfile" accept="image/*" hidden>`;
- document.querySelectorAll('.phbar .f').forEach(b=>b.onclick=()=>{PHF=b.dataset.f;phRender()});
+ document.querySelectorAll('.phbar .f').forEach(b=>b.onclick=()=>{PHF=b.dataset.f;if(PHF=='has'&&!PHB)PHB='จักรยาน DAHON';phRender()});
  $('phb').onchange=e=>{PHB=e.target.value;phRender()};
  $('phq').oninput=e=>{PHQ=e.target.value;clearTimeout(phRender.t);phRender.t=setTimeout(()=>{phRender();const q=$('phq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},400)};
  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>phPick(b.dataset.up));
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>phDel(b.dataset.del))}
-function phCard(x){const u=PHL[x.k],p=x.p;
- const pic=u?`<img src="${esc(u.url)}" alt="">`:p.img?`<img class="old" src="${p.img}" alt=""><span class="tag">ยังไม่มีรูปสีนี้</span>`:'<span class="none">ยังไม่มีรูป</span>';
+function phCard(x){const u=PHL[x.k],p=x.p,miss=x.main?!x.cur:x.miss;
+ const pic=u?`<img src="${esc(u.url)}" alt="">`:x.cur=='?'?'<span class="none">กำลังโหลดรูป…</span>':!miss&&x.cur?`<img src="${x.cur}" alt="" loading="lazy">`:p.img?`<img class="old" src="${p.img}" alt=""><span class="tag">ยังไม่มีรูปสีนี้</span>`:'<span class="none">ยังไม่มีรูป</span>';
  return `<div class="phc ${u?'done':''}"><div class="im">${pic}</div><div class="tx"><small>${esc(p.brand)} · #${p.id}</small><b>${esc(p.name)}</b><span class="c">${esc(x.lab)}</span>${u?`<small>✓ อัปโหลดโดย ${esc(u.by)}${u.t?' · '+new Date(u.t).toLocaleDateString('th-TH',{day:'numeric',month:'short'}):''}</small>`:''}</div>
- <div class="ac"><button class="btn" data-up="${x.k}">${u?'🔄 เปลี่ยนรูป':'📷 เพิ่มรูป'}</button>${u?`<button class="btn del" data-del="${x.k}">ลบ</button>`:''}</div></div>`}
+ <div class="ac"><button class="btn" data-up="${x.k}">${u||!miss?'🔄 เปลี่ยนรูป':'📷 เพิ่มรูป'}</button>${u?`<button class="btn del" data-del="${x.k}">ลบ</button>`:''}</div></div>`}
 function phResize(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{const M=1200,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};
  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
