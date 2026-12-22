@@ -510,6 +510,18 @@ $('send').onclick=async()=>{if(SENDING)return;const L=lines();if(!L.length){smsg
   editUI();$('msg').style.color='';$('msg').innerHTML=`<div class="okbox">${wasEdit?'✅ บันทึกการแก้ไขออเดอร์แล้ว':'✅ ส่งออเดอร์ถึงนาวาไบค์แล้ว'}<br>เลขออเดอร์ <b class="id">${r.id}</b><br>${DEALER?'นาวาไบค์จะเปิดบิลและแจ้งกลับทาง LINE ของร้าน':'ทางร้านจะติดต่อกลับทางเบอร์/LINE ที่ให้ไว้ เพื่อยืนยันออเดอร์'}<br><a href="#" id="mylink" style="color:#065f35;font-weight:700">📋 ดูสถานะออเดอร์</a></div>`;acctUI();
  }catch(e){smsg('ส่งออเดอร์ไม่สำเร็จ (อินเทอร์เน็ตอาจมีปัญหา) ลองกดอีกครั้ง หรือส่งทาง LINE ด้านล่างแทนได้');$('alt').open=true}
  finally{SENDING=false;b.disabled=false;editUI()}};
+// รูปที่อัปโหลดจากหลังร้าน (แท็บ 📷 รูปสินค้า) · ?a=photos → {"id:m"|"id:ลำดับสี": url} · 22 ธ.ค. 2569
+let PH={};
+function applyPhotos(){if(!P.length)return 0;let ch=0;const B={};for(const p of P)B[p.id]=p;
+ const K=Object.keys(PH).sort((a,b)=>{const x=a.split(':'),y=b.split(':');return x[0]-y[0]||(x[1]=='m'?-1:y[1]=='m'?1:x[1]-y[1])});
+ for(const k of K){const [id,j]=k.split(':'),p=B[id],u=PH[k];if(!p||!u)continue;
+  if(j=='m'){if(p.img!==u&&(!p.img||p._phm)){p.img=u;p._phm=1;ch=1}continue}
+  const i=+j;if(!p.v||!p.v[i])continue;if(!p.vimg)p.vimg=p.v.map(()=>null);
+  if(!p.img){p.img=u;p._phm=1;p.vimg[i]=0;ch=1;continue}
+  if(p.img===u){if(p.vimg[i]!==0){p.vimg[i]=0;ch=1}continue}
+  const g=G[p.id]||(G[p.id]=[]);let x=g.indexOf(u);if(x<0){g.push(u);x=g.length-1;ch=1}
+  if(p.vimg[i]!==x+1){p.vimg[i]=x+1;ch=1}p.ng=Math.max(p.ng||1,gal(p).length)}
+ return ch}
 function applyStock(o){if(!o||!o.s)return;const B={};for(const p of P)B[p.id]=p;for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v&&p.v[i])p.v[i][1]=o.s[k]}if(o.d&&o.d.nava)$('asof').textContent=o.d.nava;render()}
 
 function openV(id){const p=P.find(x=>x.id==id);const gs=gal(p);const st=curIdx(p);
@@ -586,7 +598,7 @@ async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-
  if(c&&await unlock(c)){load();save();pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit();if(window.ssInit)ssInit()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}}
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render()}
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();modeUI();
-fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();fetch(LOGURL+'?a=stock').then(r=>r.json()).then(applyStock).catch(()=>{});return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
+fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();fetch(LOGURL+'?a=stock').then(r=>r.json()).then(applyStock).catch(()=>{});fetch(LOGURL+'?a=photos').then(r=>r.json()).then(m=>{PH=m||{};if(applyPhotos())render()}).catch(()=>{});return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);applyPhotos();render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);applyPhotos();render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
 </script>
 <style>
 #prebn{display:none;max-width:1200px;margin:10px auto 0;padding:0 12px}
