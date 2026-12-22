@@ -1,0 +1,197 @@
+
+// ===== งานเซอร์วิสหน้าร้าน (เพิ่ม 22 ธ.ค. 2569) =====
+// รับรถ → ช่างรับงาน/จับเวลา → ตรวจโดยคนละคน → พร้อมรับ → ส่งมอบ · ลูกค้าดูสถานะที่ service.html#k=<key>
+// สิทธิ์: จัดการ (all, shop) = ทุกอย่าง · ช่าง (role tech หรือ ตำแหน่งมีคำว่า "ช่าง") = รับงาน จับเวลา อะไหล่ รูป ตรวจรถ
+// แท็บ "งานเซอร์วิส": 1 แถวต่อคัน · คอลัมน์ T (key) และ U (data JSON) ซ่อน ห้ามแก้ ระบบอ่านจากตรงนี้
+var SV_OPS = { svlist: 1, svnew: 1, svact: 1, svphoto: 1, svstat: 1 };
+var SV_TYPES = ['Full service', 'ซ่อมทั่วไป', 'อัพเกรดรถ'];
+var SV_HOLD = ['รออะไหล่', 'รอลูกค้ายืนยันราคา', 'พักงาน'];
+var SV_HEAD = ['เวลารับรถ', 'เลขที่', 'สถานะ', 'ประเภทงาน', 'ลูกค้า', 'เบอร์โทร', 'รถ', 'อาการ / งานที่ขอ', 'รับรถโดย', 'ช่าง', 'เวลาทำงานรวม (นาที)', 'ตรวจโดย', 'รายการอะไหล่', 'ยอดอะไหล่', 'ค่าบริการ', 'ยอดรวม', 'นัดรับ', 'ส่งมอบเมื่อ', 'หมายเหตุภายใน', 'key', 'data'];
+var SV_COL = SV_HEAD.length;
+
+function svMgr_(me) { return !!me && (me.role === 'all' || me.role === 'shop'); }
+function svRole_(me) { return svMgr_(me) ? 'mgr' : me && (me.role === 'tech' || /ช่าง/.test(me.title || '')) ? 'tech' : ''; }
+
+function svSheet_() {
+  var ss = SpreadsheetApp.openById(SHEET_ID), sh = ss.getSheetByName('งานเซอร์วิส');
+  if (!sh) {
+    sh = ss.insertSheet('งานเซอร์วิส');
+    sh.getRange(1, 1, 1, SV_COL).setValues([SV_HEAD]).setFontWeight('bold').setBackground('#0b2a5b').setFontColor('#fff');
+    sh.setFrozenRows(1);
+    sh.getRange('B:J').setNumberFormat('@'); sh.getRange('L:M').setNumberFormat('@'); sh.getRange('Q:Q').setNumberFormat('@'); sh.getRange('S:U').setNumberFormat('@');
+    sh.getRange('A:A').setNumberFormat('d/m/yyyy HH:mm'); sh.getRange('R:R').setNumberFormat('d/m/yyyy HH:mm');
+    sh.setColumnWidth(2, 120); sh.setColumnWidth(7, 180); sh.setColumnWidth(8, 260); sh.setColumnWidth(13, 260);
+    sh.hideColumns(20, 2);
+  }
+  return sh;
+}
+function svMin_(R) { var s = 0; (R.wk || []).forEach(function (w) { s += (w.e || Date.now()) - w.s; }); return Math.round(s / 60000); }
+function svPartsSum_(R) { return (R.parts || []).reduce(function (a, x) { return a + x.q * x.p; }, 0); }
+function svRow_(R) {
+  var ps = svPartsSum_(R);
+  return [new Date(R.t), R.id, R.st, R.type, R.name, R.tel, R.bike, R.want, R.by, R.mech || '', svMin_(R), R.qc ? R.qc.by : '',
+    (R.parts || []).map(function (x) { return x.n + ' × ' + x.q + ' = ' + x.q * x.p; }).join('\n'), ps, R.labor || 0, ps + (R.labor || 0), R.due || '', R.out ? new Date(R.out.t) : '', R.note || '', R.k, JSON.stringify(R)];
+}
+function svAll_(sh) {
+  var n = sh.getLastRow(); if (n < 2) return [];
+  return sh.getRange(2, SV_COL, n - 1, 1).getValues().map(function (r, i) { try { return { r: i + 2, R: JSON.parse(r[0]) }; } catch (x) { return null; } }).filter(Boolean);
+}
+function svPut_(sh, r, R) { R.u = Date.now(); if (R.log.length > 80) R.log = R.log.slice(-80); sh.getRange(r, 1, 1, SV_COL).setValues([svRow_(R)]); }
+function svUrl_(f) { return 'https://lh3.googleusercontent.com/d/' + f + '=w1200'; }
+function svTxt_(s, n) { return cut_(String(s == null ? '' : s).trim(), n); }
+function svDue_(s) { s = String(s || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
+
+function svNew_(me, o) {
+  var name = svTxt_(o.name, 80), bike = svTxt_(o.bike, 120), type = SV_TYPES.indexOf(o.type) >= 0 ? o.type : '';
+  if (!name || !bike || !type) return { ok: false, msg: 'กรอกชื่อลูกค้า รถ และประเภทงานให้ครบ' };
+  var sh = svSheet_(), A = svAll_(sh), cid = svTxt_(o.cid, 40), now = Date.now(), pre = 'SV' + Utilities.formatDate(new Date(now), 'Asia/Bangkok', 'yyMMdd') + '-', seq = 1, dup = null;
+  A.forEach(function (x) {
+    if (cid && x.R.cid === cid) dup = x.R;               // กดซ้ำ/เน็ตหลุดแล้วส่งใหม่ → ไม่สร้างใบซ้ำ
+    if (x.R.id.indexOf(pre) === 0) seq = Math.max(seq, parseInt(x.R.id.slice(pre.length), 10) + 1);
+  });
+  if (dup) return { ok: true, job: dup };
+  var R = { id: pre + ('00' + seq).slice(-3), k: Utilities.getUuid().replace(/-/g, ''), cid: cid, t: now, u: now, by: me.name, st: 'รอคิว', type: type, name: name, tel: svTxt_(o.tel, 40), bike: bike,
+    want: svTxt_(o.want, 1000), note: svTxt_(o.note, 500), due: svDue_(o.due), ph: [], parts: [], labor: 0, mech: '', wk: [], redo: 0, log: [{ a: 'new', by: me.name, t: now }] };
+  sh.appendRow(svRow_(R));
+  return { ok: true, job: R };
+}
+
+function svStop_(R, now) { (R.wk || []).forEach(function (w) { if (!w.e) w.e = now; }); }
+
+function svAct_(me, o) {
+  var sh = svSheet_(), A = svAll_(sh), g = null, now = Date.now(), act = o.act, mgr = svMgr_(me), no = function (m) { return { ok: false, msg: m }; };
+  A.forEach(function (x) { if (x.R.id === o.id) g = x; });
+  if (!g) return no('ไม่พบงานนี้');
+  var R = g.R, st = R.st, note = svTxt_(o.note, 300), ent = { a: act, by: me.name, t: now }, paused = '';
+  if ((st === 'ส่งมอบแล้ว' && act !== 'back') || st === 'ยกเลิก') return no('งานนี้' + st + ' แก้ไขไม่ได้แล้ว');
+  if (act === 'claim' || act === 'start') {
+    if (['รอคิว', 'พักงาน', 'รอแก้ไข', 'กำลังทำ'].indexOf(st) < 0) return no('งานนี้อยู่ขั้น "' + st + '" แล้ว');
+    if (act === 'start' && st === 'กำลังทำ' && R.mech === me.name) return { ok: true, job: R };
+    if (R.mech && R.mech !== me.name) {
+      if (!o.force) return { ok: false, err: 'taken', mech: R.mech, msg: 'คุณ' + R.mech + ' ดูแลรถคันนี้อยู่' };
+      ent.note = 'รับต่อจากคุณ' + R.mech;
+      if (st === 'กำลังทำ') { svStop_(R, now); R.st = 'พักงาน'; R.hold = { why: 'พักงาน', by: me.name, t: now }; }
+    }
+    R.mech = me.name;
+    if (act === 'start') {
+      // 1 คนจับเวลาได้ทีละคัน: คันอื่นที่เดินเวลาอยู่ถูกพักให้อัตโนมัติ
+      A.forEach(function (x) {
+        if (x === g || !(x.R.wk || []).some(function (w) { return !w.e && w.by === me.name; })) return;
+        svStop_(x.R, now); x.R.st = 'พักงาน'; x.R.hold = { why: 'พักงาน', by: me.name, t: now };
+        x.R.log.push({ a: 'hold', by: me.name, t: now, note: 'พักอัตโนมัติ ไปทำ ' + R.id }); svPut_(sh, x.r, x.R); paused = x.R.id;
+      });
+      R.wk.push({ by: me.name, s: now, e: 0 }); R.st = 'กำลังทำ'; R.hold = null;
+    }
+  } else if (act === 'hold') {
+    if (st !== 'กำลังทำ') return no('งานนี้ไม่ได้กำลังทำอยู่');
+    if (R.mech !== me.name && !mgr) return no('คุณ' + R.mech + ' ดูแลรถคันนี้อยู่');
+    var why = SV_HOLD.indexOf(o.why) >= 0 ? o.why : 'พักงาน';
+    svStop_(R, now); R.st = 'พักงาน'; R.hold = { why: why, by: me.name, t: now }; ent.note = why + (note ? ' · ' + note : '');
+  } else if (act === 'done') {
+    if (st !== 'กำลังทำ') return no('ต้องกดเริ่มงานก่อน ถึงจะกดเสร็จได้');
+    if (R.mech !== me.name && !mgr) return no('คุณ' + R.mech + ' ดูแลรถคันนี้อยู่');
+    svStop_(R, now); R.st = 'รอตรวจ'; R.fin = now;
+  } else if (act === 'qcok' || act === 'qcfail') {
+    if (st !== 'รอตรวจ') return no('งานนี้ไม่ได้รอตรวจ');
+    if (R.mech === me.name || R.wk.some(function (w) { return w.by === me.name; })) return no('คนตรวจต้องเป็นคนละคนกับช่างที่ทำรถคันนี้');
+    if (act === 'qcfail') { if (!note) return no('บอกช่างด้วยว่าต้องแก้อะไร'); R.st = 'รอแก้ไข'; R.redo = (R.redo || 0) + 1; R.qc = null; R.fix = note; }
+    else { R.st = 'พร้อมรับ'; R.qc = { by: me.name, t: now }; R.fix = ''; }
+    ent.note = note;
+  } else if (act === 'out') {
+    if (!mgr) return no('ส่งมอบรถได้เฉพาะหน้าร้าน');
+    if (st !== 'พร้อมรับ') return no('ต้องตรวจรถผ่านก่อน ถึงจะส่งมอบได้');
+    R.st = 'ส่งมอบแล้ว'; R.out = { by: me.name, t: now };
+  } else if (act === 'back') {
+    if (st === 'รอตรวจ' && (mgr || R.mech === me.name)) { R.st = 'พักงาน'; R.hold = { why: 'พักงาน', by: me.name, t: now }; R.fin = 0; }
+    else if (st === 'พร้อมรับ' && mgr) { R.st = 'รอตรวจ'; R.qc = null; }
+    else if (st === 'ส่งมอบแล้ว' && mgr) { R.st = 'พร้อมรับ'; R.out = null; }
+    else return no('ย้อนขั้นตอนนี้ไม่ได้');
+    ent.note = 'จาก ' + st;
+  } else if (act === 'cancel') {
+    if (!mgr) return no('ยกเลิกได้เฉพาะหน้าร้าน');
+    svStop_(R, now); R.st = 'ยกเลิก'; R.cancel = { by: me.name, t: now, from: st, note: note }; ent.note = 'จาก ' + st + (note ? ' · ' + note : '');
+  } else if (act === 'parts') {
+    if (Number(o.rev || 0) !== Number(R.prev || 0)) return { ok: false, err: 'stale', job: R, msg: 'มีคนแก้รายการอะไหล่ไปก่อนหน้านี้ เปิดดูรายการล่าสุดแล้วแก้ใหม่' };
+    var was = svPartsSum_(R) + (R.labor || 0);
+    R.parts = (o.parts || []).slice(0, 60).map(function (x) {
+      return { n: svTxt_(x.n, 120), q: Math.max(1, Math.min(999, Math.round(Number(x.q) || 1))), p: Math.max(0, Math.min(9999999, Math.round((Number(x.p) || 0) * 100) / 100)) };
+    }).filter(function (x) { return x.n; });
+    R.labor = Math.max(0, Math.min(9999999, Math.round((Number(o.labor) || 0) * 100) / 100));
+    R.prev = (R.prev || 0) + 1; ent.note = 'ยอดรวม ' + was + ' → ' + (svPartsSum_(R) + R.labor);
+  } else if (act === 'edit') {
+    if (!mgr) return no('แก้ข้อมูลได้เฉพาะหน้าร้าน');
+    var nm = svTxt_(o.name, 80), bk = svTxt_(o.bike, 120);
+    if (!nm || !bk || SV_TYPES.indexOf(o.type) < 0) return no('กรอกชื่อลูกค้า รถ และประเภทงานให้ครบ');
+    R.name = nm; R.bike = bk; R.type = o.type; R.tel = svTxt_(o.tel, 40); R.want = svTxt_(o.want, 1000); R.note = svTxt_(o.inote, 500); R.due = svDue_(o.due);
+  } else if (act === 'time') {
+    if (!mgr) return no('แก้เวลาได้เฉพาะหน้าร้านและผู้บริหาร');
+    var w = R.wk[Number(o.i)], m = Math.round(Number(o.min));
+    if (!w || !w.e || !(m >= 0 && m <= 1440)) return no('แก้เวลาช่วงนี้ไม่ได้');
+    ent.note = 'คุณ' + w.by + ' ' + Math.round((w.e - w.s) / 60000) + ' → ' + m + ' นาที'; w.e = w.s + m * 60000;
+  } else return no('ไม่รู้จักคำสั่ง');
+  R.log.push(ent); svPut_(sh, g.r, R);
+  return { ok: true, job: R, paused: paused };
+}
+
+function svFolder_() {
+  var P = PropertiesService.getScriptProperties(), id = P.getProperty('SV_FOLDER'), f = null;
+  if (id) { try { f = DriveApp.getFolderById(id); if (f.isTrashed()) f = null; } catch (x) { f = null; } }
+  if (!f) { f = DriveApp.createFolder('รูปรถลูกค้า งานเซอร์วิส'); P.setProperty('SV_FOLDER', f.getId()); }
+  return f;
+}
+function svPhoto_(me, o) {
+  var data = String(o.data || '').replace(/^data:image\/\w+;base64,/, ''), bytes;
+  if (!data || data.length > 2800000) return { ok: false, msg: 'ไฟล์รูปใหญ่เกินไป' };
+  try { bytes = Utilities.base64Decode(data); } catch (x) { return { ok: false, msg: 'อ่านไฟล์รูปไม่ได้' }; }
+  if (!/^SV\d{6}-\d{3,}$/.test(String(o.id))) return { ok: false, msg: 'ไม่พบงานนี้' };
+  var file = svFolder_().createFile(Utilities.newBlob(bytes, 'image/jpeg', o.id + ' ' + Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyMMdd-HHmmss') + '.jpg'));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  var res = null;
+  withLock_(function () {
+    var sh = svSheet_(), g = null; svAll_(sh).forEach(function (x) { if (x.R.id === o.id) g = x; });
+    if (!g) { res = { ok: false, msg: 'ไม่พบงานนี้' }; return; }
+    if (g.R.ph.length >= 20) { res = { ok: false, msg: 'ใส่รูปได้ไม่เกิน 20 รูปต่อคัน' }; return; }
+    g.R.ph.push({ f: file.getId(), by: me.name, t: Date.now(), s: g.R.st }); svPut_(sh, g.r, g.R); res = { ok: true, job: g.R };
+  });
+  if (!res || !res.ok) { try { file.setTrashed(true); } catch (x) {} }
+  return res || { ok: false, msg: 'ระบบไม่ว่าง ลองใหม่' };
+}
+
+function svPost_(o, me) {
+  var role = svRole_(me); if (!role) return { ok: false, msg: 'ไม่มีสิทธิ์' };
+  var busy = { ok: false, msg: 'ระบบไม่ว่าง ลองใหม่' }, res = busy;
+  if (o.op === 'svlist') {
+    var since = Date.now() - 30 * 864e5;
+    return { ok: true, now: Date.now(), jobs: svAll_(svSheet_()).map(function (x) { return x.R; }).filter(function (R) { return (R.st !== 'ส่งมอบแล้ว' && R.st !== 'ยกเลิก') || R.u >= since; }).reverse() };
+  }
+  if (o.op === 'svstat') {
+    var a = Number(o.from), b = Number(o.to), rows = [];
+    svAll_(svSheet_()).forEach(function (x) {
+      var R = x.R, wk = R.wk || [], hit = (R.fin >= a && R.fin < b) || wk.some(function (w) { return w.s < b && (w.e || Date.now()) > a; }) || (R.log || []).some(function (e) { return /^qc/.test(e.a) && e.t >= a && e.t < b; });
+      if (!hit || R.st === 'ยกเลิก') return;
+      var qc = (R.log || []).filter(function (e) { return /^qc/.test(e.a); }).map(function (e) { return { a: e.a, by: e.by, t: e.t }; });
+      if (role === 'tech') { wk = wk.filter(function (w) { return w.by === me.name; }); qc = qc.filter(function (e) { return e.by === me.name; }); if (!wk.length && !qc.length && R.mech !== me.name) return; }
+      rows.push({ id: R.id, bike: R.bike, type: R.type, st: R.st, mech: R.mech, wk: wk, fin: R.fin || 0, redo: R.redo || 0, qc: qc });
+    });
+    return { ok: true, now: Date.now(), rows: rows, all: role === 'mgr' };
+  }
+  if (o.op === 'svphoto') return svPhoto_(me, o);
+  if (o.op === 'svnew') { if (role !== 'mgr') return { ok: false, msg: 'รับรถได้เฉพาะหน้าร้าน' }; withLock_(function () { res = svNew_(me, o); }); return res; }
+  if (o.op === 'svact') { withLock_(function () { res = svAct_(me, o); }); return res; }
+  return { ok: false, err: 'op' };
+}
+
+// หน้าลูกค้า: ส่งเฉพาะข้อมูลที่ลูกค้าควรเห็น (ไม่มีเบอร์โทร หมายเหตุภายใน ประวัติ หรือเวลาทำงานของช่าง)
+function svTrack_(k) {
+  k = String(k || ''); if (!/^[a-f0-9]{32}$/.test(k)) return { ok: false };
+  var sh = svSheet_(), n = sh.getLastRow(); if (n < 2) return { ok: false };
+  var ks = sh.getRange(2, 20, n - 1, 1).getValues(), r = 0;
+  for (var i = ks.length - 1; i >= 0; i--) if (ks[i][0] === k) { r = i + 2; break; }
+  if (!r) return { ok: false };
+  var R = JSON.parse(sh.getRange(r, SV_COL).getValue()), st = R.st === 'รอแก้ไข' ? 'กำลังทำ' : R.st;
+  return { ok: true, id: R.id, name: R.name, bike: R.bike, type: R.type, want: R.want, st: st, hold: R.st === 'พักงาน' && R.hold ? R.hold.why : '', t: R.t, u: R.u, due: R.due || '', by: R.by,
+    mech: R.mech || '', start: R.wk.length ? R.wk[0].s : 0, fin: st === 'กำลังทำ' || st === 'พักงาน' ? 0 : R.fin || 0, qc: R.qc ? { by: R.qc.by, t: R.qc.t } : null, out: R.out ? R.out.t : 0,
+    parts: R.parts.map(function (x) { return { n: x.n, q: x.q, p: x.p }; }), labor: R.labor || 0, ph: R.ph.map(function (p) { return svUrl_(p.f); }) };
+}
+// รันครั้งเดียวในเอดิเตอร์: สร้างแท็บ + โฟลเดอร์รูป
+function setupService() { svSheet_(); Logger.log(svFolder_().getUrl()); }
