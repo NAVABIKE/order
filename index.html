@@ -426,7 +426,7 @@ function render(){setTimeout(logBrand,0);
       ${priceBox(p)}`;
       p.v.forEach(([lab,st],i)=>{const k=key(p,i),n=cart[k]||0,out=st<=0;
         const hasI=p.vimg[i]!=null&&(p.vimg[i]==0||G[p.id]);const vpr=p.vp?(p.vp[i]?`<span class="vpr">${fmt(p.vp[i])}</span>`:'<span class="vpr ask2">สอบถามราคา</span>'):'';
-        h+=`<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}${lab}${vpr}<br><span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span>${out&&DEALER?(WAIT.has(p.id+':'+i)?`<button class="ntf on" disabled>✓ รอแจ้งเมื่อของเข้า</button>`:`<button class="ntf" data-ntf="${p.id}:${i}">🔔 แจ้งเมื่อมีของ</button>`):''}</div>
+        h+=`<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" loading="lazy" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}${lab}${vpr}<br><span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span>${out&&DEALER?(WAIT.has(p.id+':'+i)?`<button class="ntf on" disabled>✓ รอแจ้งเมื่อของเข้า</button>`:`<button class="ntf" data-ntf="${p.id}:${i}">🔔 แจ้งเมื่อมีของ</button>`):''}</div>
         <div class="qty"><button data-k="${k}" data-d="-1" ${n<=0?'disabled':''} aria-label="ลด">−</button><input data-k="${k}" inputmode="numeric" value="${n}" ${out?'disabled':''} aria-label="จำนวน ${p.name} ${lab}"><button data-k="${k}" data-d="1" ${out||n>=st?'disabled':''} aria-label="เพิ่ม">+</button></div></div>`});
       h+=`</div></div>`;
     }
@@ -614,7 +614,7 @@ async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-
  if(c&&await unlock(c)){load();save();pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit();if(window.ssInit)ssInit()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}}
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render()}
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();modeUI();
-fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();fetch(LOGURL+'?a=stock').then(r=>r.json()).then(applyStock).catch(()=>{});fetch(LOGURL+'?a=photos').then(r=>r.json()).then(m=>{PH=m||{};if(applyPhotos())render()}).catch(()=>{});fetch(LOGURL+'?a=prod').then(r=>r.json()).then(m=>{PDX=m||{};if(applyProd())render()}).catch(()=>{});return fetch('gal.json')}).then(r=>r.json()).then(g=>{G=Object.assign(g,G);applyPhotos();render();return fetch('gal2.json')}).then(r=>r.json()).then(g=>{Object.assign(G,g);applyPhotos();render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
+fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();fetch(LOGURL+'?a=stock').then(r=>r.json()).then(applyStock).catch(()=>{});fetch(LOGURL+'?a=photos').then(r=>r.json()).then(m=>{PH=m||{};if(applyPhotos())render()}).catch(()=>{});fetch(LOGURL+'?a=prod').then(r=>r.json()).then(m=>{PDX=m||{};if(applyProd())render()}).catch(()=>{});return Promise.all(['gal.json','gal2.json'].map(f=>fetch(f).then(r=>r.json())))}).then(([a,b])=>{G=Object.assign(G,a,b);applyPhotos();render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
 </script>
 <style>
 #prebn{display:none;max-width:1200px;margin:10px auto 0;padding:0 12px}
