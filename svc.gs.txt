@@ -32,11 +32,17 @@ function svRow_(R) {
   return [new Date(R.t), R.id, R.st, R.type, R.name, R.tel, R.bike, R.want, R.by, R.mech || '', svMin_(R), R.qc ? R.qc.by : '',
     (R.parts || []).map(function (x) { return x.n + ' × ' + x.q + ' = ' + x.q * x.p; }).join('\n'), ps, R.labor || 0, ps + (R.labor || 0), R.due || '', R.out ? new Date(R.out.t) : '', R.note || '', R.k, JSON.stringify(R)];
 }
+// เขียนทั้งแถวโดยตั้งรูปแบบเซลล์เป็นข้อความก่อนเสมอ (กันเบอร์โทรเลข 0 หาย, key กลายเป็นตัวเลข, ข้อความ = กลายเป็นสูตร)
+var SV_FMT = ['d/m/yyyy HH:mm', '@', '@', '@', '@', '@', '@', '@', '@', '@', '0', '@', '@', '#,##0.##', '#,##0.##', '#,##0.##', '@', 'd/m/yyyy HH:mm', '@', '@', '@'];
+function svWrite_(sh, r, R) {
+  if (r > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 50);
+  sh.getRange(r, 1, 1, SV_COL).setNumberFormats([SV_FMT]).setValues([svRow_(R)]);
+}
 function svAll_(sh) {
   var n = sh.getLastRow(); if (n < 2) return [];
   return sh.getRange(2, SV_COL, n - 1, 1).getValues().map(function (r, i) { try { return { r: i + 2, R: JSON.parse(r[0]) }; } catch (x) { return null; } }).filter(Boolean);
 }
-function svPut_(sh, r, R) { R.u = Date.now(); if (R.log.length > 80) R.log = R.log.slice(-80); sh.getRange(r, 1, 1, SV_COL).setValues([svRow_(R)]); }
+function svPut_(sh, r, R) { R.u = Date.now(); if (R.log.length > 80) R.log = R.log.slice(-80); svWrite_(sh, r, R); }
 function svUrl_(f) { return 'https://lh3.googleusercontent.com/d/' + f + '=w1200'; }
 function svTxt_(s, n) { return cut_(String(s == null ? '' : s).trim(), n); }
 function svDue_(s) { s = String(s || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
@@ -52,7 +58,7 @@ function svNew_(me, o) {
   if (dup) return { ok: true, job: dup };
   var R = { id: pre + ('00' + seq).slice(-3), k: Utilities.getUuid().replace(/-/g, ''), cid: cid, t: now, u: now, by: me.name, st: 'รอคิว', type: type, name: name, tel: svTxt_(o.tel, 40), bike: bike,
     want: svTxt_(o.want, 1000), note: svTxt_(o.note, 500), due: svDue_(o.due), ph: [], parts: [], labor: 0, mech: '', wk: [], redo: 0, log: [{ a: 'new', by: me.name, t: now }] };
-  sh.appendRow(svRow_(R));
+  svWrite_(sh, sh.getLastRow() + 1, R);
   return { ok: true, job: R };
 }
 
