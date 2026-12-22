@@ -521,21 +521,23 @@ $('send').onclick=async()=>{if(SENDING)return;const L=lines();if(!L.length){smsg
  finally{SENDING=false;b.disabled=false;editUI()}};
 // ค่าที่แก้จากหลังร้าน (แท็บ 🛠️ แก้ไขสินค้า) · ?a=prod → {id:{name,sub,desc,retail}} · 22 ธ.ค. 2569
 let PDX={};
-function applyProd(){if(!P.length)return 0;let ch=0;for(const p of P){const o=PDX[p.id];if(!o)continue;for(const f of ['name','sub','desc','retail'])if(o[f]!==undefined&&p[f]!==o[f]){p[f]=o[f];ch=1}}return ch}
+function applyProd(){if(!P.length)return 0;let ch=0;for(const p of P){const o=PDX[p.id]||{},F=['name','sub','desc','retail'];if(!p._o){p._o={};F.forEach(f=>p._o[f]=p[f])}for(const f of F){const v=o[f]!==undefined?o[f]:p._o[f];if(p[f]!==v){p[f]=v;ch=1}}}return ch}
 function openDesc(id){const p=P.find(x=>x.id==id);if(!p)return;const d=document.createElement('div');d.className='dmod';
  const esc2=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  d.innerHTML=`<div class="bx"><button class="x" aria-label="ปิด">✕</button>${p.img?`<img src="${gal(p)[curIdx(p)]||p.img}" alt="">`:''}<h3>${esc2(p.name)}</h3><div class="s">${esc2(p.sub)}</div><div class="t">${esc2(p.desc)}</div></div>`;
  d.onclick=e=>{if(e.target===d||e.target.closest('.x'))d.remove()};document.body.appendChild(d)}
 // รูปที่อัปโหลดจากหลังร้าน (แท็บ 📷 รูปสินค้า) · ?a=photos → {"id:m"|"id:ลำดับสี": url} · 22 ธ.ค. 2569
 let PH={};
-function applyPhotos(){if(!P.length)return 0;let ch=0;const B={};for(const p of P)B[p.id]=p;
+// เริ่มจากรูปในไฟล์ (p._i + GB) ทุกครั้ง แล้วค่อยใส่รูปที่อัปโหลด → รูปที่ลบ/เปลี่ยนแล้วไม่ค้างจากค่าที่จำไว้ในเครื่อง
+let GB={};
+function applyPhotos(){if(!P.length)return 0;let ch=0;const B={};G=Object.assign({},GB);for(const p of P){B[p.id]=p;if(!p._i)p._i=[p.img,p.vimg?p.vimg.slice():p.vimg,p.ng];else{p.img=p._i[0];p.vimg=p._i[1]?p._i[1].slice():p._i[1];p.ng=p._i[2]}}
  const K=Object.keys(PH).sort((a,b)=>{const x=a.split(':'),y=b.split(':');return x[0]-y[0]||(x[1]=='m'?-1:y[1]=='m'?1:x[1]-y[1])});
  for(const k of K){const [id,j]=k.split(':'),p=B[id],u=PH[k];if(!p||!u)continue;
   if(j=='m'){if(p.img!==u){p.img=u;p._phm=1;ch=1}continue}
   const i=+j;if(!p.v||!p.v[i])continue;if(!p.vimg)p.vimg=p.v.map(()=>null);
   if(!p.img){p.img=u;p._phm=1;p.vimg[i]=0;ch=1;continue}
   if(p.img===u){if(p.vimg[i]!==0){p.vimg[i]=0;ch=1}continue}
-  const g=G[p.id]||(G[p.id]=[]);let x=g.indexOf(u);if(x<0){g.push(u);x=g.length-1;ch=1}
+  let g=G[p.id]||[];if(g===GB[p.id]||!G[p.id])g=G[p.id]=g.slice();let x=g.indexOf(u);if(x<0){g.push(u);x=g.length-1;ch=1}
   if(p.vimg[i]!==x+1){p.vimg[i]=x+1;ch=1}p.ng=Math.max(p.ng||1,gal(p).length)}
  return ch}
 function applyStock(o){if(!o||!o.s)return;const B={};for(const p of P)B[p.id]=p;for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v&&p.v[i])p.v[i][1]=o.s[k]}if(o.d&&o.d.nava)$('asof').textContent=o.d.nava;render()}
@@ -614,7 +616,14 @@ async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-
  if(c&&await unlock(c)){load();save();pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit();if(window.ssInit)ssInit()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}}
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render()}
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();modeUI();
-fetch('all.json').then(r=>r.json()).then(d=>{P=d;render();initMode();fetch(LOGURL+'?a=stock').then(r=>r.json()).then(applyStock).catch(()=>{});fetch(LOGURL+'?a=photos').then(r=>r.json()).then(m=>{PH=m||{};if(applyPhotos())render()}).catch(()=>{});fetch(LOGURL+'?a=prod').then(r=>r.json()).then(m=>{PDX=m||{};if(applyProd())render()}).catch(()=>{});return Promise.all(['gal.json','gal2.json'].map(f=>fetch(f).then(r=>r.json())))}).then(([a,b])=>{G=Object.assign(G,a,b);applyPhotos();render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
+// ข้อมูลสดจาก Apps Script: ?a=boot = {stock,photos,prod} ครั้งเดียว (22 ธ.ค. 2569) · จำไว้ในเครื่อง (nava_boot) โชว์ก่อนระหว่างรอของใหม่ · boot ใช้ไม่ได้ → ดึงแยก 3 ครั้งแบบเดิม
+function applyBoot(b){if(!b)return;if(b.prod){PDX=b.prod;applyProd()}if(b.photos){PH=b.photos;applyPhotos()}if(b.stock&&b.stock.s)applyStock(b.stock);else render()}
+const getJ=u=>fetch(u).then(r=>r.json());
+const BOOTQ=getJ(LOGURL+'?a=boot').then(b=>{if(!b||!b.boot)throw 0;return b}).catch(()=>({})).then(async b=>{await Promise.all(['stock','photos','prod'].map(async k=>{if(!b[k])b[k]=await getJ(LOGURL+'?a='+k).catch(()=>null)}));return b});
+getJ('all.json').then(d=>{P=d;let old=null,oj='';try{oj=localStorage.getItem('nava_boot')||'';old=JSON.parse(oj||'null')}catch(_){}
+ if(old)applyBoot(old);else render();initMode();
+ BOOTQ.then(b=>{const n={stock:b.stock||(old&&old.stock),photos:b.photos||(old&&old.photos),prod:b.prod||(old&&old.prod)},j=JSON.stringify(n);if(j===oj)return;applyBoot(n);try{localStorage.setItem('nava_boot',j)}catch(_){}});
+ return Promise.all(['gal.json','gal2.json'].map(getJ))}).then(([a,b])=>{GB=Object.assign(a,b);applyPhotos();render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
 </script>
 <style>
 #prebn{display:none;max-width:1200px;margin:10px auto 0;padding:0 12px}
