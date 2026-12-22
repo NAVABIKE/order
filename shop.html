@@ -377,8 +377,11 @@ $('myb').onclick=openMy;
 /* load */
 addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(wheels,150)});
 wheels();CART=LS.get('navashop_cart',[]);
+const STOCKQ=fetch(API+'?a=stock').then(r=>r.json()).catch(()=>null); // เริ่มดึงสต๊อกพร้อมรายการสินค้า
 fetch('shop.json').then(r=>r.json()).then(d=>{P=d;saveCart();grid();
-  fetch(API+'?a=stock').then(r=>r.json()).then(o=>{if(o&&o.s){const B={};P.forEach(p=>B[p.id]=p);for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v[i])p.v[i][1]=o.s[k]}saveCart();grid()}}).catch(()=>{});
+  const useStock=o=>{if(o&&o.s){const B={};P.forEach(p=>B[p.id]=p);for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v[i])p.v[i][1]=o.s[k]}saveCart();grid()}};
+  let sj='';try{sj=localStorage.getItem('nava_shop_stock')||'';if(sj)useStock(JSON.parse(sj))}catch(_){}
+  STOCKQ.then(o=>{const j=JSON.stringify(o);if(!o||!o.s||j===sj)return;useStock(o);try{localStorage.setItem('nava_shop_stock',j)}catch(_){}});
   return fetch('shopgal.json')}).then(r=>r.json()).then(g=>{G=g}).catch(()=>{if(!P.length)$('grid').innerHTML='<div class="load">โหลดรายการไม่สำเร็จ รีเฟรชหน้าอีกครั้ง</div>'});
 </script>
 </body>
