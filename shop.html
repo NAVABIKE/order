@@ -219,7 +219,7 @@ const LINE_OA='https://line.me/R/ti/p/@navabike';
 const PROV=['กรุงเทพมหานคร','กระบี่','กาญจนบุรี','กาฬสินธุ์','กำแพงเพชร','ขอนแก่น','จันทบุรี','ฉะเชิงเทรา','ชลบุรี','ชัยนาท','ชัยภูมิ','ชุมพร','เชียงราย','เชียงใหม่','ตรัง','ตราด','ตาก','นครนายก','นครปฐม','นครพนม','นครราชสีมา','นครศรีธรรมราช','นครสวรรค์','นนทบุรี','นราธิวาส','น่าน','บึงกาฬ','บุรีรัมย์','ปทุมธานี','ประจวบคีรีขันธ์','ปราจีนบุรี','ปัตตานี','พระนครศรีอยุธยา','พะเยา','พังงา','พัทลุง','พิจิตร','พิษณุโลก','เพชรบุรี','เพชรบูรณ์','แพร่','ภูเก็ต','มหาสารคาม','มุกดาหาร','แม่ฮ่องสอน','ยโสธร','ยะลา','ร้อยเอ็ด','ระนอง','ระยอง','ราชบุรี','ลพบุรี','ลำปาง','ลำพูน','เลย','ศรีสะเกษ','สกลนคร','สงขลา','สตูล','สมุทรปราการ','สมุทรสงคราม','สมุทรสาคร','สระแก้ว','สระบุรี','สิงห์บุรี','สุโขทัย','สุพรรณบุรี','สุราษฎร์ธานี','สุรินทร์','หนองคาย','หนองบัวลำภู','อ่างทอง','อำนาจเจริญ','อุดรธานี','อุตรดิตถ์','อุทัยธานี','อุบลราชธานี'];
 const CATS=[{k:'รถพับ 20 นิ้ว',l:'20 นิ้ว',s:'ขี่ทางไกล เดินทางทุกวัน',r:46},{k:'รถพับล้อเล็ก 14–16 นิ้ว',l:'14–16 นิ้ว',s:'พับเล็ก ขึ้นรถไฟฟ้า',r:36},{k:'จักรยานเด็ก',l:'เด็ก',s:'มีล้อช่วยทรงตัว',r:27}];
 const COL=[['ไทเทเนียม','#9C9E98'],['น้ำตาล','#7A5232'],['น้ำเงิน','#24477D'],['เหลือง','#E2BE2A'],['เขียว','#3F7D4E'],['ชมพู','#E7A2B6'],['ม่วง','#6B4F8C'],['ครีม','#EEE3C8'],['เบจ','#D8C7A5'],['เงิน','#C3C7CB'],['โครม','#DCE0E3'],['ทอง','#C9A54A'],['แดง','#C42129'],['ขาว','#F6F6F4'],['เทา','#8A9095'],['ฟ้า','#7FB5DE'],['ดำ','#26292C']];
-let P=[],G={},CAT='',CART=[],SELC={},QTY=1;
+let P=[],G={},CAT='',CART=[],SELC={},QTY=1,CURD=null,LIVE=false,LIVEOK;const LIVEP=new Promise(r=>LIVEOK=r);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>'฿'+Number(n).toLocaleString('th-TH');
@@ -259,13 +259,13 @@ addEventListener('keydown',e=>{if(e.key=='Escape'){const o=[...document.querySel
 
 function detail(id){const p=P.find(x=>x.id==id);if(!p)return;
  if(SELC[id]==null||!stk(p,SELC[id])){const f=p.v.findIndex((_,i)=>stk(p,i)>0);SELC[id]=f<0?0:f}QTY=1;
- $('dTitle').textContent=p.name;drawDetail(p);openSh('shD');$('shD').querySelector('.pn').scrollTop=0}
+ CURD=id;$('dTitle').textContent=p.name;drawDetail(p);openSh('shD');$('shD').querySelector('.pn').scrollTop=0}
 function drawDetail(p){const s=SELC[p.id],n=stk(p,s),inCart=CART.filter(c=>c.id==p.id&&c.i==s).reduce((a,c)=>a+c.q,0),left=Math.max(0,n-inCart);
  if(QTY>left)QTY=Math.max(1,left);
  const imgs=[];const seen=new Set();const add=u=>{if(u&&!seen.has(u)){seen.add(u);imgs.push(u)}};add(imgOf(p,s));add(p.img);(G[p.id]||[]).forEach(add);
  const [st,stc]=stTxt(n);
  $('dBody').innerHTML=`<div class="gal" id="gal">${imgs.map(u=>`<img src="${u}" alt="${esc(p.name)}">`).join('')}</div><div class="dots" id="dots">${imgs.length>1?imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):''}</div>
-  <div class="dn"><small>DAHON</small>${esc(nm(p))}</div><div class="ds">${esc(p.sub||'')}</div><div class="dp">${fmt(p.retail)}</div>
+  <div class="dn"><small>DAHON</small>${esc(nm(p))}</div><div class="ds">${esc(p.sub||'')}</div><div class="dp">${fmt(p.retail)}</div>${p.desc?`<div class="note" style="white-space:pre-line">${esc(p.desc)}</div>`:''}
   <div class="lab">สี · ${esc(p.v[s][0])} <span style="font-weight:500;color:var(--${stc=='no'?'mut':stc=='lw'?'low':'ok'})">${st}</span></div>
   <div class="cols">${p.v.map((v,i)=>{const k=stk(p,i),[t,c]=stTxt(k);return `<button class="cb ${i==s?'on':''}" data-ci="${i}" ${k?'':'disabled'} aria-pressed="${i==s}"><span class="sw ${k?'':'x'}" style="${swc(v[0])}"></span>${esc(v[0])} <small class="${c}">${t}</small></button>`}).join('')}</div>
   ${n?`<div class="dact"><div class="qty"><button data-q="-1" aria-label="ลดจำนวน" ${QTY<=1?'disabled':''}>−</button><span aria-live="polite">${QTY}</span><button data-q="1" aria-label="เพิ่มจำนวน" ${QTY>=left?'disabled':''}>+</button></div>
@@ -336,6 +336,9 @@ function validate(){const E={};const t=FORM.tel.replace(/\D/g,'');
  return !first}
 
 async function place(){if(BUSY||!validate())return;
+ // ยังไม่ได้ราคา/สต๊อกล่าสุด → รอก่อน (ไม่เกิน 8 วิ) ถ้ายอดเปลี่ยน ให้ลูกค้าดูยอดใหม่แล้วกดยืนยันเอง
+ if(!LIVE){const snap=()=>JSON.stringify([CART,sub()]),s0=snap(),b0=$('place');b0.disabled=true;b0.textContent='กำลังเช็กราคาและสต๊อก…';await Promise.race([LIVEP,new Promise(r=>setTimeout(r,8000))]);
+  if(snap()!==s0){drawCO();const f=$('fail');if(f){f.textContent='ราคาหรือสต๊อกเพิ่งอัปเดต ตรวจยอดใหม่แล้วกดยืนยันอีกครั้ง';f.classList.add('on')}return}if(BUSY)return}
  saveCart();if(!CART.length)return drawCO();
  BUSY=true;$('place').disabled=true;$('place').textContent='กำลังส่งออเดอร์…';$('fail').classList.remove('on');
  const lines=CART.map(c=>{const p=P.find(x=>x.id==c.id);return `${p.name} สี${p.v[c.i][0]} × ${c.q} = ${fmt(c.q*p.retail)}`});
@@ -377,12 +380,28 @@ $('myb').onclick=openMy;
 /* load */
 addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(wheels,150)});
 wheels();CART=LS.get('navashop_cart',[]);
-const STOCKQ=fetch(API+'?a=stock').then(r=>r.json()).catch(()=>null); // เริ่มดึงสต๊อกพร้อมรายการสินค้า
-fetch('shop.json').then(r=>r.json()).then(d=>{P=d;saveCart();grid();
-  const useStock=o=>{if(o&&o.s){const B={};P.forEach(p=>B[p.id]=p);for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v[i])p.v[i][1]=o.s[k]}saveCart();grid()}};
-  let sj='';try{sj=localStorage.getItem('nava_shop_stock')||'';if(sj)useStock(JSON.parse(sj))}catch(_){}
-  STOCKQ.then(o=>{const j=JSON.stringify(o);if(!o||!o.s||j===sj)return;useStock(o);try{localStorage.setItem('nava_shop_stock',j)}catch(_){}});
-  return fetch('shopgal.json')}).then(r=>r.json()).then(g=>{G=g}).catch(()=>{if(!P.length)$('grid').innerHTML='<div class="load">โหลดรายการไม่สำเร็จ รีเฟรชหน้าอีกครั้ง</div>'});
+// ข้อมูลสดจากหลังร้าน: ?a=boot = {stock, photos, prod} · จำไว้ในเครื่องที่ nava_boot (ใช้ร่วมกับ index.html) · boot ใช้ไม่ได้ → ดึงแยก 3 ครั้ง
+// prod = ชื่อ/สเปก/รายละเอียด/ราคาปลีก จากแท็บ 🛠️ แก้ไขสินค้า · photos = รูปจากแท็บ 📷 รูปสินค้า · เริ่มจากค่าในไฟล์ (_o, _i, GB) ทุกครั้ง ค่าที่ลบแล้วจึงไม่ค้าง
+let GB={},PDX={},PH={};
+function applyProd(){for(const p of P){const o=PDX[p.id]||{},F=['name','sub','desc','retail'];if(!p._o){p._o={};F.forEach(f=>p._o[f]=p[f])}F.forEach(f=>{p[f]=o[f]!==undefined?o[f]:p._o[f]})}}
+function applyPhotos(){const B={};G=Object.assign({},GB);for(const p of P){B[p.id]=p;if(!p._i)p._i=[p.img,(p.vimg||p.v.map(()=>null)).slice()];p.img=p._i[0];p.vimg=p._i[1].slice()}
+ const K=Object.keys(PH).sort((a,b)=>{const x=a.split(':'),y=b.split(':');return x[0]-y[0]||(x[1]=='m'?-1:y[1]=='m'?1:x[1]-y[1])});
+ for(const k of K){const [id,j]=k.split(':'),p=B[id],u=PH[k];if(!p||!u)continue;if(j=='m'){p.img=u;continue}
+  const i=+j;if(!p.v[i])continue;if(!p.img||p.img===u){p.img=u;p.vimg[i]=0;continue}
+  const g=G[id]=(G[id]||[]).slice();let x=g.indexOf(u);if(x<0){g.push(u);x=g.length-1}p.vimg[i]=x+1}}
+function applyBoot(b){if(b.prod){PDX=b.prod;applyProd()}if(b.photos){PH=b.photos;applyPhotos()}
+ if(b.stock&&b.stock.s){const B={};P.forEach(p=>B[p.id]=p);for(const k in b.stock.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v[i])p.v[i][1]=b.stock.s[k]}}
+ saveCart();grid();redraw()}
+// หน้าต่างที่เปิดอยู่ต้องโชว์ราคาเดียวกับที่จะส่งจริง
+function redraw(){if($('shD').classList.contains('on')){const p=P.find(x=>x.id==CURD);if(p){$('dTitle').textContent=p.name;drawDetail(p)}}
+ if($('shC').classList.contains('on')&&$('place')){const n=$('shC').querySelector('.pn'),y=n.scrollTop,f=document.activeElement&&document.activeElement.id;let c=null;try{c=document.activeElement.selectionStart}catch(_){}
+  drawCO();n.scrollTop=y;const e=f&&$(f);if(e){e.focus({preventScroll:true});try{if(c!=null)e.setSelectionRange(c,c)}catch(_){}}}}
+const getJ=u=>fetch(u).then(r=>r.json());
+const BOOTQ=getJ(API+'?a=boot').then(b=>{if(!b||!b.boot)throw 0;return b}).catch(()=>({})).then(async b=>{await Promise.all(['stock','photos','prod'].map(async k=>{if(!b[k])b[k]=await getJ(API+'?a='+k).catch(()=>null)}));return b});
+getJ('shop.json').then(d=>{P=d;let old=null,oj='';try{localStorage.removeItem('nava_shop_stock');oj=localStorage.getItem('nava_boot')||'';old=JSON.parse(oj||'null')}catch(_){}
+  if(old)applyBoot(old);else{saveCart();grid()}
+  BOOTQ.then(async b=>{while(BUSY)await new Promise(r=>setTimeout(r,300));const n={stock:b.stock||(old&&old.stock),photos:b.photos||(old&&old.photos),prod:b.prod||(old&&old.prod)},j=JSON.stringify(n);if(j!==oj){applyBoot(n);try{localStorage.setItem('nava_boot',j)}catch(_){}}LIVE=true;LIVEOK()});
+  return getJ('shopgal.json')}).then(g=>{GB=g;applyPhotos();grid();redraw()}).catch(()=>{if(!P.length)$('grid').innerHTML='<div class="load">โหลดรายการไม่สำเร็จ รีเฟรชหน้าอีกครั้ง</div>'});
 </script>
 </body>
 </html>
