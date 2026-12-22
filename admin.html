@@ -139,6 +139,7 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .ptb tr.sub td{border-top:0;text-align:left;padding-top:0;padding-bottom:10px}.ptb .ps{display:inline-block;background:var(--bg);border-radius:8px;padding:3px 8px;margin:3px 4px 0 0;font-size:13px}
 .ptb .ps input{width:52px;font:inherit;padding:2px 4px;border:1px solid var(--line);border-radius:6px;text-align:center}.ptb .ps input.need{border-color:var(--red);background:#fff4f3}
 .bil{font-size:13.5px;margin:6px 0 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lnkb{border:none;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:0}
+.sot{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}.sot th:first-child{width:48%}.sot td:first-child{overflow-wrap:anywhere}.sot select{width:100%}.sot th{text-align:left;font-weight:500;color:#64748b}.sot td,.sot th{padding:4px 6px 4px 0;border-top:1px solid var(--line);vertical-align:top}.sot td:not(:first-child),.sot th:not(:first-child){text-align:right;white-space:nowrap}.so select{max-width:100%;font:inherit;font-size:13px}
 .bilp{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#f8fafd;font-size:13.5px;margin:4px 0}.bilp .bc{display:block;padding:5px 0;border-top:1px solid var(--line);cursor:pointer}.bilp .bc.used{opacity:.55}
 .anote{background:#fff8db;border:1px solid #f3d36b;border-radius:8px;padding:7px 9px;font-size:14px;position:relative}.anote .anh{font-size:12px;color:#8a6d1a;font-weight:600;margin-bottom:2px;padding-right:40px}.anote .ant{white-space:pre-wrap;color:#3b2f05}.anote .anedit{position:absolute;top:5px;right:6px;border:0;background:none;color:#8a6d1a;font:inherit;font-size:12px;cursor:pointer}.anote textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid #e6c65a;border-radius:6px;padding:6px;margin-top:4px}.anote .anb{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.anote .anb .btn{padding:6px 14px;font-size:14px}.anbtn{border-color:#e6c65a!important;color:#8a6d1a!important}
 .b-ds{background:#fff1d6;color:#b45309}.dsx{background:#fff7e6;border:1px solid #f5c26b;border-radius:8px;padding:7px 9px;font-size:14px;display:flex;flex-direction:column;gap:6px}.dsx .dsh{color:#92400e}.lblb{align-self:flex-start;border:0;background:#f59e0b;color:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.lblb:disabled{opacity:.6}
@@ -714,7 +715,7 @@ function ordersView(){$('wrap').innerHTML=`<div class="chips" id="chips"></div>
  <div class="bar"><input id="q" placeholder="ค้นหา เลขออเดอร์ / ร้าน / ชื่อ / สินค้า" value="${esc(Q)}"><select id="ty"><option value="">ทุกประเภท</option><option>ร้านค้า</option><option>ส่งแทน</option><option>ลูกค้าปลีก</option></select>
  <button class="btn o" id="rf">🔄 รีเฟรช</button><span class="upd" id="upd"></span></div><div id="list"><div class="empty">กำลังโหลดออเดอร์…</div></div>`;
  $('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;renderOrders()};$('ty').onchange=e=>{TY=e.target.value;renderOrders()};$('rf').onclick=()=>loadOrders(true);
- loadOrders(true);clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden&&!ANED&&!PFORM.id)loadOrders()},60000)}
+ loadOrders(true);clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden&&!ANED&&!SOPEN&&!PFORM.id)loadOrders()},60000)}
 async function loadOrders(force){try{const r=await api({op:'orders',days:60});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   const newIds=r.orders.filter(o=>o.st=='ใหม่').map(o=>o.id);const before=O.filter(o=>o.st=='ใหม่').map(o=>o.id);
   O=r.orders;LAST=Date.now();renderOrders();
@@ -735,12 +736,13 @@ function renderOrders(){if(ME&&ME.role=='pick')return renderPick();if(!$('list')
   <div class="sum">${fmt(o.sum)} <span class="t" style="font-weight:400">· ${o.n} ชิ้น</span></div>
   ${o.type=='ส่งแทน'||o.ds?dsHtml(o):''}<pre>${esc(o.items)}</pre>${o.ship?`<div class="ship">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}
   ${canShip()?`<button class="shipb" data-ship="${esc(o.id)}">🚚 ${o.ship?'แก้ค่าขนส่ง':'เพิ่มค่าขนส่ง'}</button>`:''}
-  ${anoteHtml(o)}${billHtml(o)}
+  ${anoteHtml(o)}${soHtml(o)}${billHtml(o)}
   <div class="st">${STS.map((s,i)=>`<button class="k${i} ${o.st==s?'on':''}" data-id="${esc(o.id)}" data-s="${s}" ${BUSY[o.id]?'disabled':''}>${s}</button>`).join('')}<button class="cp" data-cp="${esc(o.id)}" title="คัดลอก">📋</button></div>
   ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}</div>`}).join('')+'</div>';
  $('list').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSt(b.dataset.id,b.dataset.s));
  $('list').querySelectorAll('[data-ship]').forEach(b=>b.onclick=()=>setShip(b.dataset.ship));
  $('list').querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>billOpen(b.dataset.bill));
+ soBind();
  $('list').querySelectorAll('[data-bck]').forEach(c=>c.onchange=()=>{BSEL[c.dataset.bck]=c.checked});
  $('list').querySelectorAll('[data-bsave]').forEach(b=>b.onclick=()=>billSave(b.dataset.bsave,b));
  $('list').querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>{BOPEN=null;renderOrders()});
@@ -770,6 +772,32 @@ async function setSt(id,s){const o=O.find(x=>x.id==id);if(!o||o.st==s)return;if(
  const old=o.st;o.st=s;o.su=Date.now();BUSY[id]=1;renderOrders();
  let ok=false;try{const r=await api({op:'status',id,st:s});if(!r.ok)throw 0;ok=true}catch(e){o.st=old;alert('บันทึกสถานะไม่สำเร็จ ลองใหม่อีกครั้ง')}
  delete BUSY[id];renderOrders();if(ok&&s=='เปิดบิลแล้ว'&&canBill()&&!o.bz)billOpen(id)}
+// ---------- ใบสั่งขาย Express จากออเดอร์ (22 ธ.ค. 2569) — ดู/คัดลอกอย่างเดียว ยังไม่ส่งเข้า Express เอง ----------
+let SOPEN=null,SOD=null,SOP={};const SOVAT={nava:'1 - รวม VAT',wan:'ไม่มี VAT'};
+function soHtml(o){if(!canBill()||o.st=='ยกเลิก')return '';
+ return `<div class="bil"><button class="lnkb" data-so="${esc(o.id)}">📝 ${SOPEN==o.id?'ปิดใบสั่งขาย':'ใบสั่งขาย'}</button></div>`+(SOPEN==o.id?soPanel(o):'')}
+function soName(k){const [id,i]=String(k).split(':'),p=(PROD||[]).find(x=>String(x.id)==id);if(!p)return k;const v=p.v&&p.v[i];return p.name+(v&&v[0]?' · '+v[0]:'')}
+function soPick(s){return SOP[s]=SOP[s]||{cust:null,code:{}}}
+function soCust(s){const c=SOD.co[s].cust||[],p=soPick(s);return p.cust!=null?p.cust:c.length==1?c[0].c:''}
+function soCode(s,l){const p=soPick(s).code[l.k];return p||(l.codes.length==1?l.codes[0].c:'')}
+function soPanel(o){if(!SOD)return '<div class="bilp">กำลังเตรียมใบสั่งขาย…</div>';if(SOD.err)return `<div class="bilp">${esc(SOD.err)}</div>`;
+ const K=['nava','wan'].filter(s=>SOD.co[s]);let h='';
+ K.forEach(s=>{const c=SOD.co[s],C=c.cust||[],cu=soCust(s);const miss=(cu?0:1)+c.lines.filter(l=>!soCode(s,l)).length;
+  h+=`<div class="bilp so"><div><b>${BCO[s]}</b> · ใบสั่งขายถัดไป <b>${esc(c.no||'-')}</b> · ประเภทราคา <b>${SOVAT[s]}</b></div>
+  <div style="margin:6px 0">ลูกค้า Express: ${C.length>1?`<select data-soc="${s}"><option value="">— เลือก —</option>${C.map(x=>`<option value="${esc(x.c)}" ${cu==x.c?'selected':''}>${esc(x.c)}${x.n?' '+esc(x.n):''} (${x.k} บิล)</option>`).join('')}</select>`:C.length?`<b>${esc(C[0].c)}</b> ${esc(C[0].n||'')}`:`<input data-soc="${s}" value="${esc(cu)}" placeholder="พิมพ์รหัสลูกค้า" style="width:150px"> <span class="dn">ยังไม่เคยเปิดบิลให้ร้านนี้</span>`}</div>
+  <table class="sot"><tr><th>รหัส</th><th>จำนวน</th><th>คงเหลือ</th><th>เคยขาย</th></tr>${c.lines.map(l=>{const cd=soCode(s,l),x=l.codes.find(y=>y.c==cd)||{};
+   return `<tr><td>${l.codes.length>1?`<select data-sok="${s}|${esc(l.k)}"><option value="">— เลือกรหัส —</option>${l.codes.map(y=>`<option value="${esc(y.c)}" ${cd==y.c?'selected':''}>${esc(y.c)} (เหลือ ${y.s})</option>`).join('')}</select>`:`<b>${esc(cd)}</b>`}<div class="t">${esc(x.n||soName(l.k))}</div></td><td>${l.q}</td><td class="${cd&&x.s<l.q?'dn':''}">${cd?x.s:'-'}</td><td>${x.p?fmt(x.p):'-'}</td></tr>`}).join('')}</table>
+  ${c.lines.some(l=>{const x=l.codes.find(y=>y.c==soCode(s,l));return x&&x.s<l.q})?'<div class="dn" style="margin-top:4px">⚠️ มีรายการที่สต๊อกไม่พอ ตรวจก่อนเปิดบิล</div>':''}
+  <button class="btn" data-socp="${s}" ${miss?'disabled':''} style="padding:6px 12px;margin-top:8px">${miss?'เลือกรหัสให้ครบก่อน':'📋 คัดลอกให้โปรแกรมช่วยคีย์'}</button></div>`});
+ if(SOD.none.length)h+=`<div class="bilp"><b class="dn">❗ ยังไม่ผูกรหัส Express ${SOD.none.length} รายการ</b> ต้องคีย์เอง: ${SOD.none.map(x=>esc(soName(x.k))+' × '+x.q).join(', ')}</div>`;
+ return h||'<div class="bilp">ออเดอร์นี้ไม่มีข้อมูลรายการสินค้าแบบแยกรหัส</div>'}
+async function soOpen(id){if(SOPEN==id){SOPEN=null;return renderOrders()}SOPEN=id;SOD=null;SOP={};renderOrders();let d;
+ try{const [r]=await Promise.all([api({op:'sodraft',id}),PROD?0:ensureData()]);if(!r.ok)throw new Error(r.msg||'');d=r}catch(e){d={err:'โหลดไม่สำเร็จ '+(e.message||'')}}if(SOPEN==id){SOD=d;renderOrders()}}
+function soText(s){const c=SOD.co[s];return ['NAVASO1',s,c.no||'',soCust(s),SOPEN,c.lines.length].join('\t')+'\r\n'+c.lines.map(l=>soCode(s,l)+'\t'+l.q).join('\r\n')+'\r\nEND'}
+function soBind(){const L=$('list');L.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>soOpen(b.dataset.so));
+ L.querySelectorAll('[data-soc]').forEach(x=>x.onchange=()=>{soPick(x.dataset.soc).cust=x.value.trim().toUpperCase();renderOrders()});
+ L.querySelectorAll('[data-sok]').forEach(x=>x.onchange=()=>{const i=x.dataset.sok.indexOf('|');soPick(x.dataset.sok.slice(0,i)).code[x.dataset.sok.slice(i+1)]=x.value;renderOrders()});
+ L.querySelectorAll('[data-socp]').forEach(b=>b.onclick=async()=>{const t=b.textContent;try{await navigator.clipboard.writeText(soText(b.dataset.socp));b.textContent='✅ คัดลอกแล้ว'}catch(_){b.textContent='✖ คัดลอกไม่ได้'}setTimeout(()=>b.textContent=t,1800)})}
 // ---------- ผูกออเดอร์กับบิล Express (20 ธ.ค. 2569) — ให้ร้านเห็นของที่เปิดบิลจริง ----------
 const BCO={nava:'นาวาไบค์',wan:'หวานรถพับ',ccnv:'CCNV'};let BOPEN=null,BSUG=null,BSEL={};
 function canBill(){return ME&&['all','admin','acct'].includes(ME.role)}
