@@ -258,19 +258,20 @@ main{max-width:none;margin:0;padding:14px 0}
 <div class="layout">
 <div class="stick" id="stick">
   <div class="gtabs" id="gtabs"></div>
+  <div class="srow"><input class="search" id="q" type="search" enterkeyhint="search" placeholder="🔍 ค้นหาทุกแบรนด์ เช่น หลักอาน, K3" aria-label="ค้นหาสินค้าทุกแบรนด์"><button class="only" id="only" aria-pressed="false">มีของ</button></div>
   <div class="btabs" id="btabs"></div>
-  <div class="trow"><div class="tabs" id="tabs"></div><button class="sbtn" id="sbtn" aria-label="ค้นหา">🔍</button></div>
-  <input class="search" id="q" placeholder="🔍 ค้นหาสินค้า เช่น บันได, หลักอาน" aria-label="ค้นหาสินค้า">
-</div>
+  <div class="trow"><div class="tabs" id="tabs"></div></div>
+  </div>
 <main id="main"><p>กำลังโหลดสินค้า…</p></main>
 </div>
 <footer>นาวาไบค์ · ผู้นำเข้าและตัวแทนจำหน่าย Dahon ประเทศไทย<br>ราคาและสต๊อกอาจเปลี่ยนแปลงได้ ทางร้านจะยืนยันออเดอร์ทาง LINE อีกครั้ง</footer>
-<div class="bar"><div class="in">
+<div class="bar z" id="cbar"><div class="in">
   <div class="tot"><span id="cnt">0 ชิ้น</span><span class="dot"> · </span><b id="sum">฿0</b> <small>(<span class="pl">ราคาปลีก</span>)</small></div>
-  <button class="btn y" id="open" disabled>ดูออเดอร์</button>
+  <button class="btn y" id="open" disabled>ดูตะกร้า</button>
 </div></div>
+<nav class="dock" id="dock" aria-label="เมนูหลัก"></nav>
 <div class="sheet" id="sheet"><div class="panel">
-  <h2>สรุปออเดอร์</h2>
+  <div class="ph2"><h2>ตะกร้าและส่งออเดอร์</h2><button class="px" id="px" aria-label="ปิด">✕</button></div>
   <div id="list"></div>
   <div class="li" style="font-weight:600;border:0"><span><span id="sumlab">รวม</span> (<span class="pl">ราคาปลีก</span>)</span><span id="sum2"></span></div><div id="rcart"></div>
   <label class="fld"><span id="shoplab">ชื่อลูกค้า</span> *<input id="shop" autocomplete="organization"></label>
@@ -287,8 +288,7 @@ main{max-width:none;margin:0;padding:14px 0}
    </div>
   </div>
   <div id="editbox" class="promo" style="display:none;margin-top:10px"></div>
-  <div class="acts"><button class="btn g" id="send">✅ ส่งออเดอร์ถึงนาวาไบค์</button></div>
-  <div class="msg" id="msg"></div>
+  <div class="sendbox"><div class="msg" id="msg"></div><button class="btn g" id="send">✅ ส่งออเดอร์ถึงนาวาไบค์</button></div>
   <div class="note" id="snote">กดปุ่มนี้ ออเดอร์จะถึงนาวาไบค์ทันที พร้อมเลขออเดอร์ไว้อ้างอิง ไม่ต้องส่ง LINE ซ้ำ</div>
   <details class="alt" id="alt"><summary>หรือส่งออเดอร์ทาง LINE เอง</summary>
   <div class="acts">
@@ -297,7 +297,7 @@ main{max-width:none;margin:0;padding:14px 0}
   </div>
   <div class="note" id="lnote">กด "ส่งออเดอร์ทาง LINE" แล้วเลือกแชทของนาวาไบค์ แล้วกดส่ง ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้ววางในแชทแทน</div>
   </details>
-  <div class="acts"><button class="btn o" id="close">กลับไปเลือกสินค้า</button><button class="btn o" id="clear">ล้างออเดอร์</button></div>
+  <div class="acts"><button class="btn o" id="close">← เลือกสินค้าต่อ</button><button class="btn o" id="clear" style="color:var(--red)">ล้างตะกร้า</button></div>
 </div></div>
 <div class="lg mo" id="mo"><div class="bx" id="mox"></div></div>
 <script>(function(){const L=()=>document.querySelectorAll('.lg');const f=()=>{const on=[...L()].some(e=>e.classList.contains('on'));if(on){document.body.dataset.lgl=1;document.body.style.overflow='hidden'}else if(document.body.dataset.lgl){delete document.body.dataset.lgl;document.body.style.overflow=''}};const o=new MutationObserver(f);const go=()=>L().forEach(e=>o.observe(e,{attributes:true,attributeFilter:['class']}));document.readyState=='loading'?document.addEventListener('DOMContentLoaded',go):go()})()</script>
@@ -384,60 +384,49 @@ function promoBox(p){if(d12On()&&d12Ok(p)){const n=d12Qty(lines());return `<div 
  const f=Math.floor(n/o.buy)*o.free,need=o.buy-(n%o.buy);
  return `<div class="promo">🎁 โปรโมชั่น ${o.txt}<br><small>${n?`ใส่แล้ว ${n} ชิ้น · ${f?`ได้แถม ${f} ชิ้น · `:''}อีก ${need} ชิ้นได้แถมเพิ่ม 1`:`ซื้อครบ ${o.buy} ชิ้น แถมฟรี ${o.free} ชิ้น`}</small></div>`}
 function promoLines(){const out=[];for(const o of PROMOS){if(!promoOn(o))continue;if(o.cheap)continue;const n=promoQty(o),f=Math.floor(n/o.buy)*o.free;if(f)out.push(`🎁 โปร ${o.name} ซื้อ ${o.buy} แถม ${o.free}: ซื้อ ${n} ชิ้น ได้แถม ${f} ชิ้น (แจ้งรุ่น/สีของแถมในหมายเหตุ)`)}return out}
-function render(){setTimeout(logBrand,0);
-  const q=$('q').value.trim().toLowerCase();
-  const ORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','BICECO','G-PRO ONE','ONEGOO','KENDA','ยางนอก','Litepro'];const brands=[...new Set(P.map(p=>p.brand))].filter(b=>DEALER||(b!='KENDA'&&b!='ยางนอก')).sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
-  const cnt=bs=>lines().filter(x=>bs.includes(x.p.brand)).reduce((a,x)=>a+x.n,0);
-  const grp=b=>BIKE.includes(b)?0:1, cg=grp(curBrand);
-  $('gtabs').innerHTML=[['🚲 จักรยาน',0],['🔧 อะไหล่ & อุปกรณ์',1]].map(([t,g])=>{const n=cnt(brands.filter(b=>grp(b)==g));return `<button class="${g==cg?'on':''}" data-g="${g}">${t}${n?`<span class="bn">${n}</span>`:''}</button>`}).join('');
-  const WIDE=matchMedia('(min-width:1000px)').matches;$('btabs').innerHTML=brands.filter(b=>WIDE||grp(b)==cg).map(b=>{const n=cnt([b]);return `<button class="${b==curBrand?'on':''}" data-b="${b}">${b=='KENDA'?'ยางใน KENDA':WIDE?b.replace(/^จักรยาน (.+)$/,'$1 (จักรยาน)').replace(/^อุปกรณ์ (.+)$/,'$1 (อุปกรณ์)'):b.replace(/^(จักรยาน|อุปกรณ์) /,'')}${n?`<span class="bn">${n}</span>`:''}</button>`}).join('');
-  const BP=P.filter(p=>p.brand==curBrand);
-  const cats=[...new Set(BP.map(p=>p.cat))];
-  $('tabs').innerHTML=['ทั้งหมด',...cats].map(c=>`<button class="${c==curCat?'on':''}" data-c="${c}">${c}</button>`).join('');
-  let h='';
-  if(curBrand=='KENDA'){
-    const ban=BP.find(p=>p.img);
-    h+=`<div class="kban">${ban?`<img src="${ban.img}" alt="">`:''}<div><b>ยางใน KENDA กล่องแดง</b><br>ราคาส่งต่อเส้น · สั่งรวม 50 เส้น คละไซส์ ส่งฟรี<br><small>A/V = จุ๊บใหญ่ · F/V = จุ๊บเล็ก · 48L/60L/80L = ความยาวจุ๊บ</small></div></div>`;
-    {const n=lines().filter(x=>x.p.brand=='KENDA').reduce((a,x)=>a+x.n,0);h+=`<div class="kprog ${n>=50?'full':''}">${n>=50?`✅ เลือกแล้ว ${n} เส้น · ครบ 50 เส้น ส่งฟรี`:`🛒 เลือกแล้ว ${n} เส้น · อีก ${50-n} เส้นส่งฟรี`}</div>`;}
-    for(const c of cats){
-      if(curCat!='ทั้งหมด'&&c!=curCat)continue;
-      const items=BP.filter(p=>p.cat==c&&(!q||(p.name+p.v.map(v=>v[0]).join(' ')).toLowerCase().includes(q)));
-      if(!items.length)continue;
-      h+=`<h2 class="cat">${c}</h2><div class="ktab">`;
-      for(const p of items){
-        h+=`<div class="ksize">${p.name.replace('ยางใน Kenda ','')}</div>`;
-        p.v.forEach(([lab,st],i)=>{const k=key(p,i),n=cart[k]||0,out=st<=0,pr=unitPrice(p,i);
-          h+=`<div class="krow"><span class="kv">${lab}</span><span class="kp">${pr?fmt(pr):'สอบถาม'}</span><span class="ks ${out?'out':''}">${out?'หมด':'เหลือ '+st}</span>
-          <div class="qty"><button data-k="${k}" data-d="-1" ${n<=0?'disabled':''} aria-label="ลด">−</button><input data-k="${k}" inputmode="numeric" value="${n}" ${out?'disabled':''} aria-label="จำนวน ${p.name} ${lab}"><button data-k="${k}" data-d="1" ${out||n>=st?'disabled':''} aria-label="เพิ่ม">+</button></div></div>`});
-      }
-      h+='</div>';
-    }
-    $('main').innerHTML=h||'<p>ไม่พบสินค้า</p>';totals();return;
-  }
-  for(const c of cats){
-    if(curCat!='ทั้งหมด'&&c!=curCat)continue;
-    const items=BP.filter(p=>p.cat==c&&(!q||(p.name+p.sub+p.v.map(v=>v[0]).join(' ')).toLowerCase().includes(q)));
-    if(!items.length)continue;
-    h+=`<h2 class="cat">${c}</h2><div class="grid">`;
-    for(const p of items){
-      const gi=curIdx(p),gs=gal(p);
-      h+=`<div class="card">${p.img?`<div class="pic" data-view="${p.id}"><img src="${gs[gi]||p.img}" alt="${p.name}" loading="lazy">${p.ng>1?`<span class="cnt">${p.ng} รูป</span>`:''}</div>`:`<div class="noimg">ยังไม่มีรูป</div>`}<div class="body">
-      <div class="name">${p.name}</div><div class="desc">${p.sub}</div>${p.desc?`<button class="more" data-desc="${p.id}">📄 ดูรายละเอียด</button>`:''}${promoBox(p)}
-      ${priceBox(p)}`;
-      p.v.forEach(([lab,st],i)=>{const k=key(p,i),n=cart[k]||0,out=st<=0;
+// ปุ่มจำนวน: ยังไม่เลือก = ปุ่ม "+ เพิ่ม" ปุ่มเดียว · เลือกแล้ว = − จำนวน + (แตะตัวเลขพิมพ์เองได้) · always = โชว์ − 0 + ตลอด (ยางใน)
+let ONLY=false;
+function qtyBox(k,always){const [id,i]=k.split(':').map(Number),p=P.find(x=>x.id==id);if(!p||!p.v[i])return'';const [lab,st]=p.v[i],n=cart[k]||0,out=st<=0,at=`data-q="${k}"${always?' data-qa="1"':''}`;
+ if(out&&!n)return `<div class="qx" ${at}>${DEALER?(WAIT.has(k)?'<button class="ntf on" disabled>✓ รอแจ้ง</button>':`<button class="ntf" data-ntf="${k}">🔔 แจ้งเมื่อมีของ</button>`):''}</div>`;
+ if(!n&&!always)return `<div class="qx" ${at}><button class="addb" data-k="${k}" data-d="1" aria-label="เพิ่ม ${p.name} ${lab}">+ เพิ่ม</button></div>`;
+ return `<div class="qty${n?' has':''}" ${at}><button data-k="${k}" data-d="-1" ${n<=0?'disabled':''} aria-label="ลด">−</button><input data-k="${k}" inputmode="numeric" value="${n}" aria-label="จำนวน ${p.name} ${lab}"><button data-k="${k}" data-d="1" ${n>=st?'disabled':''} aria-label="เพิ่ม">+</button></div>`}
+const BORD=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','BICECO','G-PRO ONE','ONEGOO','KENDA','ยางนอก','Litepro'];
+function brandsNow(){return [...new Set(P.map(p=>p.brand))].filter(b=>DEALER||(b!='KENDA'&&b!='ยางนอก')).sort((a,b)=>{const i=BORD.indexOf(a),j=BORD.indexOf(b);return (i<0?99:i)-(j<0?99:j)})}
+const qWords=()=>$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+const hitP=(p,W)=>{const t=(p.name+' '+(p.sub||'')+' '+p.brand+' '+p.cat+' '+p.v.map(v=>v[0]).join(' ')).toLowerCase();return W.every(w=>t.includes(w))};
+const inS=p=>p.v.some((v,i)=>v[1]>0||cart[p.id+':'+i]);
+function tabsUI(){const brands=brandsNow(),L=lines(),cnt=bs=>L.filter(x=>bs.includes(x.p.brand)).reduce((a,x)=>a+x.n,0),grp=b=>BIKE.includes(b)?0:1,cg=grp(curBrand),S=qWords().length>0;
+  $('gtabs').innerHTML=[['🚲 จักรยาน',0],['🔧 อะไหล่ & อุปกรณ์',1]].map(([t,g])=>{const n=cnt(brands.filter(b=>grp(b)==g));return `<button class="${g==cg&&!S?'on':''}" data-g="${g}">${t}${n?`<span class="bn">${n}</span>`:''}</button>`}).join('');
+  const WIDE=matchMedia('(min-width:1000px)').matches;$('btabs').innerHTML=brands.filter(b=>WIDE||grp(b)==cg).map(b=>{const n=cnt([b]);return `<button class="${b==curBrand&&!S?'on':''}" data-b="${b}">${b=='KENDA'?'ยางใน KENDA':WIDE?b.replace(/^จักรยาน (.+)$/,'$1 (จักรยาน)').replace(/^อุปกรณ์ (.+)$/,'$1 (อุปกรณ์)'):b.replace(/^(จักรยาน|อุปกรณ์) /,'')}${n?`<span class="bn">${n}</span>`:''}</button>`}).join('');
+  const cats=[...new Set(P.filter(p=>p.brand==curBrand).map(p=>p.cat))];
+  $('tabs').innerHTML=cats.length>1?['ทั้งหมด',...cats].map(c=>`<button class="${c==curCat&&!S?'on':''}" data-c="${c}">${c}</button>`).join(''):'';
+  $('stick').classList.toggle('srch',S);if(tabsUI.b!==curBrand){tabsUI.b=curBrand;const o=$('btabs').querySelector('.on'),B=$('btabs');if(o&&B.scrollWidth>B.clientWidth)B.scrollLeft=o.offsetLeft-B.offsetLeft-(B.clientWidth-o.offsetWidth)/2}$('only').setAttribute('aria-pressed',ONLY)}
+function kprog(){const n=lines().filter(x=>x.p.brand=='KENDA').reduce((a,x)=>a+x.n,0);return `<div class="kprog ${n>=50?'full':''}">${n>=50?`✅ เลือกแล้ว ${n} เส้น · ครบ 50 เส้น ส่งฟรี`:`🛒 เลือกแล้ว ${n} เส้น · อีก ${50-n} เส้นส่งฟรี`}</div>`}
+function tubesHTML(items){return '<div class="ktab">'+items.map(p=>{const V=p.v.map(([lab,st],i)=>{const k=key(p,i),out=st<=0,pr=unitPrice(p,i);if(ONLY&&out&&!cart[k])return'';
+   return `<div class="krow"><span class="kv">${lab}<span class="ks ${out?'out':''}">${out?'หมด':'เหลือ '+st}</span></span><span class="kp">${pr?fmt(pr):'สอบถาม'}</span>${qtyBox(k,true)}</div>`}).join('');return V?`<div class="ksize">${p.name.replace('ยางใน Kenda ','')}</div>${V}`:''}).join('')+'</div>'}
+function cardHTML(p){const gi=curIdx(p),gs=gal(p);
+  return `<div class="card">${p.img?`<div class="pic" data-view="${p.id}"><img src="${gs[gi]||p.img}" alt="${p.name}" loading="lazy">${p.ng>1?`<span class="cnt">${p.ng} รูป</span>`:''}</div>`:`<div class="noimg">ยังไม่มีรูป</div>`}<div class="body">
+      <div class="name">${p.name}</div><div class="desc">${p.sub}</div>${p.desc?`<button class="more" data-desc="${p.id}">📄 ดูรายละเอียด</button>`:''}<div class="pbx" data-pb="${p.id}">${promoBox(p)}</div>
+      ${priceBox(p)}`+p.v.map(([lab,st],i)=>{const k=key(p,i),out=st<=0;if(ONLY&&out&&!cart[k])return'';
         const hasI=p.vimg[i]!=null&&(p.vimg[i]==0||G[p.id]);const vpr=p.vp?(p.vp[i]?`<span class="vpr">${fmt(p.vp[i])}</span>`:'<span class="vpr ask2">สอบถามราคา</span>'):'';
-        h+=`<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" loading="lazy" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}${lab}${vpr}<br><span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span>${out&&DEALER?(WAIT.has(p.id+':'+i)?`<button class="ntf on" disabled>✓ รอแจ้งเมื่อของเข้า</button>`:`<button class="ntf" data-ntf="${p.id}:${i}">🔔 แจ้งเมื่อมีของ</button>`):''}</div>
-        <div class="qty"><button data-k="${k}" data-d="-1" ${n<=0?'disabled':''} aria-label="ลด">−</button><input data-k="${k}" inputmode="numeric" value="${n}" ${out?'disabled':''} aria-label="จำนวน ${p.name} ${lab}"><button data-k="${k}" data-d="1" ${out||n>=st?'disabled':''} aria-label="เพิ่ม">+</button></div></div>`});
-      h+=`</div></div>`;
-    }
-    h+='</div>';
-  }
-  $('main').innerHTML=h||'<p>ไม่พบสินค้า</p>';
-  totals();
-}
+        return `<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" loading="lazy" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}<span class="ln">${lab}${vpr}<span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span></span></div>${qtyBox(k)}</div>`}).join('')+'</div></div>'}
+function secHTML(b,c,items){return !items.length?'':`<h2 class="cat">${c}</h2>`+(b=='KENDA'?tubesHTML(items):`<div class="grid">${items.map(cardHTML).join('')}</div>`)}
+function render(){setTimeout(logBrand,0);tabsUI();const W=qWords();let h='';
+  if(W.length){let n=0;for(const b of brandsNow()){const it=P.filter(p=>p.brand==b&&(!ONLY||inS(p))&&hitP(p,W));n+=it.length;h+=secHTML(b,b=='KENDA'?'ยางใน KENDA':b,it)}
+    h=`<div class="found">${n?`พบ ${n} รายการ จากทุกแบรนด์`:`ไม่พบ "${$('q').value.trim().replace(/[&<>]/g,'')}" ลองพิมพ์คำสั้นลง${ONLY?' หรือปิดปุ่ม "มีของ"':''}`}<button id="qx">ล้างคำค้น</button></div>`+h}
+  else{const BP=P.filter(p=>p.brand==curBrand);
+    if(curBrand=='KENDA'){const ban=BP.find(p=>p.img);
+      h+=`<div class="kban">${ban?`<img src="${ban.img}" alt="">`:''}<div><b>ยางใน KENDA กล่องแดง</b><br>ราคาส่งต่อเส้น · สั่งรวม 50 เส้น คละไซส์ ส่งฟรี<br><small>A/V = จุ๊บใหญ่ · F/V = จุ๊บเล็ก · 48L/60L/80L = ความยาวจุ๊บ</small></div></div>`+kprog()}
+    for(const c of new Set(BP.map(p=>p.cat)))if(curCat=='ทั้งหมด'||c==curCat)h+=secHTML(curBrand,c,BP.filter(p=>p.cat==c&&(!ONLY||inS(p))))}
+  $('main').innerHTML=h||`<p class="found">${ONLY?'หมวดนี้ยังไม่มีสินค้าที่พร้อมส่ง <button id="onx">ดูทั้งหมด</button>':'ไม่พบสินค้า'}</p>`;totals()}
+// เปลี่ยนจำนวน: แก้เฉพาะปุ่ม ยอดรวม และโปรที่เกี่ยวข้อง ไม่วาดทั้งหน้าใหม่ (หน้าไม่กระตุก)
+function afterQty(k){document.querySelectorAll('#main [data-q="'+k+'"]').forEach(e=>e.outerHTML=qtyBox(k,!!e.dataset.qa));document.querySelectorAll('[data-pb]').forEach(e=>{const p=P.find(x=>x.id==e.dataset.pb),t=p?promoBox(p):'';if(e.innerHTML!=t)e.innerHTML=t});const g=document.querySelector('.kprog');if(g)g.outerHTML=kprog();tabsUI();totals();if($('sheet').classList.contains('on'))sheet()}
+let TOT=null;
+function toast(t,fn){document.querySelectorAll('.toast').forEach(e=>e.remove());clearTimeout(TOT);const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');const a=document.createElement('span');a.textContent=t;e.appendChild(a);if(fn){const b=document.createElement('button');b.textContent='เลิกทำ';b.onclick=()=>{e.remove();fn()};e.appendChild(b)}document.body.appendChild(e);TOT=setTimeout(()=>e.remove(),fn?7000:3000)}
+function undoCart(t){const old=JSON.stringify(cart);return ()=>{cart=JSON.parse(old);save();render();if($('sheet').classList.contains('on'))sheet()}}
 function lines(){const L=[];for(const [k,n] of Object.entries(cart)){if(n<=0)continue;const [id,i]=k.split(':').map(Number);const p=P.find(x=>x.id==id);if(!p||!p.v[i])continue;const pr=unitPrice(p,i);L.push({k,p,lab:p.v[i][0],n,pr,amt:n*(pr||0)})}return L}
 function totals(){const L=lines(),c=L.reduce((a,b)=>a+b.n,0),s=L.reduce((a,b)=>a+b.amt,0)-promoDisc(L);
-  $('cnt').textContent=c+' ชิ้น';$('sum').textContent=fmt(s);$('open').disabled=!c;return {L,c,s}}
+  $('cnt').textContent=c+' ชิ้น';$('sum').textContent=fmt(s);$('open').disabled=!c;$('cbar').classList.toggle('z',!c);document.body.classList.toggle('hc',!!c);return {L,c,s}}
 function setQty(k,n){const [id,i]=k.split(':').map(Number);const p=P.find(x=>x.id==id);const st=p.v[i][1];
   n=Math.max(0,Math.min(st,Math.floor(Number(n)||0)));if(n)cart[k]=n;else delete cart[k];save();}
 function orderText(){const {L,c,s}=totals();
@@ -445,20 +434,23 @@ function orderText(){const {L,c,s}=totals();
   let j=0;for(const b of [...new Set(L.map(x=>x.p.brand))]){t+=`【${b=="KENDA"?"ยางใน KENDA":b}】\n`;L.filter(x=>x.p.brand==b).forEach(x=>{const lab=x.lab=='มาตรฐาน'?'':` (${x.lab})`;t+=`${++j}. ${sname(x.p.name)}${lab} x${x.n} = ${x.pr?fmt(x.amt):'สอบถามราคา'}${DEALER&&noWS(x.p)?' (ราคาปลีก)':''}\n`});t+='\n'}
   {const pl=promoLines();if(pl.length)t+=pl.join('\n')+'\n\n'}{const F=freeAll(L);if(F.length){t+=`รวมสินค้า ${c} ชิ้น · ${fmt(L.reduce((a,b)=>a+b.amt,0))}\n`+F.map(x=>`${frLab(x)} −${fmt(x.pr)}`).join('\n')+`\nยอดสุทธิ ${fmt(s)} (${DEALER?'ราคาส่ง':'ราคาปลีก'})`}else t+=`รวม ${c} ชิ้น · ${fmt(s)} (${DEALER?'ราคาส่ง':'ราคาปลีก'})`}if(L.some(x=>!x.pr))t+=' + รายการสอบถามราคา';if($('note').value.trim())t+=`\nหมายเหตุ: ${$('note').value.trim()}`;return t}
 function sheet(){const {L,s}=totals();
-  $('list').innerHTML=promoLines().map(x=>`<div class="li" style="color:#b45309;font-weight:600"><span>${x}</span></div>`).join('')+L.map(x=>`<div class="li"><span><small style="color:#008c45">${x.p.brand}</small> ${x.p.name}${x.lab=='มาตรฐาน'?'':' · '+x.lab} × ${x.n}</span><span>${x.pr?fmt(x.amt):'สอบถาม'} <button class="x" data-del="${x.k}" aria-label="ลบ">✕</button></span></div>`).join('')||'<p>ยังไม่ได้เลือกสินค้า</p>';
+  $('list').innerHTML=promoLines().map(x=>`<div class="li" style="color:#b45309;font-weight:600"><span>${x}</span></div>`).join('')+L.map(x=>{const i=+x.k.split(':')[1],vi=x.p.vimg&&x.p.vimg[i],im=vi?((G[x.p.id]||[])[vi-1]||x.p.img):x.p.img;return `<div class="ci">${im?`<img src="${im}" alt="">`:'<span class="ni"></span>'}<div class="cn"><b>${x.p.name}</b><small>${x.lab=='มาตรฐาน'?'':x.lab+' · '}${x.pr?fmt(x.pr):'สอบถามราคา'}</small></div><button class="cx" data-del="${x.k}" aria-label="ลบ ${x.p.name}">✕</button><div class="cq">${qtyBox(x.k,true)}<b>${x.pr?fmt(x.amt):'สอบถาม'}</b></div></div>`}).join('')||'<p class="em0">ยังไม่มีสินค้าในตะกร้า</p>';
   {const F=freeAll(L);$('sumlab').textContent=F.length?'ยอดสุทธิ':'รวม';if(F.length){const g=L.reduce((a,b)=>a+b.amt,0),c=L.reduce((a,b)=>a+b.n,0);$('list').innerHTML+=`<div class="li" style="font-weight:600;border-bottom:0"><span>รวมสินค้า ${c} ชิ้น</span><span>${fmt(g)}</span></div>`+F.map(x=>`<div class="li" style="color:#b45309;font-weight:600"><span>${frLab(x)}</span><span style="white-space:nowrap">−${fmt(x.pr)}</span></div>`).join('')}}
   $('sum2').textContent=fmt(s);{const rc=$('rcart');if(rc)rc.innerHTML=DEALER?rebCart():''}upd()}
 function upd(){$('line').href=(DEALER?'https://line.me/R/msg/text/?':'https://line.me/R/oaMessage/@navabike/?')+encodeURIComponent(orderText());const ok=$('shop').value.trim()&&lines().length;$('line').style.opacity=ok?1:.5;$('line').dataset.ok=ok?1:''}
 document.addEventListener('click',e=>{const nb=e.target.closest('[data-ntf]');if(nb){ntf(nb.dataset.ntf);return}const pk=e.target.closest('[data-pick]');if(pk){const [id,i]=pk.dataset.pick.split(':').map(Number);SEL[id]=SEL[id]===i?undefined:i;render();return}
   const pv=e.target.closest('[data-view]');if(pv){openV(Number(pv.dataset.view));return}
   const dd=e.target.closest('[data-desc]');if(dd){openDesc(Number(dd.dataset.desc));return}
-  const b=e.target.closest('button[data-d]');if(b){const k=b.dataset.k;setQty(k,(cart[k]||0)+Number(b.dataset.d));render();return}
+  const b=e.target.closest('button[data-d]');if(b){const k=b.dataset.k;setQty(k,(cart[k]||0)+Number(b.dataset.d));afterQty(k);return}
+  if(e.target.closest('#only')){ONLY=!ONLY;render();return}if(e.target.id=='onx'){ONLY=false;render();return}if(e.target.id=='qx'){$('q').value='';render();window.scrollTo({top:0});return}
   const gt=e.target.closest('.gtabs button');if(gt){const g=+gt.dataset.g;if((BIKE.includes(curBrand)?0:1)!=g){LAST[1-g]=curBrand;curBrand=LAST[g]||(g?'อุปกรณ์ DAHON':'จักรยาน DAHON');curCat='ทั้งหมด';$('q').value='';render();window.scrollTo({top:0})}return}
   const bt=e.target.closest('.btabs button');if(bt){curBrand=bt.dataset.b;curCat='ทั้งหมด';$('q').value='';render();window.scrollTo({top:0});return}
   const t=e.target.closest('.tabs button');if(t){curCat=t.dataset.c;render();window.scrollTo({top:0});return}
-  const d=e.target.closest('[data-del]');if(d){delete cart[d.dataset.del];save();render();sheet();}});
-document.addEventListener('change',e=>{if(e.target.matches('.qty input')){setQty(e.target.dataset.k,e.target.value);render()}});
-$('q').addEventListener('input',render);
+  const d=e.target.closest('[data-del]');if(d){const u=undoCart(),p=P.find(x=>x.id==d.dataset.del.split(':')[0]);delete cart[d.dataset.del];save();render();sheet();toast(`เอา ${p?p.name:'สินค้า'} ออกแล้ว`,u)}});
+document.addEventListener('change',e=>{if(e.target.matches('.qty input[data-k]')){const k=e.target.dataset.k,w=Math.floor(Number(e.target.value)||0);setQty(k,w);afterQty(k);const n=cart[k]||0;if(w>n&&n>0)toast(`มีของ ${n} ${'ชิ้น'} ใส่ให้เท่าที่มีแล้ว`)}});
+document.addEventListener('focusin',e=>{if(e.target.matches('.qty input[data-k]'))setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
+let QT=null;$('q').addEventListener('input',()=>{clearTimeout(QT);QT=setTimeout(()=>{render();if(qWords().length&&scrollY>200)window.scrollTo({top:0})},120)});$('q').addEventListener('keydown',e=>{if(e.key=='Enter')$('q').blur()});
+$('px').onclick=()=>$('sheet').classList.remove('on');
 $('open').onclick=()=>{sheet();$('sheet').classList.add('on')};
 $('close').onclick=()=>$('sheet').classList.remove('on');
 $('sheet').addEventListener('click',e=>{if(e.target.id=='sheet')$('sheet').classList.remove('on')});
@@ -466,7 +458,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id=='sheet')$('sheet').class
 $('line').addEventListener('click',async e=>{if(DESK){e.preventDefault();if(!$('line').dataset.ok){$('msg').style.color='#e2231a';$('msg').textContent='กรุณาใส่ชื่อก่อนส่งออเดอร์';$('shop').focus();return}const ok=await copyTxt(orderText());logOrder('คัดลอก (คอม)');$('msg').style.color=ok?'#008c45':'#e2231a';$('msg').innerHTML=ok?'✅ คัดลอกออเดอร์แล้ว — <b>ยังไม่ได้ส่งนะครับ</b><br>เปิดโปรแกรม LINE (บนคอมหรือมือถือ) → เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b>')+' → กด <b>Ctrl+V</b> (Mac: ⌘+V) เพื่อวาง แล้วกดส่ง':'คัดลอกไม่ได้ ลองกดปุ่มอีกครั้ง';return}if($('line').dataset.ok)logOrder('LINE');if(!$('line').dataset.ok){e.preventDefault();$('msg').style.color='#e2231a';$('msg').textContent='กรุณาใส่ชื่อก่อนส่งออเดอร์';$('shop').focus()}});
 $('copy').onclick=async()=>{if(!$('shop').value.trim()){$('msg').style.color='#e2231a';$('msg').textContent='กรุณาใส่ชื่อก่อน';return}
   try{await navigator.clipboard.writeText(orderText());logOrder('คัดลอก');$('msg').style.color='#008c45';$('msg').textContent='คัดลอกแล้ว นำไปวางในแชท LINE ได้เลย'}catch(err){$('msg').style.color='#e2231a';$('msg').textContent='คัดลอกไม่ได้ ลองกด "ส่งออเดอร์ทาง LINE" แทน'}};
-$('clear').onclick=()=>{cart={};save();render();sheet()};
+$('clear').onclick=()=>{if(!lines().length)return;const u=undoCart();cart={};save();render();sheet();toast('ล้างตะกร้าแล้ว',u)};
 let SENDING=false;
 function editUI(){const b=$('send'),bx=$('editbox');if(EDIT){b.textContent='✅ บันทึกการแก้ไขออเดอร์ '+EDIT;bx.style.display='block';bx.innerHTML=`✏️ กำลังแก้ไขออเดอร์ <b>${EDIT}</b> · เพิ่ม/ลด/ลบสินค้าได้ แล้วกดบันทึก <a href="#" id="editx" style="color:#e2231a;margin-left:6px">ยกเลิกการแก้ไข</a>`}else{b.textContent='✅ ส่งออเดอร์ถึงนาวาไบค์';bx.style.display='none'}}
 async function myAct(kind,id){const o=MYL.find(x=>x.id==id);if(!o)return;
@@ -587,7 +579,6 @@ function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)O
 function logout(){if(window.ssReset)ssReset();save();DEALER=null;window.DEBT=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
 const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
-$('sbtn').onclick=()=>{const st=$('stick');st.classList.toggle('sopen');if(st.classList.contains('sopen'))setTimeout(()=>$('q').focus(),30);else if($('q').value){$('q').value='';$('q').dispatchEvent(new Event('input'))}};
 function modeUI(){if(DESK){$('line').textContent='📋 คัดลอกออเดอร์ไปส่งทาง LINE';$('copy').style.display='none'}const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DESK?'<b>💻 คุณกำลังสั่งจากคอมพิวเตอร์</b><br>ระบบส่งออเดอร์เข้า LINE ให้อัตโนมัติไม่ได้ ต้องส่งเองตามนี้:<br>1. กดปุ่ม "คัดลอกออเดอร์ไปส่งทาง LINE" ด้านบน<br>2. เปิดโปรแกรม LINE บนคอม (หรือในมือถือ) เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b> (ถ้ายังไม่ได้แอด ให้ค้นหาไอดี @navabike แล้วแอดก่อน)')+'<br>3. กด Ctrl+V (Mac: ⌘+V) เพื่อวางข้อความ แล้วกดส่ง':DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
  document.querySelectorAll('.pl').forEach(e=>e.textContent=DEALER?'ราคาส่ง':'ราคาปลีก');
  $('shoplab').textContent=DEALER?'ชื่อร้าน':'ชื่อลูกค้า';$('wholab').textContent=DEALER?'ชื่อผู้สั่ง / เบอร์โทร':'เบอร์โทร / LINE ID *';
@@ -597,6 +588,10 @@ function promoPop(){if(!DEALER||PPOP)return;const d12=d12On();const A=(d12?[{nam
  $('mox').innerHTML=`<h2>${d12?'🔥 โปร 12.12 วันนี้วันเดียว!':'🎁 โปรโมชั่นเดือนนี้'}</h2><div class="note" style="margin:0">สำหรับร้าน ${DEALER.shop}</div>`+A.map((o,i)=>`<div class="it"><div style="font-weight:700;color:#b45309">${o.name}</div><div style="font-size:14px;margin-top:2px">${o.txt}</div><button class="btn o" data-pgo="${i}" style="margin-top:8px;width:100%;padding:8px">ดูสินค้าในโปรนี้</button></div>`).join('')+'<button class="btn g" id="moc" style="margin-top:14px;width:100%">ปิด</button>';$('mo').classList.add('on');
  $('mox').querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{const o=A[+b.dataset.pgo];$('mo').classList.remove('on');curBrand=o.brand;curCat='ทั้งหมด';$('q').value=o.q||'';render();window.scrollTo(0,0)});logv('เห็นป๊อปอัปโปร','')}
 function acctUI(){const my=(DEALER||myHist().length)?'<button class="rbtn" id="myo">📋 ออเดอร์ของฉัน</button>':'';$('acct').innerHTML=DEALER?`<span class="who">✅ ร้าน ${DEALER.shop} · เห็นราคาส่ง</span>${window.PRE?'<button class="rbtn pbtn" id="preo">📅 จองรถล็อตใหม่</button>':''}<button class="rbtn" id="sso">📊 ร้านของฉัน</button>${my}<button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">🔑 ร้านค้าตัวแทน ใส่รหัสดูราคาส่ง</button>${my}`}
+// แถบเมนูล่าง (มือถือ/แท็บเล็ต): กดแล้วไปเรียกปุ่มเดิมในส่วนหัว จึงทำงานเหมือนเดิมทุกอย่าง
+function dockUI(){const T=[['','🛍️','สินค้า'],['myo','📋','ออเดอร์ของฉัน'],['dbo','🧾','บิลรอชำระ'],['sso','📊','ร้านของฉัน'],['lin','🔑','ใส่รหัสร้าน']].filter(x=>!x[0]||$(x[0]));const h=T.length<3?'':T.map(x=>`<button data-dk="${x[0]}" class="${x[0]?'':'on'}"><span class="te">${x[1]}</span><span>${x[2]}</span></button>`).join('');if($('dock').innerHTML!=h)$('dock').innerHTML=h;document.body.classList.toggle('hd',!!h)}
+new MutationObserver(dockUI).observe($('acct'),{childList:true});
+$('dock').addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(!b)return;const k=b.dataset.dk;if(k){const t=$(k);if(t)t.click()}else window.scrollTo({top:0,behavior:'smooth'})});
 document.addEventListener('click',e=>{if(e.target.id=='lin'){$('lg').classList.add('on');$('lmsg').textContent='';setTimeout(()=>$('code').focus(),50)}
  if(e.target.id=='lout'){logout()} if(e.target.id=='lx'||e.target.id=='lg')$('lg').classList.remove('on');
  if(e.target.id=='myo'||e.target.id=='mylink'){e.preventDefault();if(e.target.id=='mylink')$('sheet').classList.remove('on');openMy()}
@@ -873,7 +868,7 @@ document.addEventListener('click',e=>{const t=e.target;if(t.id=='dbo'){debtOpen(
 new MutationObserver(()=>{if(DEBT&&DEALER&&!$('dbo'))debtBtn()}).observe($('acct'),{childList:true});
 if(DEALER&&!DEBT)debtInit();
 </script>
-<script>function setHH(){var h=document.querySelector('.stick');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}addEventListener('resize',setHH);addEventListener('load',setHH);new ResizeObserver(setHH).observe(document.querySelector('.stick'));setHH();</script>
+<script>function setHH(){var h=document.querySelector('.stick'),g=document.getElementById('gtabs');if(!h)return;var o=innerWidth<1000?g.offsetHeight+6:0;document.documentElement.style.setProperty('--gh',o+'px');document.documentElement.style.setProperty('--hh',(h.offsetHeight-o)+'px')}addEventListener('resize',setHH);addEventListener('load',setHH);new ResizeObserver(setHH).observe(document.querySelector('.stick'));setHH();</script>
 <script>
 // ===== ร้านของฉัน: สถิติร้านจาก Express (20 ธ.ค. 2569) =====
 (function(){
@@ -974,5 +969,49 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&q('ss').classList.co
 document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('[data-si]');if(c&&R)tip(+c.dataset.si)});
 })();
 </script>
+<style>
+/* ---------- ปรับให้ร้านค้าใช้ง่ายขึ้น 23 ธ.ค. 2569 ---------- */
+:root{--dk:0px}::selection{background:#cfe9db}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #3f9a68;outline-offset:1px}
+.srow{display:flex;gap:8px;max-width:1200px;margin:8px auto 0}.srow .search{flex:1;min-width:0;margin:0;font-size:16px;min-height:44px;border-radius:12px;padding:8px 14px;-webkit-appearance:none;appearance:none}
+.only{flex:none;border:1px solid var(--line);background:#fff;border-radius:12px;min-height:44px;padding:0 14px;font:inherit;font-size:15px;color:var(--navy);cursor:pointer}.only::before{content:'';display:inline-block;width:16px;height:16px;border:1.5px solid #9aa3af;border-radius:5px;margin-right:7px;vertical-align:-3px;background:#fff}
+.only[aria-pressed=true]{border-color:var(--green);background:#e8f6ee;color:#00703a;font-weight:600}.only[aria-pressed=true]::before{background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center/14px no-repeat;border-color:var(--green)}
+.found{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 4px 0;font-size:15px;color:var(--muted)}.found button{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 14px;font:inherit;font-size:14px;color:var(--navy);cursor:pointer}
+.card{border:1px solid var(--line)!important}.kban{border:1px solid var(--line)}.pbx:empty{display:none}
+.price{gap:16px;align-items:baseline;flex-wrap:wrap}.price div{flex:none;background:none!important;padding:0!important;text-align:left;display:flex;align-items:baseline;gap:6px}.price small{font-size:14px;color:var(--muted)}.price b{font-size:18px}.price .w{order:-1;color:var(--red)}.price .w small{color:var(--red)}.price .w b{font-size:22px}.price .w+*,.price .r{font-weight:400}
+.price .r:only-child b{font-size:21px}.price .r:not(:only-child) b{font-weight:500;color:var(--muted);font-size:16px}
+.var{min-height:52px;gap:10px}.var .lab{display:flex;align-items:center;gap:10px;min-width:0}.var .ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font-size:15px;min-width:0;overflow-wrap:anywhere}.var .st{font-size:13.5px!important;margin:0!important}.sw{width:38px!important;height:38px!important;margin:0!important;flex:none}
+.qx{flex:none;display:flex;justify-content:flex-end}.addb{border:1.5px solid var(--green);background:#fff;color:#00703a;border-radius:11px;min-width:92px;height:42px;font:inherit;font-weight:600;font-size:15px;cursor:pointer}.addb:hover{background:#e8f6ee}
+.ntf{margin:0;font-size:13.5px;min-height:40px;padding:4px 12px;border-radius:11px}
+.qty{flex:none;border-radius:11px}.qty.has{border-color:var(--green)}.qty button{width:42px!important;height:42px!important;font-size:22px!important}.qty.has button{background:#e8f6ee;color:#00703a}.qty input{width:46px!important;height:42px!important;font-size:17px!important;font-weight:600;color:var(--navy);background:#fff;border-radius:0}
+.krow{padding:6px 0;gap:10px}.krow .kv{font-size:15px;display:flex;flex-direction:column;line-height:1.3}.krow .ks{width:auto;font-size:13.5px}.krow .kp{width:auto;min-width:48px;font-size:16px}.krow .ntf{white-space:nowrap}.ksize{font-size:16px}
+.bar{transition:transform .2s ease-out}.bar.z{transform:translateY(calc(100% + var(--dk)))}.bar .btn.y{background:#fff;color:var(--navy)}
+.dock{display:none}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(84px + var(--dk));margin:0 auto;width:fit-content;max-width:520px;z-index:40;display:flex;align-items:center;gap:14px;background:#17233b;color:#fff;border-radius:12px;padding:12px 16px;font-size:15px;box-shadow:0 10px 30px rgba(11,23,48,.35)}.toast button{flex:none;border:0;border-radius:9px;background:#fff;color:#17233b;font:inherit;font-weight:600;min-height:40px;padding:0 14px;cursor:pointer}
+/* ตะกร้า */
+.ph2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.ph2 h2{margin:0}.px{border:0;background:#eef1f5;border-radius:50%;width:42px;height:42px;font-size:17px;color:var(--navy);cursor:pointer;flex:none}
+.ci{display:grid;grid-template-columns:60px minmax(0,1fr) 42px;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.ci>img,.ci>.ni{width:60px;height:60px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff;grid-row:1/3}.ci .cn b{display:block;font-weight:600;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}.ci .cn small{font-size:14px;color:var(--muted)}
+.ci .cx{border:0;background:none;color:var(--muted);width:42px;height:42px;font-size:17px;cursor:pointer;margin:-8px 0 0}.ci .cx:hover{color:var(--red)}.ci .cq{grid-column:2/4;display:flex;align-items:center;justify-content:space-between;gap:10px}.ci .cq>b{font-size:17px}
+.panel:has(.em0) #send{display:none}.em0{text-align:center;color:var(--muted);padding:28px 0}.sendbox{position:sticky;bottom:-18px;z-index:3;background:#fff;padding:8px 0 14px;margin-top:8px}.sendbox .btn{width:100%;min-height:52px;font-size:17px}.sendbox .msg{margin:0 0 4px}.sendbox .msg:empty{display:none}
+.panel .note{font-size:14px}.panel .acts .btn{min-height:46px}
+@media(max-width:999px){
+ :root{--dk:0px}body.hd{--dk:calc(60px + env(safe-area-inset-bottom))}
+ .stick{top:calc(-1 * var(--gh,0px))}
+ body{padding-bottom:calc(28px + var(--dk))!important}body.hc{padding-bottom:calc(96px + var(--dk))!important}
+ .bar{bottom:var(--dk)}body.hd .bar{padding-bottom:8px!important}
+ #acct #myo,#acct #dbo,#acct #sso{display:none}
+ .dock{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#fff;border-top:1px solid var(--line);padding:3px 4px calc(3px + env(safe-area-inset-bottom))}body.hd .dock{display:flex}
+ .dock button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;background:none;border-radius:10px;min-height:54px;padding:3px 2px;font:inherit;font-size:12.5px;line-height:1.25;color:var(--muted);cursor:pointer}.dock .te{font-size:21px;line-height:1.3}.dock button.on{color:#00703a;font-weight:600}
+}
+@media(max-width:640px){
+ .stick{padding:6px 10px 8px}.gtabs button{min-height:42px;font-size:15px!important}.btabs{overflow-x:auto!important;gap:4px!important;-webkit-overflow-scrolling:touch}.btabs button{flex:1 0 auto!important;white-space:nowrap!important;min-height:38px;font-size:14.5px!important;padding:5px 12px!important}.btabs .bn{position:static!important;margin-left:5px!important;min-width:18px!important;height:18px!important;line-height:18px!important;font-size:11px!important}.tabs button{min-height:36px;font-size:14px!important;padding:4px 13px}
+ .stick .search{display:block!important;margin:0!important;font-size:16px!important;padding:8px 12px!important}.stick.srch .trow,.stick.srch .btabs{display:none}
+ .sub{font-size:13px!important}.acct button,.acct .lo{font-size:14px!important;min-height:36px;padding:4px 14px!important}
+ .card{border-radius:14px!important}.body>.name{font-size:16px}.body>.desc{font-size:13.5px}.body>.price{padding:6px 12px 8px;align-self:start}.body>.pbx{grid-column:1/-1;margin:2px 12px 4px}.body>.pbx .promo{font-size:13.5px}
+ .body>.var{padding:6px 0;margin:0 12px}.body>.var:last-child{padding-bottom:8px}.cat{font-size:18px;margin:16px 4px 8px}.pic .cnt{font-size:12px!important}
+}
+@media(min-width:1000px){.srow{order:-1;margin:0;flex-direction:column}.srow .search{order:0!important;flex:none}.only{text-align:left}.card .body{padding:12px 14px 12px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+</style>
 </body>
 </html>
