@@ -145,6 +145,7 @@ body.hc{padding-bottom:78px}
 .done ol{padding-left:22px}.done ol li{margin:6px 0}
 .lineb{display:inline-flex;align-items:center;min-height:50px;background:#06a94a;color:#fff;text-decoration:none;border-radius:3px;padding:0 22px;font:600 17px/1.2 var(--fd);margin-top:8px}
 .mo{border:1px solid var(--line);border-radius:3px;padding:14px 16px;margin-bottom:12px}.mo .h{display:flex;justify-content:space-between;gap:8px;font:700 16px/1.3 var(--fd);color:var(--ink)}
+.pay{text-align:left;margin-top:22px}.pay h3{display:flex;align-items:center;gap:11px;font:700 18px/1.3 var(--fd);color:var(--ink);margin:24px 0 10px}.pay h3 i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:inline-grid;place-items:center;font-size:14px;flex:none}.qrw{text-align:center}.qrw img{display:block;width:100%;max-width:340px;height:auto;margin:0 auto 12px;border:1px solid var(--line);border-radius:3px}.pay .lineb{display:flex;justify-content:center;margin:12px 0}.lk{border:0;background:none;padding:8px 2px;font:inherit;color:var(--navy);text-decoration:underline;cursor:pointer}
 .mo .s{font-size:14.5px;color:var(--mut)}.mo .it{white-space:pre-line;font-size:15px;margin-top:8px}
 .trk{display:flex;gap:4px;margin-top:10px}.trk i{flex:1;height:5px;background:var(--line)}.trk i.on{background:var(--ok)}.trk.cx i{background:#e9c3c0}
 .ft{padding:30px 0 40px;font-size:15px}.ft .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}.ft .r{margin-left:auto;color:var(--mut)}
@@ -175,7 +176,7 @@ body.hc{padding-bottom:78px}
  <div class="l2" style="display:flex;gap:8px"><button class="ch" id="rdy" type="button" aria-pressed="false">เฉพาะพร้อมส่ง</button><select id="srt" aria-label="เรียงตาม"><option value="">เรียงแบบแนะนำ</option><option value="lo">ราคาน้อยไปมาก</option><option value="hi">ราคามากไปน้อย</option><option value="kg">น้ำหนักเบาสุด</option></select></div></div></div>
 <section><div class="wrap" id="grid"><div class="load">กำลังโหลดรายการจักรยาน…</div></div></section>
 <section class="how"><div class="wrap">
- <div><h2>สั่งแล้วเกิดอะไรขึ้น</h2><ol><li><span><b>กดยืนยันการสั่งซื้อ</b>ได้เลขออเดอร์ทันที ดูสถานะได้ที่ "ออเดอร์ของฉัน"</span></li><li><span><b>ทีมงานโทรยืนยัน</b>แจ้งช่องทางชำระเงินให้ภายในวันทำการ</span></li><li><span><b>เช็กรถ แพ็ก แล้วส่ง</b>ได้รับภายใน 2–4 วันทำการหลังชำระเงิน กรุงเทพฯ เลือกส่ง Lalamove ได้</span></li></ol></div>
+ <div><h2>สั่งแล้วเกิดอะไรขึ้น</h2><ol><li><span><b>กดยืนยันการสั่งซื้อ</b>ได้เลขออเดอร์ทันที ดูสถานะได้ที่ "ออเดอร์ของฉัน"</span></li><li><span><b>สแกน QR จ่ายเงิน</b>QR ของ บจก. นาวาไบค์ ยอดเงินขึ้นให้เอง แล้วส่งหลักฐานเข้า LINE @navabike</span></li><li><span><b>เช็กรถ แพ็ก แล้วส่ง</b>ได้รับภายใน 2–4 วันทำการหลังชำระเงิน กรุงเทพฯ เลือกส่ง Lalamove ได้</span></li></ol></div>
  <div><h2>ซื้อกับผู้นำเข้าโดยตรง</h2><ul><li><b>รับประกันเฟรมและตะเกียบ 10 ปี</b><a href="https://www.dahonthailand.com/warranty" target="_blank" rel="noopener">อ่านเงื่อนไขการรับประกัน</a></li><li><b>อยากลองขี่ก่อน</b><a href="https://www.dahonthailand.com/dealers" target="_blank" rel="noopener">หาร้านตัวแทนใกล้บ้าน</a></li><li><b>ยังเลือกรุ่นไม่ถูก</b><a href="https://www.dahonthailand.com/finder" target="_blank" rel="noopener">ให้เราช่วยเลือกรุ่น</a> หรือ <a href="https://line.me/R/ti/p/@navabike" target="_blank" rel="noopener">ถามทาง LINE @navabike</a></li></ul></div>
 </div></section>
 </main>
@@ -195,8 +196,9 @@ body.hc{padding-bottom:78px}
 <script>
 const API='https://navabike-api.arrtid.workers.dev/';
 const SHIP=300;                 // ค่าส่งต่อออเดอร์ (ทั้ง กทม. และต่างจังหวัด)
-// ช่องทางชำระเงิน: ยังไม่มี QR บริษัท → ใส่เลขพร้อมเพย์/รูป QR ตรงนี้เมื่อพร้อม
-const PAY={promptpay:'',qrImg:'',card:false};
+// ชำระเงิน: QR พร้อมเพย์ของ บจก. นาวาไบค์ (KShop กสิกรไทย) ชุดเดียวกับหน้าร้านค้าใน index.html · ยอดเงินใส่ใน QR ให้เอง
+const NAVAPP='00020101021230810016A00000067701011201150107536000315010214KB0000023870830320KPS004KB00000238708331690016A00000067701011301030040214KB0000023870830420KPS004KB00000238708353037645802TH';
+function ppAmt(base,amt){let p=base.replace(/^000201010211/,'000201010212');const a=Number(amt).toFixed(2),t='54'+String(a.length).padStart(2,'0')+a;p=p.replace('5802TH',t+'5802TH')+'6304';let c=0xFFFF;for(let i=0;i<p.length;i++){c^=p.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return p+c.toString(16).toUpperCase().padStart(4,'0')}
 const LINE_OA='https://line.me/R/ti/p/@navabike';
 const PROV=['กรุงเทพมหานคร','กระบี่','กาญจนบุรี','กาฬสินธุ์','กำแพงเพชร','ขอนแก่น','จันทบุรี','ฉะเชิงเทรา','ชลบุรี','ชัยนาท','ชัยภูมิ','ชุมพร','เชียงราย','เชียงใหม่','ตรัง','ตราด','ตาก','นครนายก','นครปฐม','นครพนม','นครราชสีมา','นครศรีธรรมราช','นครสวรรค์','นนทบุรี','นราธิวาส','น่าน','บึงกาฬ','บุรีรัมย์','ปทุมธานี','ประจวบคีรีขันธ์','ปราจีนบุรี','ปัตตานี','พระนครศรีอยุธยา','พะเยา','พังงา','พัทลุง','พิจิตร','พิษณุโลก','เพชรบุรี','เพชรบูรณ์','แพร่','ภูเก็ต','มหาสารคาม','มุกดาหาร','แม่ฮ่องสอน','ยโสธร','ยะลา','ร้อยเอ็ด','ระนอง','ระยอง','ราชบุรี','ลพบุรี','ลำปาง','ลำพูน','เลย','ศรีสะเกษ','สกลนคร','สงขลา','สตูล','สมุทรปราการ','สมุทรสงคราม','สมุทรสาคร','สระแก้ว','สระบุรี','สิงห์บุรี','สุโขทัย','สุพรรณบุรี','สุราษฎร์ธานี','สุรินทร์','หนองคาย','หนองบัวลำภู','อ่างทอง','อำนาจเจริญ','อุดรธานี','อุตรดิตถ์','อุทัยธานี','อุบลราชธานี'];
 const CATS=[{k:'รถพับ 20 นิ้ว',l:'20 นิ้ว',s:'ปั่นไกล ใช้ทุกวัน',r:40},{k:'รถพับล้อเล็ก 14–16 นิ้ว',l:'14–16 นิ้ว',s:'พับเล็ก ขึ้นรถไฟฟ้า',r:31},{k:'จักรยานเด็ก',l:'เด็ก',s:'มีล้อช่วยทรงตัว',r:23}];
@@ -310,7 +312,7 @@ function drawCO(){if(!CART.length){$('cBody').innerHTML=`<p>ยังไม่�
   ${!FORM.prov?'<p class="note" style="margin-top:4px">อยู่กรุงเทพฯ เลือกจังหวัดเป็นกรุงเทพมหานครเพื่อเลือกส่ง Lalamove</p>':''}
  </div>
  <div class="step"><h3><i>4</i>ชำระเงิน</h3>
-  <label class="opt on"><input type="radio" name="pm" value="transfer" checked><span><b>โอนเงิน / QR พร้อมเพย์</b><small>${PAY.promptpay||PAY.qrImg?'หลังกดยืนยัน จะแสดง QR ให้สแกนจ่ายพร้อมยอดเงิน':'หลังกดยืนยัน ทีมงานจะโทรยืนยันออเดอร์และส่งช่องทางชำระเงินให้ภายในวันทำการ'}</small></span></label>
+  <label class="opt on"><input type="radio" name="pm" value="transfer" checked><span><b>โอนเงิน / QR พร้อมเพย์</b><small>กดยืนยันแล้วจะขึ้น QR ของ บจก. นาวาไบค์ พร้อมยอดเงินให้สแกนจ่ายทันที</small></span></label>
   <label class="opt dis"><input type="radio" name="pm" value="card" disabled><span><b>บัตรเครดิต / ผ่อนชำระ <span class="soon">เร็วๆ นี้</span></b><small>กำลังเปิดระบบรับบัตรเครดิตและผ่อนรายเดือน</small></span></label>
  </div>
  <div class="sum"><div><span>ค่าจักรยาน ${units()} คัน</span><span>${fmt(sub())}</span></div><div><span>ค่าจัดส่ง${SHIPM=='lalamove'?' (Lalamove)':''}</span><span>${fmt(SHIP)}</span></div><div class="tt"><span>รวมทั้งสิ้น</span><span>${fmt(sub()+SHIP)}</span></div></div>
@@ -355,17 +357,35 @@ async function place(){if(BUSY||!validate())return;
  if(!ok||!ok.ok||!ok.id){$('place').disabled=false;$('place').textContent='ยืนยันการสั่งซื้อ '+fmt(sub()+SHIP);
   const f=$('fail');if(ok&&ok.err=='paused'){f.textContent=ok.msg;f.classList.add('on');return}
   f.innerHTML=`ส่งออเดอร์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดยืนยันอีกครั้ง หรือส่งรายการให้ทีมงานทาง <a href="https://line.me/R/oaMessage/@navabike/?${encodeURIComponent(text)}" target="_blank" rel="noopener">LINE @navabike</a>`;f.classList.add('on');return}
- const tot=sub()+SHIP;const hist=LS.get('navashop_orders',[]);hist.unshift({id:ok.id,t:Date.now(),tot});LS.set('navashop_orders',hist.slice(0,30));
- CART=[];saveCart();done(ok.id,tot,sm)}
+ const tot=sub()+SHIP;const hist=LS.get('navashop_orders',[]);hist.unshift({id:ok.id,t:Date.now(),tot,txt:text});LS.set('navashop_orders',hist.slice(0,30));
+ CART=[];saveCart();done(ok.id,tot,sm,text)}
 
-function done(id,tot,sm){$('cTitle').textContent='สั่งซื้อสำเร็จ';
- const qr=PAY.qrImg?`<div class="step"><h3>สแกนจ่าย ${fmt(tot)}</h3><img src="${PAY.qrImg}" alt="QR พร้อมเพย์" style="max-width:260px;background:#fff;padding:10px;border-radius:8px"><p class="note">โอนแล้วส่งสลิปพร้อมเลขออเดอร์ทาง LINE</p></div>`:'';
+/* QR ชำระเงิน + ส่งหลักฐานเข้า LINE */
+let QRLIB=null;const qrLib=()=>QRLIB||(QRLIB=new Promise((ok,no)=>{if(window.qrcode)return ok();const e=document.createElement('script');e.src='pay/qrcode.js';e.onload=ok;e.onerror=()=>{QRLIB=null;no()};document.head.appendChild(e)}));
+async function qrCard(id,tot){await qrLib();const q=qrcode(0,'M');q.addData(ppAmt(NAVAPP,tot));q.make();const n=q.getModuleCount(),s=Math.floor(560/n),w=n*s,W=720,H=930,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await Promise.all([document.fonts.load('700 52px Montserrat','0'),document.fonts.load('600 28px Prompt','ก')])}catch(_){}
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle='#003a5d';x.font='600 34px Prompt,sans-serif';x.fillText('บจก. นาวาไบค์',W/2,70);x.font='400 24px Prompt,sans-serif';x.fillStyle='#5d6b74';x.fillText('สแกนจ่ายด้วยแอปธนาคารใดก็ได้ (พร้อมเพย์)',W/2,110);
+ x.fillStyle='#000';const ox=Math.round((W-w)/2),oy=150;for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*s,oy+r*s,s,s);
+ x.fillStyle='#003a5d';x.font='700 56px Montserrat,Prompt,sans-serif';x.fillText(Number(tot).toLocaleString('en-US',{minimumFractionDigits:2})+' บาท',W/2,800);x.font='500 28px Prompt,sans-serif';x.fillStyle='#33434d';x.fillText('ออเดอร์ '+id,W/2,856);return c}
+const lineText=(id,tot,txt)=>`ยืนยันคำสั่งซื้อ ${id}\nยอดชำระ ${fmt(tot)}\n\n${txt||''}`.trim()+'\n\nโอนเงินแล้วจะแนบสลิปต่อจากข้อความนี้';
+// วาดกล่องจ่ายเงินลงใน el · txt = รายละเอียดออเดอร์ที่จะส่งเข้า LINE
+function payBox(el,id,tot,txt){const msg=lineText(id,tot,txt);
+ el.innerHTML=`<div class="pay"><h3><i>1</i>สแกนจ่าย ${fmt(tot)}</h3><div class="qrw"><p class="note">กำลังสร้าง QR…</p></div>
+  <h3><i>2</i>ส่งหลักฐานเข้า LINE นาวาไบค์</h3><p class="note">กดปุ่มนี้ ข้อความคำสั่งซื้อจะเตรียมไว้ให้ในแชท กดส่ง แล้วแนบสลิปตามไป คำสั่งซื้อจะเก็บอยู่ใน LINE ของคุณด้วย</p>
+  <a class="lineb" href="https://line.me/R/oaMessage/@navabike/?${encodeURIComponent(msg)}" target="_blank" rel="noopener">ส่งคำสั่งซื้อเข้า LINE</a>
+  <p class="note alt">เปิด LINE ไม่ได้ <button type="button" class="lk cpm">คัดลอกข้อความ</button> แล้วส่งที่ LINE @navabike</p></div>`;
+ el.querySelector('.cpm').onclick=async e=>{const b=e.currentTarget;let ok=false;try{await navigator.clipboard.writeText(msg);ok=true}catch(_){const a=document.createElement('textarea');a.value=msg;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}b.textContent=ok?'คัดลอกแล้ว':'คัดลอกไม่สำเร็จ'};
+ const w=el.querySelector('.qrw');
+ qrCard(id,tot).then(c=>{const u=c.toDataURL('image/png'),fn='QR-'+id+'.png';w.innerHTML=`<img src="${u}" alt="QR พร้อมเพย์ บจก. นาวาไบค์ ยอด ${fmt(tot)}"><button type="button" class="btn gh svq">บันทึกรูป QR</button><p class="note">จ่ายจากมือถือเครื่องนี้: บันทึกรูป (หรือกดค้างที่รูป) แล้วเปิดแอปธนาคาร เลือกสแกนจากรูปภาพ</p>`;
+  w.querySelector('.svq').onclick=()=>c.toBlob(async bl=>{const F=new File([bl],fn,{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[F]})){try{await navigator.share({files:[F]});return}catch(e){if(e.name=='AbortError')return}}
+   const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/png')})
+ .catch(()=>{w.innerHTML=`<img src="pay/nava-kbank.jpg" alt="QR พร้อมเพย์ บจก. นาวาไบค์"><p class="note"><b>กรุณาใส่ยอด ${fmt(tot)} เอง</b> ในแอปธนาคาร</p>`})}
+function done(id,tot,sm,txt){$('cTitle').textContent='ชำระเงิน';
  $('cBody').innerHTML=`<div class="done"><div class="ck" aria-hidden="true">✓</div><h2>ได้รับออเดอร์แล้ว</h2><div class="oid">${esc(id)}</div>
-  <p>ยอดรวม <b>${fmt(tot)}</b> รวมค่าจัดส่ง ${sm}</p>
-  ${qr}
-  <ol>${PAY.qrImg?'<li>สแกน QR ด้านบนเพื่อชำระเงิน แล้วส่งสลิปทาง LINE</li>':'<li>ทีมงานโทรยืนยันออเดอร์และแจ้งช่องทางชำระเงินภายในวันทำการ</li>'}<li>ชำระเงินแล้ว เราเช็กรถและแพ็กส่ง</li><li>ส่งของแล้ว แจ้งเลขพัสดุหรือเวลานัด Lalamove ให้ทราบ</li></ol>
-  <a class="lineb" href="https://line.me/R/oaMessage/@navabike/?${encodeURIComponent('สอบถามออเดอร์ '+id)}" target="_blank" rel="noopener">แชท LINE เรื่องออเดอร์นี้</a>
+  <p>ยอดรวม <b>${fmt(tot)}</b> รวมค่าจัดส่ง ${sm}</p><div id="payb"></div>
+  <p class="note">ได้รับยอดแล้ว เราเช็กรถ แพ็ก และแจ้งเลขพัสดุหรือเวลานัด Lalamove ให้ทราบ ปิดหน้านี้ไปแล้วกลับมาดู QR ได้ที่ "ออเดอร์ของฉัน"</p>
   <p style="margin-top:22px"><button class="btn gh" id="toMy">ดูสถานะออเดอร์</button></p></div>`;
+ payBox($('payb'),id,tot,txt);
  $('toMy').onclick=()=>{hideSh('shC');try{history.replaceState({sh:'shM'},'')}catch(_){}openMy(1)};$('shC').querySelector('.pn').scrollTop=0}
 
 /* my orders */
@@ -376,7 +396,8 @@ async function openMy(swap){if(swap===1){$('shM').classList.add('on');$('shM').s
  if(!L.length){b.innerHTML='<p>ยังไม่มีออเดอร์จากเครื่องนี้</p><p class="note">ออเดอร์จะแสดงเฉพาะในมือถือ/คอมเครื่องที่ใช้สั่ง</p>';return}
  b.innerHTML=L.map(o=>{const s=OST[o.st]||[o.st,1];const tot=(Number(o.sum)||0)+(Number(o.ship)||0);
   return `<div class="mo"><div class="h"><span>${esc(o.id)}</span><span>${fmt(tot)}</span></div><div class="s">${o.t?new Date(o.t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):''} · ${esc(s[0])}</div>
-   <div class="trk ${s[1]<0?'cx':''}">${[1,2,3].map(k=>`<i class="${s[1]>=k?'on':''}"></i>`).join('')}</div><div class="it">${esc(o.items||'')}</div></div>`}).join('')+'<p class="note">ออเดอร์จะแสดงเฉพาะในเครื่องที่ใช้สั่ง</p>'}
+   <div class="trk ${s[1]<0?'cx':''}">${[1,2,3].map(k=>`<i class="${s[1]>=k?'on':''}"></i>`).join('')}</div><div class="it">${esc(o.items||'')}</div>${o.st=='ใหม่'&&Number(o.ship)>0?`<p style="margin:12px 0 0"><button type="button" class="btn gh" data-payo="${esc(o.id)}" data-t="${tot}">ดู QR ชำระเงิน / ส่งเข้า LINE</button></p><p class="note">ถ้าโอนแล้ว ไม่ต้องโอนซ้ำ</p>`:''}</div>`}).join('')+'<p class="note">ออเดอร์จะแสดงเฉพาะในเครื่องที่ใช้สั่ง</p>';
+ b.querySelectorAll('[data-payo]').forEach(x=>x.onclick=()=>{const id=x.dataset.payo,o=L.find(o=>o.id==id)||{},h=LS.get('navashop_orders',[]).find(o=>o.id==id)||{},d=document.createElement('div');x.parentNode.replaceWith(d);payBox(d,id,+x.dataset.t,h.tot==x.dataset.t&&h.txt?h.txt:[o.items,o.note].filter(Boolean).join('\n\n'))})}
 $('myb').onclick=()=>openMy();
 
 /* load */
