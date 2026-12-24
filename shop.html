@@ -352,7 +352,8 @@ async function place(){if(BUSY||!validate())return;
  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});ok=await r.json()}catch(_){ok=null}
  BUSY=false;
  if(!ok||!ok.ok||!ok.id){$('place').disabled=false;$('place').textContent='ยืนยันการสั่งซื้อ '+fmt(sub()+SHIP);
-  const f=$('fail');f.innerHTML=`ส่งออเดอร์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดยืนยันอีกครั้ง หรือส่งรายการให้ทีมงานทาง <a href="https://line.me/R/oaMessage/@navabike/?${encodeURIComponent(text)}" target="_blank" rel="noopener">LINE @navabike</a>`;f.classList.add('on');return}
+  const f=$('fail');if(ok&&ok.err=='paused'){f.textContent=ok.msg;f.classList.add('on');return}
+  f.innerHTML=`ส่งออเดอร์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดยืนยันอีกครั้ง หรือส่งรายการให้ทีมงานทาง <a href="https://line.me/R/oaMessage/@navabike/?${encodeURIComponent(text)}" target="_blank" rel="noopener">LINE @navabike</a>`;f.classList.add('on');return}
  const tot=sub()+SHIP;const hist=LS.get('navashop_orders',[]);hist.unshift({id:ok.id,t:Date.now(),tot});LS.set('navashop_orders',hist.slice(0,30));
  CART=[];saveCart();done(ok.id,tot,sm)}
 
