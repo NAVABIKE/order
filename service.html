@@ -37,7 +37,7 @@ button{font:inherit;font-weight:500;color:var(--navy);background:#fff;border:1px
 </head>
 <body><main id="m" aria-live="polite"><div class="msg">กำลังโหลดสถานะรถ…</div></main>
 <script>
-const API='https://script.google.com/macros/s/AKfycbyXI9MYeD_hz8rD87NnfrLQE5UPP_3EudOnNtsrzrj_R5J4bMi_J-l5JGZOg81kNY4l/exec';
+const API='https://navabike-api.arrtid.workers.dev/';
 const M=document.getElementById('m'),TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const bt=n=>(Number(n)||0).toLocaleString('en-US',{maximumFractionDigits:2})+' บาท';
