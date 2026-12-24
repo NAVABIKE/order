@@ -67,11 +67,11 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .who-row button.on{border-color:var(--navy);background:#eef3ff;box-shadow:0 0 0 2px #0b2a5b33}
 .me{font-size:13px;opacity:.85}
 .rq{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;border-left:6px solid #cbd3df;background:#fff}
-.rq.r0{border-left-color:var(--red)}.rq.r1{border-left-color:#f59e0b}.rq.r2{border-left-color:var(--green)}.rq.r3{opacity:.55}
+.rq.r0{border-left-color:var(--red)}.rq.r1{border-left-color:#f59e0b}.rq.r2{border-left-color:var(--green)}.rq.r3{opacity:.55}.rq.r4{border-left-color:#7c3aed}
 .rq .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .rq .id{font-weight:700;color:var(--navy);font-size:16px}
 .stb{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700}
-.stb.r0{background:#fde8e7;color:#b3140d}.stb.r1{background:#fff3d6;color:#8a5a00}.stb.r2{background:#e3f5ea;color:#065f35}.stb.r3{background:#eceff3;color:#5a6270}
+.stb.r0{background:#fde8e7;color:#b3140d}.stb.r1{background:#fff3d6;color:#8a5a00}.stb.r2{background:#e3f5ea;color:#065f35}.stb.r3{background:#eceff3;color:#5a6270}.stb.r4{background:#efe8fd;color:#5b21b6}
 .co{border-radius:10px;background:var(--bg);padding:8px 10px}
 .co h4{margin:0 0 6px;font-size:13.5px;display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap}
 .co h4 .tag{font-weight:600;font-size:12px;border-radius:6px;padding:1px 7px}
@@ -317,7 +317,7 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 let TAB='';
 const TABS_S={svc:'เซอร์วิส',svst:'ผลงานช่าง',prod:'สินค้า',photo:'รูปสินค้า',dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง'};
 const TABS={svc:'🔧 งานเซอร์วิส',svst:'⏱️ ผลงานช่าง',prod:'🛠️ แก้ไขสินค้า',photo:'📷 รูปสินค้า',dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
-function myTabs(){const L=baseTabs();if(!ME||!ME.sv)return L;if(ME.role=='tech')return['svc','svst'];const i=L.indexOf('reqs');L.splice(i+1,0,'svc','svst');return L}
+function myTabs(){const L=baseTabs();if(!ME||!ME.sv)return L;if(ME.role=='tech')return ME.rq?['svc','reqs','svst']:['svc','svst'];const i=L.indexOf('reqs');L.splice(i+1,0,'svc','svst');return L}
 function baseTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','pre','stock','act','wait','grow','dash','prod','photo']:r=='all'?['reqs','orders','pay','pre','stock','act','wait','grow','dash','prod','photo']:r=='acct'?['reqs','orders','pay','pre','stock','prod','photo']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs','prod','photo']:['reqs']}
 const NGROUP=[['งานประจำวัน',['orders','pay','reqs','svc']],['ร้านค้า',['pre','wait','grow','act']],['สินค้า',['prod','photo','stock']],['รายงาน',['dash','svst']]];
 let NB={};   // ตัวเลขงานค้างบนเมนู
@@ -952,9 +952,11 @@ const CO={nava:'นาวาไบค์',wan:'หวานรถพับ',ccnv
 const isR=r=>ME&&(ME.role=='all'||ME.role==r);
 const live=x=>!x.no&&(x.got==null||x.got>0);
 const hasCo=(q,co)=>q.items.some(x=>x.co==co&&live(x));
-const needAcct=q=>q.st!='ยกเลิก'&&q.st!='รอจัดของ'&&((hasCo(q,'nava')&&!q.mv)||(hasCo(q,'wan')&&!q.bill));
-const RK={'รอจัดของ':0,'จัดของแล้ว':1,'รับของแล้ว':2,'ยกเลิก':3};
+const needAcct=q=>q.st!='ยกเลิก'&&q.st!='รออนุมัติ'&&q.st!='รอจัดของ'&&((hasCo(q,'nava')&&!q.mv)||(hasCo(q,'wan')&&!q.bill));
+const RK={'รอจัดของ':0,'จัดของแล้ว':1,'รับของแล้ว':2,'ยกเลิก':3,'รออนุมัติ':4};
+// 24 ธ.ค. 2569: ME.rq = สั่งของได้แต่ต้องขออนุมัติ (คุณโอม) · ME.ap = คนอนุมัติ (คุณมึด) — กำหนดฝั่งเซิร์ฟเวอร์ REQ_ASK / REQ_APPROVER
 const RFILTERS=[
+ ['รออนุมัติ',q=>q.st=='รออนุมัติ'],
  ['รอจัดของ',q=>q.st=='รอจัดของ'],
  ['จัดของแล้ว รอรับ',q=>q.st=='จัดของแล้ว'],
  ['รอคีย์สต๊อกหน้าร้าน',q=>q.st=='รับของแล้ว'&&!q.key],
@@ -962,15 +964,15 @@ const RFILTERS=[
  ['เสร็จแล้ว',q=>q.st=='รับของแล้ว'&&q.key&&!needAcct(q)],
  ['ยกเลิก',q=>q.st=='ยกเลิก'],
  ['ทั้งหมด',()=>true]];
-function defFilter(){return ME.role=='pick'?'รอจัดของ':ME.role=='acct'?'รอบัญชี (ย้ายคลัง/เปิดบิล)':ME.role=='shop'?'จัดของแล้ว รอรับ':'รอจัดของ'}
+function defFilter(){return ME.ap&&R.some(q=>q.st=='รออนุมัติ')?'รออนุมัติ':ME.role=='tech'?'ทั้งหมด':ME.role=='pick'?'รอจัดของ':ME.role=='acct'?'รอบัญชี (ย้ายคลัง/เปิดบิล)':ME.role=='shop'?'จัดของแล้ว รอรับ':'รอจัดของ'}
 // อะไรที่ "ถึงตาฉัน" → ใช้ทำเสียง/ตัวเลขแจ้งเตือน
-function myTurn(q){const r=ME.role;return (r=='pick'||r=='all')&&q.st=='รอจัดของ'||(r=='shop'||r=='all')&&(q.st=='จัดของแล้ว'||(q.st=='รับของแล้ว'&&!q.key))||(r=='acct')&&needAcct(q)}
+function myTurn(q){const r=ME.role;return !!ME.ap&&q.st=='รออนุมัติ'||(r=='pick'||r=='all')&&q.st=='รอจัดของ'||(r=='shop'||r=='all')&&(q.st=='จัดของแล้ว'||(q.st=='รับของแล้ว'&&!q.key))||(r=='acct')&&needAcct(q)}
 
 function reqsView(){if(!RF)RF=defFilter();
  $('wrap').innerHTML=`<div class="chips" id="rchips"></div>
  <div class="bar"><input id="rq" type="search" placeholder="ค้นหาทุกสถานะ: เลขที่ / ชื่อคน / สินค้า" value="${esc(RQ)}"><button class="btn o" id="rrf">🔄 รีเฟรช</button><span class="upd" id="rupd"></span></div>
  <div id="rlist"><div class="empty">กำลังโหลดใบเบิก…</div></div>
- ${isR('shop')||isR('acct')?'<button class="btn fab" id="rnew">＋ สั่งของจากโกดัง</button>':''}`;
+ ${isR('shop')||isR('acct')||ME.rq?'<button class="btn fab" id="rnew">＋ สั่งของจากโกดัง</button>':''}`;
  $('rq').oninput=e=>{RQ=e.target.value;renderReqs()};$('rrf').onclick=()=>loadReqs(true);
  if($('rnew'))$('rnew').onclick=composer;
  if(RLAST)renderReqs();loadReqs()}
@@ -978,19 +980,19 @@ async function loadReqs(force){try{const r=await get('reqs',{days:45},force?0:2e
   r.reqs.forEach(q=>{if(REPICK[q.id]){if(q.st=='จัดของแล้ว')q.st='รอจัดของ';else if(q.st!='รอจัดของ')delete REPICK[q.id]}});   // กำลังแก้ไขการจัดของอยู่ ไม่เด้งออก
   const mine=r.reqs.filter(myTurn).map(q=>q.id+'|'+q.st+'|'+(q.key?1:0));
   if(SEEN&&!force&&mine.some(k=>!SEEN.includes(k)))beep();
-  SEEN=mine;R=r.reqs;RLAST=Date.now();const g=JSON.stringify(R);if(g==RSIG&&$('rlist')&&!$('rlist').querySelector('.empty')){rStamp();return}RSIG=g;renderReqs()}
+  SEEN=mine;R=r.reqs;if(!RLAST&&RF)RF=defFilter();RLAST=Date.now();const g=JSON.stringify(R);if(g==RSIG&&$('rlist')&&!$('rlist').querySelector('.empty')){rStamp();return}RSIG=g;renderReqs()}
  catch(e){const u=$('rupd');if(u)u.textContent='โหลดไม่สำเร็จ จะลองใหม่อัตโนมัติ'}}
-const RSHOW={pick:['รอจัดของ','จัดของแล้ว รอรับ','ทั้งหมด'],shop:['รอจัดของ','จัดของแล้ว รอรับ','รอคีย์สต๊อกหน้าร้าน','เสร็จแล้ว','ยกเลิก','ทั้งหมด'],acct:['รอบัญชี (ย้ายคลัง/เปิดบิล)','รอจัดของ','จัดของแล้ว รอรับ','ยกเลิก','ทั้งหมด']};
+const RSHOW={tech:['รออนุมัติ','รอจัดของ','จัดของแล้ว รอรับ','ยกเลิก','ทั้งหมด'],pick:['รอจัดของ','จัดของแล้ว รอรับ','ทั้งหมด'],shop:['รอจัดของ','จัดของแล้ว รอรับ','รอคีย์สต๊อกหน้าร้าน','เสร็จแล้ว','ยกเลิก','ทั้งหมด'],acct:['รอบัญชี (ย้ายคลัง/เปิดบิล)','รอจัดของ','จัดของแล้ว รอรับ','ยกเลิก','ทั้งหมด']};
 function rStamp(){const u=$('rupd');if(u)u.textContent=RLAST?'อัปเดต '+new Date(RLAST).toTimeString().slice(0,5):''}
 // จำสิ่งที่กำลังกรอกในการ์ด (จำนวนที่จัดได้ / ไม่มีของ / หมายเหตุ / เลขบิล) แล้วใส่คืนหลังวาดใหม่
 function rKeep(el){const K={},a=document.activeElement;el.querySelectorAll('[data-card]').forEach(c=>{const I=[...c.querySelectorAll('input')],v=I.map(i=>i.classList.contains('pk-i')?null:i.type=='checkbox'?(i.checked!=i.defaultChecked?{c:i.checked}:null):(i.value!=i.defaultValue?{v:i.value}:null));if(v.some(Boolean)||I.includes(a))K[c.dataset.card]={v,f:I.indexOf(a)}});
  return ()=>{for(const id in K){const c=[...el.querySelectorAll('[data-card]')].find(x=>x.dataset.card==id),I=c?[...c.querySelectorAll('input')]:[];if(I.length!=K[id].v.length)continue;K[id].v.forEach((x,i)=>{if(!x)return;if('c' in x){I[i].checked=x.c;const g=I[i].closest('.ln').querySelector('.gq');if(g)g.disabled=x.c}else I[i].value=x.v});if(K[id].f>=0)I[K[id].f].focus()}}}
 function renderReqs(){setNB({reqs:R.filter(myTurn).length});
  if(!$('rlist')||TAB!='reqs')return;const back=rKeep($('rlist'));
- $('rchips').innerHTML=RFILTERS.filter(([n])=>!RSHOW[ME.role]||RSHOW[ME.role].includes(n)).map(([n,f])=>{const c=R.filter(f).length;return `<button data-f="${esc(n)}" class="${RF==n&&!RQ.trim()?'on':''}">${esc(n)}${n=='ทั้งหมด'?'':(c?`<b>${c}</b>`:' (0)')}</button>`}).join('');
+ $('rchips').innerHTML=RFILTERS.filter(([n])=>!RSHOW[ME.role]||RSHOW[ME.role].includes(n)||n=='รออนุมัติ'&&ME.ap).map(([n,f])=>{const c=R.filter(f).length;return `<button data-f="${esc(n)}" class="${RF==n&&!RQ.trim()?'on':''}">${esc(n)}${n=='ทั้งหมด'?'':(c?`<b>${c}</b>`:' (0)')}</button>`}).join('');
  $('rchips').querySelectorAll('button').forEach(b=>b.onclick=()=>{RF=b.dataset.f;if(RQ){RQ='';$('rq').value=''}renderReqs()});
  rStamp();
- const f=(RFILTERS.find(x=>x[0]==RF)||RFILTERS[6])[1],q=RQ.trim().toLowerCase();
+ const f=(RFILTERS.find(x=>x[0]==RF)||RFILTERS[RFILTERS.length-1])[1],q=RQ.trim().toLowerCase();
  const L=(q?R:R.filter(f)).filter(x=>!q||[x.id,x.by,x.note,x.pick&&x.pick.by,x.recv&&x.recv.by,...(x.log||[]).map(e=>e.by),...x.items.map(i=>i.c+' '+i.n)].join(' ').toLowerCase().includes(q));
  if(!L.length){$('rlist').innerHTML=`<div class="empty">${q?'ไม่พบใบเบิกที่ค้นหา':'ไม่มีใบเบิกในหมวดนี้ 👍'}</div>`;return}
  $('rlist').innerHTML='<div class="rgrid">'+L.map(cardHtml).join('')+'</div>';
@@ -1010,7 +1012,7 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจ
  const grp=['nava','wan'].filter(co=>q.items.some(x=>x.co==co)).map(co=>{
   const idx=q.items.map((x,i)=>[x,i]).filter(([x])=>x.co==co);
   let acc='';
-  if(q.st!='รอจัดของ'&&q.st!='ยกเลิก'&&hasCo(q,co)){
+  if(q.st!='รออนุมัติ'&&q.st!='รอจัดของ'&&q.st!='ยกเลิก'&&hasCo(q,co)){
    if(co=='nava')acc=q.mv?`<span class="ok-s">✅ ย้ายคลัง 02→30 แล้ว</span> <span class="upd">${esc(q.mv.by)} ${tfmt(q.mv.t)}</span>${isR('acct')?` <a href="#" data-act="unmv" data-id="${esc(q.id)}" class="upd">แก้</a>`:''}`
     :(isR('acct')?`<button class="btn navy" style="padding:5px 10px;font-size:13px" data-act="mv" data-id="${esc(q.id)}">ย้ายคลัง 02→30 แล้ว</button>`:'<span class="upd">⏳ รอบัญชีย้ายคลัง</span>');
    else acc=q.bill?`<span class="ok-s">✅ เปิดบิลแล้ว ${esc(q.bill.no||'')}</span> <span class="upd">${esc(q.bill.by)} ${tfmt(q.bill.t)}</span>${isR('acct')?` <a href="#" data-act="unbill" data-id="${esc(q.id)}" class="upd">แก้</a>`:''}`
@@ -1018,24 +1020,27 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจ
   }
   return `<div class="co"><h4><span><span class="tag ${co}">${CO[co]}</span> ${co=='nava'?'คลัง 02 → ย้ายไปคลัง 30':'คลัง 03 → เปิดบิลขาย'}</span>${acc}</h4>${idx.map(([x,i])=>lineHtml(x,i,q,pickMode)).join('')}</div>`}).join('');
  const tl=[`สั่งโดย <b>คุณ${esc(q.by)}</b> ${tfmt(q.t)}`];
+ if(q.appr)tl.push(`อนุมัติโดย <b>คุณ${esc(q.appr.by)}</b> ${tfmt(q.appr.t)}`);
  if(q.pick)tl.push(`จัดของโดย <b>คุณ${esc(q.pick.by)}</b> ${tfmt(q.pick.t)}${q.pick.note?' · '+esc(q.pick.note):''}`);
  if(q.recv)tl.push(`รับของโดย <b>คุณ${esc(q.recv.by)}</b> ${tfmt(q.recv.t)}${q.recv.note?' · '+esc(q.recv.note):''}`);
  if(q.key)tl.push(`คีย์สต๊อกหน้าร้านโดย <b>คุณ${esc(q.key.by)}</b> ${tfmt(q.key.t)}`);
- if(q.cancel)tl.push(`ยกเลิกโดย <b>คุณ${esc(q.cancel.by)}</b> ${tfmt(q.cancel.t)}${q.cancel.from&&q.cancel.from!='รอจัดของ'?' (ตอน'+esc(q.cancel.from)+')':''}${q.cancel.note?' · '+esc(q.cancel.note):''}`);
- const P=[['🛒 สั่ง',{by:q.by,t:q.t}],['📦 จัด',q.pick],['✅ รับ',q.recv],['⌨️ คีย์',q.key]];
+ if(q.cancel)tl.push(`${q.cancel.rej?'ไม่อนุมัติ':'ยกเลิก'}โดย <b>คุณ${esc(q.cancel.by)}</b> ${tfmt(q.cancel.t)}${q.cancel.from&&q.cancel.from!='รอจัดของ'&&!q.cancel.rej?' (ตอน'+esc(q.cancel.from)+')':''}${q.cancel.note?' · '+esc(q.cancel.note):''}`);
+ const P=[['🛒 สั่ง',{by:q.by,t:q.t}],['👍 อนุมัติ',q.appr],['📦 จัด',q.pick],['✅ รับ',q.recv],['⌨️ คีย์',q.key]];
  const reP=(q.log||[]).some(e=>e.a=='repick');
  let ppl=P.map(([l,v])=>v&&v.by?`<span>${l} <b>คุณ${esc(v.by)}</b><small>${tfmt(v.t)}${l=='📦 จัด'&&reP?' · แก้ไขแล้ว':''}</small></span>`:'');
- if(q.cancel)ppl.push(`<span class="cx">✖ ยกเลิก <b>คุณ${esc(q.cancel.by)}</b><small>${tfmt(q.cancel.t)}</small></span>`);
+ if(q.cancel)ppl.push(`<span class="cx">✖ ${q.cancel.rej?'ไม่อนุมัติ':'ยกเลิก'} <b>คุณ${esc(q.cancel.by)}</b><small>${tfmt(q.cancel.t)}</small></span>`);
+ else if(q.st=='รออนุมัติ')ppl.push('<span class="wait">👍 รอคุณมึดอนุมัติ</span>');
  else if(!q.pick)ppl.push('<span class="wait">📦 รอคนจัดของ</span>');
  else if(!q.recv)ppl.push('<span class="wait">✅ รอหน้าร้านรับของ</span>');
  const pplH=`<div class="ppl">${ppl.join('')}</div>`;
- const LOGL={new:'สั่งของ',pick:'จัดของ',repick:'แก้ไขการจัดของ',recv:'รับของ',key:'คีย์สต๊อกหน้าร้าน',unkey:'ยกเลิกคีย์สต๊อก',mv:'ย้ายคลัง 02→30',unmv:'แก้ย้ายคลัง (ยกเลิก)',bill:'เปิดบิล',unbill:'แก้เปิดบิล (ยกเลิก)',cancel:'ยกเลิกใบเบิก'};
+ const LOGL={new:'สั่งของ',pick:'จัดของ',repick:'แก้ไขการจัดของ',recv:'รับของ',key:'คีย์สต๊อกหน้าร้าน',unkey:'ยกเลิกคีย์สต๊อก',mv:'ย้ายคลัง 02→30',unmv:'แก้ย้ายคลัง (ยกเลิก)',bill:'เปิดบิล',unbill:'แก้เปิดบิล (ยกเลิก)',cancel:'ยกเลิกใบเบิก',approve:'อนุมัติ',reject:'ไม่อนุมัติ'};
  const LG=q.log||[],nEd=LG.filter(e=>e.a=='repick'||e.a=='unkey'||e.a=='unmv'||e.a=='unbill').length;
  const histH=LG.length>1?`<details class="hist"><summary>🕘 ประวัติทั้งหมด ${LG.length} ครั้ง${nEd?` · <span class="ed">มีแก้ไข ${nEd} ครั้ง</span>`:''}</summary><ol>${LG.map(e=>`<li>${/^(repick|un)/.test(e.a)?`<span class="ed">${LOGL[e.a]||e.a}</span>`:(LOGL[e.a]||esc(e.a))} โดย <b>คุณ${esc(e.by)}</b> ${tfmt(e.t)}${e.note?' · '+esc(e.note):''}</li>`).join('')}</ol></details>`:'';
  const B=RBUSY[q.id]?'disabled':'';let acts='';
  if(pickMode)acts=`<input class="pnote" placeholder="หมายเหตุถึงหน้าร้าน (ถ้ามี)" style="border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;width:100%">
   <div class="pkc" data-pkc="${esc(q.id)}">${pkText(q)}</div><div class="acts"><button class="btn" data-act="pick" data-id="${esc(q.id)}" ${B}>✅ จัดของเสร็จแล้ว</button></div>`;
- else if(q.st=='รอจัดของ'&&isR('shop'))acts=`<div class="acts"><button class="btn red" data-act="cancel" data-id="${esc(q.id)}" ${B}>ยกเลิกใบนี้</button></div>`;
+ else if(q.st=='รออนุมัติ'&&ME.ap)acts=`<div class="acts"><button class="btn" data-act="approve" data-id="${esc(q.id)}" ${B}>✅ อนุมัติให้เบิก</button><button class="btn red" data-act="reject" data-id="${esc(q.id)}" ${B}>✖ ไม่อนุมัติ</button></div>`;
+ else if((q.st=='รอจัดของ'&&isR('shop'))||((q.st=='รออนุมัติ'||q.st=='รอจัดของ')&&ME.rq&&q.by==ME.name))acts=`<div class="acts"><button class="btn red" data-act="cancel" data-id="${esc(q.id)}" ${B}>ยกเลิกใบนี้</button></div>`;
  if(q.st=='จัดของแล้ว'&&isR('pick'))acts+=`<div class="acts"><button class="btn o" data-act="repick" data-id="${esc(q.id)}" ${B}>✏️ แก้ไขการจัดของ</button></div>`;
  if(q.st=='จัดของแล้ว'&&isR('shop'))acts+=`<input class="rnote" placeholder="ของไม่ครบ/มีปัญหา พิมพ์ไว้ตรงนี้ (ถ้ามี)" style="border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;width:100%">
   <div class="acts"><button class="btn" data-act="recv" data-id="${esc(q.id)}" ${B}>📦 รับของเรียบร้อย</button></div>`;
@@ -1044,7 +1049,7 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=isR('pick')&&(q.st=='รอจ
  if(ME.role=='all'&&q.st!='ยกเลิก'&&q.st!='รอจัดของ')acts+=`<div class="acts"><button class="btn red" data-act="cancel" data-id="${esc(q.id)}" ${B}>✖ ยกเลิกใบนี้ (ผู้บริหาร)</button></div>`;
  const keyTag=q.st=='รับของแล้ว'?(q.key?' <span class="stb r2">คีย์สต๊อกแล้ว</span>':' <span class="stb r1">ยังไม่คีย์สต๊อก</span>'):'';
  return `<div class="rq r${k}" data-card="${esc(q.id)}"><div class="top"><span class="id">${esc(q.id)}</span><span class="t upd">${q.items.length} รายการ</span></div>
-  <div><span class="stb r${k}">${esc(q.st)}</span>${keyTag}</div>
+  <div><span class="stb r${k}">${q.cancel&&q.cancel.rej?'ไม่อนุมัติ':esc(q.st)}</span>${keyTag}</div>
   ${pplH}
   ${q.note?`<div class="note" style="font-size:14px;background:#fff7e6;border-radius:8px;padding:6px 8px">📝 ${esc(q.note)}</div>`:''}
   ${grp}<div class="tl">${tl.join('<br>')}</div>${histH}${acts}</div>`}
@@ -1060,7 +1065,9 @@ function bindCards(){
  $('rlist').querySelectorAll('[data-act]').forEach(b=>b.onclick=e=>{e.preventDefault();doAct(b.dataset.id,b.dataset.act,b)})}
 async function doAct(id,act,btn){const q=R.find(x=>x.id==id);if(!q)return;const card=btn.closest('[data-card]');const o={op:'reqact',id,act};
  if(act=='repick'){REPICK[id]=1;q.st='รอจัดของ';RF='รอจัดของ';renderReqs();return}
- if(act=='cancel'){if(q.st=='รอจัดของ'){if(!confirm(`ยกเลิกใบเบิก ${id} ?`))return}
+ if(act=='approve'&&!confirm(`อนุมัติให้คุณ${q.by} เบิกของใบ ${id} (${q.items.length} รายการ)?`))return;
+ if(act=='reject'){const why=prompt(`ไม่อนุมัติใบเบิก ${id} ของคุณ${q.by}\n\nเหตุผล (คุณ${q.by}จะเห็นข้อความนี้) แล้วกด OK`,'');if(why===null)return;o.note=why}
+ if(act=='cancel'){if(q.st=='รอจัดของ'||q.st=='รออนุมัติ'){if(!confirm(`ยกเลิกใบเบิก ${id} ?`))return}
   else{const w=[q.st=='รับของแล้ว'?'⚠️ หน้าร้านรับของไปแล้ว':'⚠️ คนจัดของจัดของไปแล้ว',q.key?'⚠️ คีย์สต๊อกหน้าร้านไปแล้ว':'',q.mv?'⚠️ บัญชีย้ายคลัง 02→30 ไปแล้ว (ต้องแก้ใน Express)':'',q.bill?'⚠️ บัญชีเปิดบิลไปแล้ว (ต้องแก้ใน Express)':''].filter(String).join('\n');
    const why=prompt(`ยกเลิกใบเบิก ${id} (สถานะ: ${q.st})\n${w}\n\nเหตุผล (ถ้ามี) แล้วกด OK เพื่อยืนยันยกเลิก`,'');if(why===null)return;o.note=why}}
  if(act=='pick'){o.lines=[...card.querySelectorAll('.ln[data-i]')].map(l=>({got:Number(l.querySelector('.gq').value),no:l.querySelector('.nochk-i').checked}));
@@ -1073,7 +1080,7 @@ async function doAct(id,act,btn){const q=R.find(x=>x.id==id);if(!q)return;const 
  RBUSY[id]=1;btn.disabled=true;
  try{const r=await api(o);if(!r.ok){if(r.err=='auth')return authFail();alert(r.msg||'บันทึกไม่สำเร็จ');delete RBUSY[id];delete REPICK[id];return loadReqs(true)}
   delete REPICK[id];RSIG='';
-  const i=R.findIndex(x=>x.id==id);R[i]=r.req;delete RBUSY[id];if(act=='recv')RF='รอคีย์สต๊อกหน้าร้าน';SEEN=R.filter(myTurn).map(q=>q.id+'|'+q.st+'|'+(q.key?1:0));renderReqs()}
+  const i=R.findIndex(x=>x.id==id);R[i]=r.req;delete RBUSY[id];if(act=='recv')RF='รอคีย์สต๊อกหน้าร้าน';if((act=='approve'||act=='reject')&&!R.some(x=>x.st=='รออนุมัติ'))RF='รอจัดของ';if(act=='approve')toast(`อนุมัติใบ ${id} แล้ว ย้ายไปรอจัดของ`);SEEN=R.filter(myTurn).map(q=>q.id+'|'+q.st+'|'+(q.key?1:0));renderReqs()}
  catch(e){delete RBUSY[id];alert('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง');renderReqs()}}
 
 // ---- หน้าสั่งของ (หน้าร้าน) แบบเต็มจอ เลือกจากรูป ----
@@ -1164,7 +1171,7 @@ function review(){const el=document.createElement('div');el.className='sheet';el
    <div class="bar" style="margin-top:6px"><input id="fn" placeholder="ชื่อสินค้า"><select id="fco" style="flex:0 0 130px"><option value="nava">นาวาไบค์</option><option value="wan">หวานรถพับ</option></select>
    <input id="fq" type="number" min="1" value="1" style="flex:0 0 70px;min-width:70px"><button class="btn o" id="fadd">เพิ่ม</button></div></details>
   <input id="cnote" placeholder="หมายเหตุ (ถ้ามี) เช่น ด่วน ลูกค้ารอ" value="${esc(DRAFT.note||'')}" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin-top:4px">
-  <div class="err" id="cerr"></div><button class="btn" id="csend" style="width:100%;padding:14px;font-size:17px">ส่งใบเบิกให้คนจัดของ</button></div>`;
+  <div class="err" id="cerr"></div><button class="btn" id="csend" style="width:100%;padding:14px;font-size:17px">${sendT()}</button></div>`;
  document.body.appendChild(el);
  const close=()=>{el.remove();if(ITEMS)drawGrid();drawFoot()};
  $('rx').onclick=close;el.onclick=e=>{if(e.target===el)close()};
@@ -1178,11 +1185,12 @@ function drawCart(){const C=DRAFT.items;
  $('ccart').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>set(+b.dataset.m,C[+b.dataset.m].q-1));
  $('ccart').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>set(+b.dataset.p,C[+b.dataset.p].q+1));
  $('ccart').querySelectorAll('[data-q]').forEach(b=>b.onchange=()=>set(+b.dataset.q,+b.value))}
+const sendT=()=>ME.rq?'ส่งใบเบิกให้คุณมึดอนุมัติ':'ส่งใบเบิกให้คนจัดของ';
 async function sendReq(){if(!DRAFT.items.length){$('cerr').textContent='ยังไม่ได้เลือกสินค้า';return}
  const b=$('csend');b.disabled=true;b.textContent='กำลังส่ง…';$('cerr').textContent='';
  try{const r=await api({op:'reqnew',items:DRAFT.items,note:DRAFT.note});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
-  DRAFT={items:[],note:''};saveDraft();$('rev').remove();$('comp').remove();document.body.style.overflow='';R.unshift(r.req);RF='รอจัดของ';renderReqs();alert(`ส่งใบเบิก ${r.req.id} แล้ว คุณมึด/คุณเนจะเห็นในหน้าจัดของ`)}
- catch(e){b.disabled=false;b.textContent='ส่งใบเบิกให้คนจัดของ';$('cerr').textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (รายการยังอยู่ ไม่หาย)'}}
+  DRAFT={items:[],note:''};saveDraft();$('rev').remove();$('comp').remove();document.body.style.overflow='';R.unshift(r.req);RF=ME.role=='tech'?'ทั้งหมด':r.req.st;renderReqs();alert(r.req.st=='รออนุมัติ'?`ส่งใบเบิก ${r.req.id} แล้ว รอคุณมึดอนุมัติก่อน แล้วโกดังถึงจะจัดของให้`:`ส่งใบเบิก ${r.req.id} แล้ว คุณมึด/คุณเนจะเห็นในหน้าจัดของ`)}
+ catch(e){b.disabled=false;b.textContent=sendT();$('cerr').textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (รายการยังอยู่ ไม่หาย)'}}
 
 // ---------- stock upload ----------
 var PROD=null,CM=null,CUR=null,FILES=[],CHG=null,DONE='';
