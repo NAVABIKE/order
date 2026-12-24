@@ -969,7 +969,7 @@ function stkRow(code,today){
  let l2='';
  if(o.cd){l2=`<small>นับไว้ ${n0(o.c)} ชิ้น เมื่อ ${dt(o.cd)}</small>`;
   if(o.rate){const s=o.left<=7?0:o.left<=21?1:2,lab=['ใกล้หมด','ควรสั่งเพิ่ม','พอขาย'][s];
-   l2+=`<small>ตอนนี้เหลือประมาณ <b>${n0(o.est)}</b> ชิ้น · ขายหมดในอีกราว ${o.left>=90?'90+':Math.round(o.left)} วัน <span class="st${s}">${lab}</span></small>`;
+   l2+=`<small>ตอนนี้เหลือประมาณ <span style="font-weight:700;color:var(--ink,#111)">${n0(o.est)}</span> ชิ้น · ขายหมดในอีกราว ${o.left>=90?'90+':Math.round(o.left)} วัน <span class="st${s}">${lab}</span></small>`;
    if(o.need>0){const st=v[1];
     l2+=st>0?`<button class="add${(cart[vk])?' on':''}" data-sa="${vk}" data-n="${Math.min(o.need,st)}">${cart[vk]?'✓ ใส่ตะกร้าแล้ว':'ใส่ตะกร้า '+Math.min(o.need,st)+' (พอขาย ~45 วัน)'}</button>`:(WAIT.has(vk)?'<button class="add on" disabled>✓ จะแจ้งเมื่อมีของ</button>':`<button class="add x" data-sn="${vk}">หมดชั่วคราว · แจ้งเมื่อมีของ</button>`)}}}
  return `<div class="r">${pic}<div><b>${E(nm)}</b>${l1}${l2}</div><div><label>นับได้ (ชิ้น)</label><input type="number" inputmode="numeric" min="0" max="9999" step="1" data-sk="${code}" value="${val}" class="${STD[code]!==undefined?'t':''}" placeholder="0"></div></div>`}
