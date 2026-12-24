@@ -448,6 +448,8 @@ document.addEventListener('click',e=>{const nb=e.target.closest('[data-ntf]');if
   const t=e.target.closest('.tabs button');if(t){curCat=t.dataset.c;render();window.scrollTo({top:0});return}
   const d=e.target.closest('[data-del]');if(d){const u=undoCart(),p=P.find(x=>x.id==d.dataset.del.split(':')[0]);delete cart[d.dataset.del];save();render();sheet();toast(`เอา ${p?p.name:'สินค้า'} ออกแล้ว`,u)}});
 document.addEventListener('change',e=>{if(e.target.matches('.qty input[data-k]')){const k=e.target.dataset.k,w=Math.floor(Number(e.target.value)||0);setQty(k,w);afterQty(k);const n=cart[k]||0;if(w>n&&n>0)toast(`มีของ ${n} ${'ชิ้น'} ใส่ให้เท่าที่มีแล้ว`)}});
+// ปุ่มปิดด้านบนของหน้าต่าง (ลอยติดหัวตอนเลื่อน) = กดปุ่มปิดเดิมด้านล่าง
+document.addEventListener('click',e=>{const x=e.target.closest('.mx');if(!x)return;const w=x.closest('.lg'),b=w.querySelector('#moc,#dbc,#rbc');if(b)b.click();w.classList.remove('on')});
 document.addEventListener('focusin',e=>{if(e.target.matches('.qty input[data-k]'))setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
 let QT=null;$('q').addEventListener('input',()=>{clearTimeout(QT);QT=setTimeout(()=>{render();if(qWords().length&&scrollY>200)window.scrollTo({top:0})},120)});$('q').addEventListener('keydown',e=>{if(e.key=='Enter')$('q').blur()});
 $('px').onclick=()=>$('sheet').classList.remove('on');
@@ -481,7 +483,7 @@ function billBox(b,esc){const CO={nava:'นาวาไบค์',wan:'หวา
  <table>${rows}${ex?`<tr><td colspan="3" style="font-weight:600;padding-top:6px">รายการเพิ่มในบิล</td></tr>${ex}`:''}</table></div>`}
 function moRender(L,note){const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];const dt=ms=>{const d=new Date(ms);return `${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear()+543} · ${d.toTimeString().slice(0,5)}`};
  const esc=x=>String(x??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
- let h=`<h2>📋 ออเดอร์ของฉัน</h2><div class="note" style="margin:0">${DEALER?'ร้าน '+DEALER.shop+' · ':''}ออเดอร์ที่ส่งผ่านเว็บ ย้อนหลัง 30 รายการล่าสุด</div>`;
+ let h=`<h2 class="mh">📋 ออเดอร์ของฉัน<button class="mx" type="button" aria-label="ปิด">✕ ปิด</button></h2><div class="note" style="margin:0">${DEALER?'ร้าน '+DEALER.shop+' · ':''}ออเดอร์ที่ส่งผ่านเว็บ ย้อนหลัง 30 รายการล่าสุด</div>`;
  if(note)h+=`<div class="note" style="color:#c2410c">${note}</div>`;
  if(!L.length)h+='<div class="note" style="text-align:center;padding:24px 0">ยังไม่มีออเดอร์ที่ส่งผ่านเว็บ</div>';
  h+=L.map(o=>{const st=OST[o.st]||null,k=st?st[1]:-1;return `<div class="it"><div class="h"><span class="id">${esc(o.id)}</span><span class="d">${dt(o.t)}</span></div>
@@ -554,7 +556,7 @@ function rebNow(){if(!DEALER||!DEALER.r)return null;const r=DEALER.r,P0=rebPerio
 function rebAt(t){const hit=REB.find(x=>t>=x.min);const next=[...REB].reverse().find(x=>t<x.min);return{hit,next,need:next?next.min-t:0}}
 function rebHTML(){const R=rebNow();if(!R)return'';const {t,d,P}=R,a=rebAt(t),max=REB[0].min*1.1,pc=v=>Math.min(100,v/max*100);
  const days=Math.max(0,Math.ceil((P.end-new Date())/864e5));
- let h=`<h2>🎯 ยอด rebate ร้าน ${DEALER.shop}</h2><div class="note" style="margin:0">รอบ ${P.label} · เหลืออีก ${days} วัน</div>
+ let h=`<h2 class="mh">🎯 ยอด rebate ร้าน ${DEALER.shop}<button class="mx" type="button" aria-label="ปิด">✕ ปิด</button></h2><div class="note" style="margin:0">รอบ ${P.label} · เหลืออีก ${days} วัน</div>
  <div style="margin-top:12px;color:#5a6270;font-size:13px">ยอดสั่งจักรยาน DAHON สะสมรอบนี้</div><div class="big">${fmt(t)}</div>
  <div class="bar"><i style="width:${pc(t)}%"></i>${REB.map(x=>`<b style="left:${pc(x.min)}%"></b><span style="left:${pc(x.min)}%">${fmt(x.min)} · ${x.pct}%</span>`).join('')}</div>`;
  if(a.next)h+=`<div class="goal">${a.hit?`ตอนนี้ได้ rebate ${a.hit.pct}% แล้ว 🎉<br>`:''}สั่งเพิ่มอีก ${fmt(a.need)} จะได้ rebate ${a.next.pct}%</div>`;
@@ -806,7 +808,7 @@ function debtBtn(){const a=$('acct');if(!a||!DEBT||!DEALER)return;let b=$('dbo')
  if(!b){b=document.createElement('button');b.id='dbo';b.className='rbtn dbn';const lo=$('lout');a.insertBefore(b,lo||null)}b.textContent='🧾 บิลรอชำระ '+dB(t).replace('.00','')}
 function debtOpen(){if(!DEBT)return;DWHO='';dFix();DSTEP='list';DSEL={};dRender();$('dbt').classList.add('on');logv('ดูยอดค้างชำระ','')}
 function dSel(){return dBills(DSRC).filter(b=>DSEL[b.doc])}
-function dRender(){if(DSTEP=='list')dFix();const el=$('dbx'),G=DEBT.co[DSRC]||{bills:[]},S=dSrcs(),WH=dWhos();let h=`<h2>🧾 บิลรอชำระ</h2><div class="note" style="margin:0">ร้าน ${dE(DEBT.shop)}${G.d?` · ข้อมูล ณ ${dE(G.d)}`:''}</div>`;
+function dRender(){if(DSTEP=='list')dFix();const el=$('dbx'),G=DEBT.co[DSRC]||{bills:[]},S=dSrcs(),WH=dWhos();let h=`<h2 class="mh">🧾 บิลรอชำระ<button class="mx" type="button" aria-label="ปิด">✕ ปิด</button></h2><div class="note" style="margin:0">ร้าน ${dE(DEBT.shop)}${G.d?` · ข้อมูล ณ ${dE(G.d)}`:''}</div>`;
  if(DSTEP=='done'){h+=`<div class="acc" style="background:#e8f6ee;margin-top:16px"><b style="color:#008c45;font-size:18px">✅ แจ้งโอนเงินเรียบร้อย</b><br>เลขที่แจ้ง ${dE(DQR.done)}<br>นาวาไบค์จะตรวจยอดและตัดบิลให้ภายหลัง บิลที่แจ้งแล้วจะขึ้นว่า "รอตรวจ"</div><button class="btn g" id="dbc" style="width:100%">ปิด</button>`;el.innerHTML=h;return}
  if(WH.length)h+=`<div class="tb wh">${WH.map(w=>`<button data-dwho="${dE(w[0])}" class="${w[0]==DWHO?'on':''}">👤 ${dE(w[1])}<small>${dB(Object.keys(DCO).reduce((a,s)=>a+dSum(s,w[0]),0))}</small></button>`).join('')}</div>`;
  if(S.length>1)h+=`<div class="tb">${S.map(s=>`<button data-dsrc="${s}" class="${s==DSRC?'on':''}">${DCO[s]}<small>${dB(dSum(s))}</small></button>`).join('')}</div>`;
@@ -994,6 +996,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .ci{display:grid;grid-template-columns:60px minmax(0,1fr) 42px;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.ci>img,.ci>.ni{width:60px;height:60px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff;grid-row:1/3}.ci .cn b{display:block;font-weight:600;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}.ci .cn small{font-size:14px;color:var(--muted)}
 .ci .cx{border:0;background:none;color:var(--muted);width:42px;height:42px;font-size:17px;cursor:pointer;margin:-8px 0 0}.ci .cx:hover{color:var(--red)}.ci .cq{grid-column:2/4;display:flex;align-items:center;justify-content:space-between;gap:10px}.ci .cq>b{font-size:17px}
 .panel:has(.em0) #send{display:none}.em0{text-align:center;color:var(--muted);padding:28px 0}.sendbox{position:sticky;bottom:-18px;z-index:3;background:#fff;padding:8px 0 14px;margin-top:8px}.sendbox .btn{width:100%;min-height:52px;font-size:17px}.sendbox .msg{margin:0 0 4px}.sendbox .msg:empty{display:none}
+.lg h2.mh{position:sticky;top:-20px;z-index:4;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-20px -20px 6px!important;padding:12px 12px 10px 20px;border-bottom:1px solid var(--line)}.mx{flex:none;border:0;background:#eef1f5;color:#13213c;border-radius:999px;min-height:44px;padding:0 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .panel .note{font-size:14px}.panel .acts .btn{min-height:46px}
 @media(max-width:999px){
  :root{--dk:0px}body.hd{--dk:calc(60px + env(safe-area-inset-bottom))}
