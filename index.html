@@ -890,7 +890,7 @@ function calc(S,today,rev){
  r.mon=[];for(let i=-11;i<=0;i++){const a=shift(y+today.slice(4,6)+'01',i)[0].slice(0,6),b=(a.slice(0,4)-1)+a.slice(4);r.mon.push({k:a,v:sumM(S.m,a+'01',a+'31'),lv:sumM(S.m,b+'01',b+'31')})}
  r.mon[11].lv=r.lm;
  const G={};
- for(const [src,code,name,ds,amt] of S.it){if(/ค่า|เคลม|แถม/.test(name))continue;const vk=rev[code]||null,w=vk?vk.split(':')[0]:null,k=w||code,g=G[k]||(G[k]={k,w,code,name,src,ds:{},amt:0,vs:{},bike:BIKE_RE.test(code)||/^จักรยาน/.test(name),brand:brandOf(code)});g.amt+=amt;let q=0;for(const d in ds){g.ds[d]=(g.ds[d]||0)+ds[d];q+=ds[d]}if(vk)g.vs[vk]=(g.vs[vk]||0)+q}
+ for(const [src,code,name,ds,amt] of S.it){if(/ค่า|เคลม|แถม/.test(name)||code==='4200')continue;const vk=rev[code]||null,w=vk?vk.split(':')[0]:null,k=w||code,g=G[k]||(G[k]={k,w,code,name,src,ds:{},amt:0,vs:{},bike:BIKE_RE.test(code)||/^จักรยาน/.test(name),brand:brandOf(code)});g.amt+=amt;let q=0;for(const d in ds){g.ds[d]=(g.ds[d]||0)+ds[d];q+=ds[d]}if(vk)g.vs[vk]=(g.vs[vk]||0)+q}
  r.items=Object.values(G).map(g=>{const D=Object.keys(g.ds).filter(d=>g.ds[d]>0).sort();g.q=Object.values(g.ds).reduce((a,b)=>a+b,0);g.last=D[D.length-1]||'';
   const B=[];for(const d of D){const z=B[B.length-1];if(z&&pd(d)-z.e<=3*DAY){z.e=pd(d);z.q+=g.ds[d]}else B.push({t:pd(d),e:pd(d),q:g.ds[d]})}
   g.n=B.length;g.since=g.last?Math.round((pd(today)-pd(g.last))/DAY):null;
