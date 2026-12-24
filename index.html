@@ -943,6 +943,11 @@ function top(){const u=bike?'คัน':'ชิ้น',L=(byQ?R.topq:R.top).filt
  q('sstop').innerHTML=L.map((g,i)=>{const w=web(g),pic=w&&w.img?`<img src="${w.img}" alt="" loading="lazy">`:'<span class="no">ไม่มีรูป</span>';return `<div class="r">${pic}<div><b>${i+1}. ${E(w?sname(w.p.name):g.name)}</b><small>ซื้อ ${g.n} ครั้ง ล่าสุด ${dt(g.last)}</small></div><div class="n"><b>${byQ?n0(g.q)+' '+u:B(g.amt)}</b><small>${byQ?B(g.amt):n0(g.q)+' '+u}</small></div></div>`}).join('')||'<p class="em">ยังไม่มีรายการใน 12 เดือนนี้</p>';
  for(const [id,on] of [['sst1',bike],['sst2',!bike],['sso1',!byQ],['sso2',byQ]])q(id).setAttribute('aria-pressed',on)}
 function tip(i){const m=R.mon[i],cur=i==11;q('sstip').innerHTML=`<b>${MO[+m.k.slice(4)-1]} ${+m.k.slice(0,4)+543}${cur?` (ถึงวันที่ ${+TD.slice(6)})`:''} ${B(m.v)}</b><br><span style="color:var(--muted)">ปีก่อน${cur?` (${rg(R.l)})`:''} ${m.lv<=0?'ไม่มียอด':B(m.lv)+' '+pct(m.v,m.lv)}</span>`}
+let STC=null,STD={},STM=['',0];
+const bkk=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}).replace(/-/g,'');
+async function stkLoad(){
+ STC=null;if(!DEALER||!DEALER.ck)return;
+ try{const r=await fetch(LOGURL+'?a=stkget&k='+DEALER.ck).then(x=>x.json());if(r&&r.ok)STC=r.c||{}}catch(e){}}
 function stkGroups(){
  const pid=c=>REV[c].split(':')[0],G=[['จักรยาน DAHON',/^DH\d/,5],['อุปกรณ์ DAHON',/^DHO/,10],['G-PRO ONE',/^GPRO/,5],['ONEGOO',/^OG/,5]];
  return G.map(([t,re,n])=>{const a={};
