@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* รูปที่โหลดพลาด (เช่นช่วงเว็บกำลังอัปเดต) ให้ลองโหลดใหม่เองหนึ่งครั้ง */
+document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&!i.dataset.again&&/(^|\/)(img|pre)\/|logo-/.test(i.getAttribute('src')||'')){i.dataset.again=1;i.src=i.src.split('?')[0]+'?r='+Math.floor(Date.now()/864e5)}},true)</script>
 <title>สั่งซื้อจักรยานพับ DAHON ออนไลน์ · นาวาไบค์</title>
 <meta name="description" content="สั่งซื้อจักรยานพับ DAHON จากนาวาไบค์ ผู้นำเข้าในประเทศไทย ดูสีและสต๊อกจริง ค่าส่ง 300 บาททั่วประเทศ กรุงเทพฯ ส่ง Lalamove ได้">
 <meta name="theme-color" content="#ffffff">
