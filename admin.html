@@ -138,6 +138,9 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .tile.sel{border-color:var(--green);background:#f3fbf6}
 .ti{position:relative;aspect-ratio:1;border-radius:10px;background:#f4f6fa;display:grid;place-items:center;overflow:hidden}.ti img{width:100%;height:100%;object-fit:contain;background:#fff}
 .ti.nop{aspect-ratio:auto;height:56px}.ti.nop span{font-size:20px}.ti span{font-size:26px;font-weight:700;color:#b8c2d3}.ti em{position:absolute;top:6px;right:6px;background:var(--green);color:#fff;font-style:normal;font-weight:700;border-radius:999px;min-width:28px;height:28px;display:grid;place-items:center;padding:0 7px}
+.wed{position:absolute;top:4px;left:4px;z-index:1;border:1px solid var(--line);background:#fffffff2;border-radius:10px;height:36px;padding:0 9px;font:600 13px inherit;font-family:inherit;color:var(--navy);cursor:pointer}
+.wep{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:10px}.wep .im{width:120px;height:120px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;overflow:hidden;color:var(--mut);font-size:13px;background:#fff}.wep img{width:100%;height:100%;object-fit:contain}.wep .btn{display:block;width:100%;padding:11px;margin-bottom:6px}
+.wel{display:block;font-weight:600;font-size:14px;margin-bottom:4px}#wen{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;resize:vertical}
 .tn{font-weight:600;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
 .tc{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ts{font-size:12.5px;color:var(--mut)}.ts b{color:#1c2430}
 .tadd{text-align:center;background:var(--navy);color:#fff;border-radius:10px;padding:8px;font-weight:700;font-size:14px}
@@ -296,7 +299,7 @@ function get(op,args,age){const k=op+JSON.stringify(args||{}),c=RC[k];
   if(MUT!=m&&i<2)continue;e.t=Date.now();e.r=r;e.p=null;return r}})();
  e.p.catch(()=>{if(RC[k]==e)delete RC[k]});return e.p}
 // ล้างข้อมูลทุกอย่างในหน้าเมื่อออกจากระบบ/เปลี่ยนคน
-function wipe(){SES++;RC={};NB={};O=[];LAST=0;OSIG='';BUSY={};ANED=BOPEN=SOPEN=OMORE=null;PFORM={};R=[];RLAST=0;RSIG='';RF='';SEEN=null;REPICK={};RBUSY={};EDIT=null;PICP=null;CATT=0;PAYD=null;PSIG='';WD=null;GD=null;AR=[];ARK='';SVJ=[];SVLAST=0;SVSEEN=null;SVF='';DSHR=DSH=null;PD=null;PHL={};CAT=null;DRAFT=null;
+function wipe(){SES++;RC={};NB={};O=[];LAST=0;OSIG='';BUSY={};ANED=BOPEN=SOPEN=OMORE=null;PFORM={};R=[];RLAST=0;RSIG='';RF='';SEEN=null;REPICK={};RBUSY={};EDIT=null;PICP=null;CATT=0;WIT={};WITT=0;PAYD=null;PSIG='';WD=null;GD=null;AR=[];ARK='';SVJ=[];SVLAST=0;SVSEEN=null;SVF='';DSHR=DSH=null;PD=null;PHL={};CAT=null;DRAFT=null;
  [TIMER,RTIMER,BTIMER,SVTM].forEach(clearInterval);try{['nava_staff','nava_me'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('nava_admin')}catch(_){}
  document.querySelectorAll('.sheet,.cfull,.toast').forEach(e=>e.remove());document.title='หลังร้าน นาวาไบค์';SU=null;PW=null;ME=null}
 // ข้อความแจ้งผลด้านล่างจอ · act = ปุ่ม เช่น "เลิกทำ"
@@ -1020,17 +1023,21 @@ function renderReqs(){setNB({reqs:R.filter(myTurn).length});
 // ---- รูปสินค้าในใบเบิก (24 ธ.ค. 2569): รูปต้องตรงสี · ไม่มีรูปสีนั้น = ใช้รูปรุ่นแล้วเขียนกำกับ "ดูสีจากชื่อ"
 // สต๊อก/ชื่อเต็มจาก Express · ดึงใหม่ทุก 10 นาที (ช่างไม่มีสิทธิ์ดู)
 async function catLoad(){if(ME.role=='tech'||CAT&&Date.now()-CATT<6e5)return;CATT=Date.now();try{const r=await api({op:'catalog'});if(r.ok)CAT=r.cat}catch(_){}}
-async function picData(){if(PICP)catLoad();if(PICP)return PICP;const J=(u,d)=>fetch(u).then(r=>r.json()).catch(()=>d);
+async function picData(){witLoad();if(PICP)catLoad();if(PICP)return PICP;const J=(u,d)=>fetch(u).then(r=>r.json()).catch(()=>d);
  PICP=(async()=>{const cat=catLoad();
   try{const [,g,g2,ph]=await Promise.all([ensureData(),J('gal.json',{}),J('gal2.json',{}),J(API+'?a=photos',{}),cat]);const G={};for(const x of [g,g2])for(const id in x)G[id]=(G[id]||[]).concat(x[id]);
    const B={},M={},W={};PROD.forEach(p=>B[p.id]=p);for(const k in CM.m)CM.m[k].forEach(c=>{if(!M[c])M[c]=k});
    PICS={B,M,G,ph,W};if(ITEMS)buildItems();RSIG='';renderReqs()}catch(e){PICP=null}})();return PICP}
-function picOf(x){if(!PICS)return{u:'',load:1};const k=x.k||PICS.M[x.c];if(!k)return{u:''};const [id,j]=k.split(':').map(Number),p=PICS.B[id];if(!p)return{u:''};
+// ชื่อ/รูปที่แก้จากหน้าสั่งของ (24 ธ.ค. 2569) · ผูกกับรหัส Express · ใช้เฉพาะระบบใบเบิก ไม่กระทบเว็บดิลเลอร์
+let WIT={},WITT=0;const canWit=()=>['all','acct','shop'].includes(ME.role),nmOf=x=>(x.c&&WIT[x.c]||{}).n||x.n;
+async function witLoad(now){if(!SU||!now&&Date.now()-WITT<12e4)return;WITT=Date.now();try{const r=await api({op:'witlist'});if(r.ok&&JSON.stringify(r.items)!=JSON.stringify(WIT)){WIT=r.items;if(ITEMS)buildItems();RSIG='';renderReqs()}}catch(_){}}
+function picOf(x){const w=x.c&&WIT[x.c];if(w&&w.u)return{u:w.u};return picOf0(x)}
+function picOf0(x){if(!PICS)return{u:'',load:1};const k=x.k||PICS.M[x.c];if(!k)return{u:''};const [id,j]=k.split(':').map(Number),p=PICS.B[id];if(!p)return{u:''};
  if(PICS.ph[k])return{u:PICS.ph[k]};const v=(p.vimg||[])[j],m=PICS.ph[id+':m']||p.img||'';if(v>0&&(PICS.G[id]||[])[v-1])return{u:PICS.G[id][v-1]};
  return{u:m,ap:!!m&&v!==0&&(p.v||[]).length>1}}
 const catOf=x=>x.c&&CAT&&CAT[x.co]?(CAT[x.co].items||[]).find(y=>y[0]==x.c):null;
-const enOf=x=>{const e=x.en||(catOf(x)||[])[1]||'';return e&&e!=x.n?e:''};
-function thumb(x){const p=picOf(x);return p.u?`<button type="button" class="rth" data-zoom="${esc(p.u)}" data-zn="${esc(x.n)}" data-zc="${esc(x.c||'')}" data-za="${p.ap?1:''}" aria-label="ดูรูปใหญ่"><img loading="lazy" src="${esc(p.u)}" alt="">${p.ap?'<i>ดูสีจากชื่อ</i>':''}</button>`:`<span class="rth" style="cursor:default;font-size:12px;text-align:center">${p.load?'…':'ไม่มีรูป'}</span>`}
+const enOf=x=>{const e=x.en||(catOf(x)||[])[1]||'';return e&&e!=nmOf(x)?e:''};
+function thumb(x){const p=picOf(x);return p.u?`<button type="button" class="rth" data-zoom="${esc(p.u)}" data-zn="${esc(nmOf(x))}" data-zc="${esc(x.c||'')}" data-za="${p.ap?1:''}" aria-label="ดูรูปใหญ่"><img loading="lazy" src="${esc(p.u)}" alt="">${p.ap?'<i>ดูสีจากชื่อ</i>':''}</button>`:`<span class="rth" style="cursor:default;font-size:12px;text-align:center">${p.load?'…':'ไม่มีรูป'}</span>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-zoom]');if(!b)return;e.preventDefault();e.stopPropagation();const el=document.createElement('div');el.className='sheet zoom';el.innerHTML=`<div class="zb"><img src="${esc(b.dataset.zoom)}" alt=""><p>${esc(b.dataset.zn)}<small>${esc(b.dataset.zc)}</small>${b.dataset.za?'<small style="color:#8a5a00">รูปนี้เป็นรูปรุ่น สีในรูปอาจไม่ตรง ให้ดูสีจากชื่อและรหัส</small>':''}</p><button class="btn o" style="margin-top:10px;width:100%">ปิด</button></div>`;document.body.appendChild(el);el.onclick=()=>el.remove()},true);
 // จำสิ่งที่คนจัดทำไว้ในเครื่อง แยกตามตัวสินค้า (ไม่ใช่ลำดับ) → หน้าร้านแก้ใบ รายการที่ไม่เปลี่ยนยังติ๊กอยู่ รายการที่เปลี่ยนจำนวนต้องติ๊กใหม่
 function lkeys(q){const n={};return q.items.map(x=>{const k=[x.co,x.c,x.n,x.q].join('|');n[k]=(n[k]||0)+1;return k+'#'+n[k]})}
@@ -1038,7 +1045,7 @@ function pkGet(q){try{const s=JSON.parse(localStorage.getItem('cb_pk2_'+q.id)||'
 function pkSet(q,i,o){const s=pkGet(q),k=lkeys(q)[i];s[k]=Object.assign(s[k]||{},o);try{localStorage.setItem('cb_pk2_'+q.id,JSON.stringify(s))}catch(_){}}
 function pkLine(q,i){const x=q.items[i],s=pkGet(q)[lkeys(q)[i]]||{},no=s.x!=null?!!s.x:!!x.no,g=no?0:s.g!=null?s.g:x.got!=null&&!x.no?x.got:x.q;return{p:!!s.p&&!no,no,g}}
 function lineHtml(x,i,q,pickMode){
- const en=enOf(x),nm=`<span class="nm">${pickMode?'':x.c?`<code>${esc(x.c)}</code>`:''}${esc(x.n)}${pickMode&&x.c?`<code>${esc(x.c)}</code>`:''}${en?`<span class="en">${esc(en)}</span>`:''}</span>`;
+ const en=enOf(x),nm=`<span class="nm">${pickMode?'':x.c?`<code>${esc(x.c)}</code>`:''}${esc(nmOf(x))}${pickMode&&x.c?`<code>${esc(x.c)}</code>`:''}${en?`<span class="en">${esc(en)}</span>`:''}</span>`;
  if(pickMode){const L=pkLine(q,i),st=catOf(x);return `<div class="ln pl ${L.p?'pkd':''} ${L.no?'pno':''} ${!L.no&&L.g<x.q?'psh':''}" data-i="${i}">${thumb(x)}${nm}
   <div class="pct"><span class="oq">สั่ง <b>${x.q}</b></span><span class="stp"><button type="button" data-st="-1" aria-label="ลด">−</button><input class="gq" type="number" min="0" inputmode="numeric" value="${L.g}" title="จัดได้" ${L.no?'disabled':''}><button type="button" data-st="1" aria-label="เพิ่ม">+</button></span>
   <label class="nochk"><input type="checkbox" class="nochk-i" ${L.no?'checked':''}>ไม่มีของ</label>${st?`<span class="upd">สต๊อกในระบบ ${st[2]}</span>`:''}
@@ -1119,7 +1126,7 @@ async function doAct(id,act,btn){const q=R.find(x=>x.id==id);if(!q)return;const 
   else{const w=[q.st=='รับของแล้ว'?'⚠️ หน้าร้านรับของไปแล้ว':'⚠️ คนจัดของจัดของไปแล้ว',q.key?'⚠️ คีย์สต๊อกหน้าร้านไปแล้ว':'',q.mv?'⚠️ บัญชีย้ายคลัง 02→30 ไปแล้ว (ต้องแก้ใน Express)':'',q.bill?'⚠️ บัญชีเปิดบิลไปแล้ว (ต้องแก้ใน Express)':''].filter(String).join('\n');
    const why=prompt(`ยกเลิกใบเบิก ${id} (สถานะ: ${q.st})\n${w}\n\nเหตุผล (ถ้ามี) แล้วกด OK เพื่อยืนยันยกเลิก`,'');if(why===null)return;o.note=why}}
  if(act=='pick'){const LS=q.items.map((x,i)=>pkLine(q,i));o.v=q.ed||0;o.lines=LS.map(l=>({got:l.g,no:l.no}));o.note=(card.querySelector('.pnote')||{}).value||'';
-  const nm=f=>q.items.filter((x,i)=>f(LS[i],x)).map(x=>'· '+x.n).join('\n'),no=nm(l=>l.no||!l.g),sh=nm((l,x)=>!l.no&&l.g&&l.g<x.q),ov=nm((l,x)=>l.g>x.q),left=nm(l=>!l.no&&l.g>0&&!l.p);
+  const nm=f=>q.items.filter((x,i)=>f(LS[i],x)).map(x=>'· '+nmOf(x)).join('\n'),no=nm(l=>l.no||!l.g),sh=nm((l,x)=>!l.no&&l.g&&l.g<x.q),ov=nm((l,x)=>l.g>x.q),left=nm(l=>!l.no&&l.g>0&&!l.p);
   if(!confirm(`ยืนยันจัดของใบ ${id} เสร็จแล้ว?${left?`\n\n⚠️ ยังไม่ได้ติ๊กหยิบ:\n${left}`:''}${no?`\n\nไม่มีของ:\n${no}`:''}${sh?`\n\nจัดได้ไม่ครบ:\n${sh}`:''}${ov?`\n\n⚠️ จัดเกินที่สั่ง:\n${ov}`:''}`))return}
  if(act=='recv'){o.note=(card.querySelector('.rnote')||{}).value||'';if(!confirm(`ยืนยันรับของใบ ${id} เรียบร้อย?\nระบบจะบันทึกว่าคุณ${ME.name}เป็นคนรับ`))return}
  if(act=='bill'){o.no=(card.querySelector('[data-billno]')||{}).value||'';if(!o.no&&!confirm('ยังไม่ได้ใส่เลขที่บิล จะบันทึกเลยไหม?'))return}
@@ -1136,20 +1143,24 @@ function loadDraft(){try{DRAFT=JSON.parse(localStorage.getItem('cb_draft_'+ME.na
 function editReq(q){EDIT={id:q.id,v:q.ed||0};composer()}
 function saveDraft(){if(EDIT)return;try{localStorage.setItem('cb_draft_'+ME.name,JSON.stringify(DRAFT))}catch(_){}}
 let CQ='',CB='',CS='',ITEMS=null;
-const BORDER=['จักรยาน DAHON','อุปกรณ์ DAHON','DAHON × DDL','RoyalBaby','FIKA','BICECO','KENDA','ยางใน','ยางนอก','Litepro','G-PRO ONE','Gipsy','ONEGOO','GIOS','ODI','ODIN','Mint','VP','VELO','Com Sport','WWW','Santic','Dog Bus','YUYU'];
+// ลำดับเมนูตามของที่เบิกบ่อย (ผู้ใช้สั่ง 24 ธ.ค. 2569) · Dog Bus + YUYU = แบรนด์เดียวกับ DAHON × DDL · KENDA อยู่ในยางใน
+const BORDER=['จักรยาน DAHON','RoyalBaby','BICECO','อุปกรณ์ DAHON','DAHON × DDL','G-PRO ONE','ONEGOO','Com Sport','WWW','FIKA','ยางใน','ยางนอก','Litepro','Gipsy','GIOS','ODI','ODIN','Mint','VP','VELO','Santic'];
+const BMERGE={'Dog Bus':'DAHON × DDL',YUYU:'DAHON × DDL',KENDA:'ยางใน'};
 const PRE={DHO:'อุปกรณ์ DAHON',DHO1:'อุปกรณ์ DAHON',DDL:'DAHON × DDL',TUBE:'ยางใน',TIRE:'ยางนอก',LP:'Litepro',GPRO:'G-PRO ONE',GIP:'Gipsy',GI:'GIOS',OG:'ONEGOO',RY:'RoyalBaby',RYB:'RoyalBaby',FK:'FIKA',FIKA:'FIKA',BICECO:'BICECO',
- ODI:'ODI',ODIN:'ODIN',MINT:'Mint',VP:'VP',VELO:'VELO',COM:'Com Sport',WWW:'WWW',SANTIC:'Santic',DL:'Dog Bus',YUYU:'YUYU'};
+ ODI:'ODI',ODIN:'ODIN',MINT:'Mint',VP:'VP',VELO:'VELO',COM:'Com Sport',WWW:'WWW',SANTIC:'Santic',DL:'DAHON × DDL',YUYU:'DAHON × DDL'};
 // หวานรถพับ (คลัง 03): ให้เบิกได้เฉพาะรหัสที่ขึ้นต้นด้วยคำเหล่านี้ (ไม่สนตัวพิมพ์เล็ก/ใหญ่) · นาวาไบค์ คลัง 02 แสดงทุกรหัส
 const WAN_PREFIX=['com','ddl','dho','dho1','dl','gi','gip','gpro','lp','mint','odi','og','ryb','santic','tire','tube','vp','velo','www','yu'];
 const wanOk=c=>{c=c.toLowerCase();return WAN_PREFIX.some(p=>c.startsWith(p))};
-function brandOf(code){const C=code.toUpperCase(),p=C.split('-')[0];if(/^DH\d\d$/.test(p))return 'จักรยาน DAHON';if(/^TUBE-KEN/.test(C))return 'KENDA';return PRE[p]||'สินค้าอื่น'}
+function brandOf(code){const C=code.toUpperCase(),p=C.split('-')[0];if(/^DH\d\d$/.test(p))return 'จักรยาน DAHON';return PRE[p]||'สินค้าอื่น'}
 // รวมสต๊อกทุกรหัส + ข้อมูลรูป/ชื่อจากหน้าเว็บ
 function buildItems(){const web={};
  if(PROD&&CM){const byId={};PROD.forEach(p=>byId[p.id]=p);
   for(const k in CM.m){const [id,i]=k.split(':').map(Number),p=byId[id];if(!p)continue;const v=p.v[i]?p.v[i][0]:'';
    CM.m[k].forEach(c=>{if(!web[c])web[c]={k,b:p.brand,s:p.cat||'',n:p.name+(v&&v!='มาตรฐาน'?' · '+v:''),img:p.img||''}})}}
  const out=[];['nava','wan'].forEach(co=>(CAT&&CAT[co]&&CAT[co].items||[]).forEach(x=>{if(co=='wan'&&!wanOk(x[0]))return;const w=web[x[0]];
-  const b=w?w.b:brandOf(x[0]);out.push({c:x[0],en:x[1],n:w?w.n:x[1],b,s:w?w.s:(b=='สินค้าอื่น'?x[0].split('-')[0]:'อื่นๆ'),img:w?(PICS?picOf({c:x[0],k:w.k}).u:w.img):'',ap:!!(w&&PICS&&picOf({c:x[0],k:w.k}).ap),k:w?w.k:'',st:x[2],co})}));
+  const b=w?BMERGE[w.b]||w.b:brandOf(x[0]),n0=w?w.n:x[1],P=PICS||WIT[x[0]]?picOf({c:x[0],k:w?w.k:''}):{u:w?w.img:''};let sb=w?w.s:b=='สินค้าอื่น'?x[0].split('-')[0]:'อื่นๆ';
+  if(b=='ยางใน')sb=/^TUBE-KEN/i.test(x[0])?'KENDA '+sb:'ยี่ห้ออื่น';
+  out.push({c:x[0],en:x[1],n0,n:nmOf({c:x[0],n:n0}),b,s:sb,img:P.u||'',ap:!!P.ap,k:w?w.k:'',st:x[2],co})}));
  out.sort((a,b)=>a.s.localeCompare(b.s,'th')||a.n.localeCompare(b.n,'th'));ITEMS=out}
 function brands(){const m={};ITEMS.forEach(x=>m[x.b]=(m[x.b]||0)+1);return Object.keys(m).sort((a,b)=>{const ia=BORDER.indexOf(a),ib=BORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,'th')}).map(b=>[b,m[b]])}
 const inCart=x=>DRAFT.items.find(y=>y.c==x.c&&y.co==x.co);
@@ -1168,7 +1179,7 @@ async function composer(ev){const eq=EDIT&&R.find(x=>x.id==EDIT.id);if(ev||!eq)E
  $('cq').oninput=e=>{CQ=e.target.value;drawGrid()};
  $('cview').onclick=review;
  drawFoot();
- try{const jobs=[ensureData().catch(()=>{}),Promise.resolve(picData()).catch(()=>{})];if(!CAT)jobs.push(api({op:'catalog'}).then(r=>{if(!r.ok){if(r.err=='auth'){close();authFail()}throw 0}CAT=r.cat}));await Promise.all(jobs)}
+ try{const jobs=[witLoad(1),ensureData().catch(()=>{}),Promise.resolve(picData()).catch(()=>{})];if(!CAT)jobs.push(api({op:'catalog'}).then(r=>{if(!r.ok){if(r.err=='auth'){close();authFail()}throw 0}CAT=r.cat}));await Promise.all(jobs)}
  catch(e){$('cgrid').innerHTML='<div class="empty">โหลดรายการสินค้าไม่ได้ ลองกดกลับแล้วเข้าใหม่</div>';return}
  buildItems();
  const d=[CAT.nava?'นาวาไบค์ '+CAT.nava.d:'',CAT.wan?'หวานรถพับ '+CAT.wan.d:''].filter(String);
@@ -1189,7 +1200,7 @@ function drawBrands(){const B=brands();
  $('cbr').innerHTML=B.map(([b,n])=>`<button data-b="${esc(b)}" class="${CB==b&&!CQ?'on':''}">${esc(b)}<small>${n}</small></button>`).join('');
  $('cbr').querySelectorAll('button').forEach(x=>x.onclick=()=>{CB=x.dataset.b;CS='';CQ='';$('cq').value='';drawBrands();drawGrid();$('cgrid').scrollTop=0})}
 function drawGrid(){if(!ITEMS)return;const q=CQ.trim().toLowerCase().split(/\s+/).filter(String);let L,subs=[];
- if(q.length){L=ITEMS.filter(x=>q.every(w=>(x.c+' '+x.n+' '+x.en+' '+x.b).toLowerCase().includes(w)));$('csub').innerHTML=`<span class="upd">ผลค้นหา ${L.length} รายการ</span>`}
+ if(q.length){L=ITEMS.filter(x=>q.every(w=>(x.c+' '+x.n+' '+x.n0+' '+x.en+' '+x.b).toLowerCase().includes(w)));$('csub').innerHTML=`<span class="upd">ผลค้นหา ${L.length} รายการ</span>`}
  else{const inB=ITEMS.filter(x=>x.b==CB);const m={};inB.forEach(x=>m[x.s]=(m[x.s]||0)+1);subs=Object.keys(m);
   if(CS&&!m[CS])CS='';L=CS?inB.filter(x=>x.s==CS):inB;
   $('csub').innerHTML=subs.length>1?[['',inB.length],...subs.map(s=>[s,m[s]])].map(([s,n])=>`<button data-s="${esc(s)}" class="${CS==s?'on':''}">${s?esc(s):'ทั้งหมด'} (${n})</button>`).join(''):'';
@@ -1199,13 +1210,31 @@ function drawGrid(){if(!ITEMS)return;const q=CQ.trim().toLowerCase().split(/\s+/
  const show=L.slice(0,300);
  $('cgrid').innerHTML=show.map((x,i)=>{const c=inCart(x);
   return `<div class="tile ${c?'sel':''}" data-i="${i}">
-   <div class="ti${x.img?'':' nop'}">${x.img?`<img loading="lazy" src="${x.img}" alt="">${x.ap?'<i>ดูสีจากชื่อ</i>':''}`:`<span>${esc((x.n||x.c).slice(0,2))}</span>`}${c?`<em>${c.q}</em>`:''}</div>
+   <div class="ti${x.img?'':' nop'}">${x.img?`<img loading="lazy" src="${x.img}" alt="">${x.ap?'<i>ดูสีจากชื่อ</i>':''}`:`<span>${esc((x.n||x.c).slice(0,2))}</span>`}${c?`<em>${c.q}</em>`:''}${canWit()?`<button type="button" class="wed" aria-label="แก้ชื่อหรือรูป ${esc(x.n)}">✏️ แก้ไข</button>`:''}</div>
    <div class="tn">${esc(x.n)}</div><div class="tc"><span class="tag ${x.co}">${x.co=='nava'?'นาวา':'หวาน'}</span> ${esc(x.c)}</div>
    <div class="ts">คงเหลือ <b>${x.st}</b></div>
    ${c?`<div class="tq"><button data-d="-1">−</button><b>${c.q}</b><button data-d="1">+</button></div>`:`<div class="tadd">＋ เลือก</div>`}</div>`}).join('')+(L.length>300?`<div class="upd" style="grid-column:1/-1;padding:10px">แสดง 300 จาก ${L.length} รายการ เลือกหมวดหรือค้นหาเพื่อหาให้แคบลง</div>`:'');
- $('cgrid').querySelectorAll('.tile').forEach(t=>t.onclick=e=>{const x=show[+t.dataset.i];const b=e.target.closest('button[data-d]');
+ $('cgrid').querySelectorAll('.tile').forEach(t=>t.onclick=e=>{const x=show[+t.dataset.i];if(e.target.closest('.wed'))return witEdit(x);const b=e.target.closest('button[data-d]');
   setQty(x,(inCart(x)?inCart(x).q:0)+(b?+b.dataset.d:1));
   if(!b&&inCart(x)&&inCart(x).q>1)return;})}
+function witEdit(x){const o=WIT[x.c]||{},el=document.createElement('div');el.className='sheet';el.style.zIndex=45;let D=null,noimg=false;
+ el.innerHTML=`<div class="pn"><h3>แก้ชื่อหรือรูปสินค้า</h3>
+  <div class="wep"><div class="im"></div><div><button class="btn" id="wep">📷 เลือกหรือถ่ายรูป</button>${o.u?'<button class="btn o" id="wei">กลับไปใช้รูปเดิม</button>':''}<small class="upd">${esc(x.c)}</small></div></div>
+  <label class="wel" for="wen">ชื่อสินค้า</label><textarea id="wen" rows="2" maxlength="120">${esc(x.n)}</textarea>
+  <div class="upd" style="margin:4px 0 8px">ชื่อเดิม: ${esc(x.n0)}${x.en&&x.en!=x.n0?'<br>ชื่อใน Express: '+esc(x.en):''}${o.by?'<br>แก้ล่าสุดโดย คุณ'+esc(o.by):''}</div>
+  <div class="upd" style="margin-bottom:8px">มีผลในหน้าสั่งของและหน้าจัดของ ไม่เปลี่ยนเว็บดิลเลอร์และ Express</div>
+  <input type="file" accept="image/*" id="wef" hidden><div class="err" id="wee"></div>
+  <div style="display:flex;gap:8px"><button class="btn o" id="wec" style="flex:1;padding:13px">ยกเลิก</button><button class="btn" id="wes" style="flex:2;padding:13px">💾 บันทึก</button></div></div>`;
+ document.body.appendChild(el);const q=s=>el.querySelector(s),im=u=>q('.im').innerHTML=u?`<img src="${esc(u)}" alt="">`:'ยังไม่มีรูป';im(x.img);
+ const close=()=>el.remove();q('#wec').onclick=close;
+ q('#wep').onclick=()=>q('#wef').click();q('#wef').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{D=await phResize(f);noimg=false;im(D);q('#wee').textContent=''}catch(_){q('#wee').textContent='เปิดรูปนี้ไม่ได้ ลองเลือกรูปอื่น'}};
+ if(q('#wei'))q('#wei').onclick=()=>{D=null;noimg=true;im(picOf0({c:x.c,k:x.k}).u)};
+ q('#wes').onclick=async()=>{let n=q('#wen').value.replace(/\s+/g,' ').trim();if(n==x.n0)n='';const m={op:'witsave',c:x.c,n0:x.n0};if(n!=(o.n||''))m.n=n;if(D)m.data=D;else if(noimg)m.noimg=1;
+  if(m.n===undefined&&!D&&!noimg)return close();const b=q('#wes');b.disabled=true;b.textContent='กำลังบันทึก…';
+  try{const r=await api(m);if(r.err=='auth'){close();return authFail()}if(!r.ok)throw new Error(r.msg||'');
+   if(r.item.n||r.item.u)WIT[x.c]=r.item;else delete WIT[x.c];if(!EDIT){DRAFT.items.forEach(y=>{if(y.c==x.c)y.n=r.item.n||x.n0});saveDraft()}
+   const g=$('cgrid'),t=g?g.scrollTop:0;buildItems();close();if(g){drawGrid();g.scrollTop=t}RSIG='';renderReqs()}
+  catch(e){b.disabled=false;b.textContent='💾 บันทึก';q('#wee').textContent='บันทึกไม่สำเร็จ '+(e.message||'ลองใหม่อีกครั้ง')}}}
 function setQty(x,v){v=Math.max(0,Math.round(v)||0);let f=inCart(x);
  if(!v){DRAFT.items=DRAFT.items.filter(y=>y!==f)}else if(f)f.q=v;else DRAFT.items.push({c:x.c,n:x.n,co:x.co,q:v,en:x.en,k:x.k});
  saveDraft();drawGrid();drawFoot()}
@@ -1228,7 +1257,7 @@ function review(){const el=document.createElement('div');el.className='sheet';el
  $('fadd').onclick=()=>{const n=$('fn').value.trim();if(!n)return;DRAFT.items.push({c:'',n,co:$('fco').value,q:Math.max(1,+$('fq').value||1)});saveDraft();$('fn').value='';$('fq').value=1;drawCart()};
  $('csend').onclick=sendReq;drawCart()}
 function drawCart(){const C=DRAFT.items;
- $('ccart').innerHTML=C.length?C.map((x,i)=>`<div class="ri"><span class="tag ${x.co}">${x.co=='nava'?'นาวา':'หวาน'}</span>${thumb(x)}<span class="nm">${x.c?`<code>${esc(x.c)}</code>`:''}${esc(x.n)}${(st=>st&&x.q>st[2]?`<span class="ov">⚠️ ในระบบมี ${st[2]} ชิ้น</span>`:'')(catOf(x))}</span>
+ $('ccart').innerHTML=C.length?C.map((x,i)=>`<div class="ri"><span class="tag ${x.co}">${x.co=='nava'?'นาวา':'หวาน'}</span>${thumb(x)}<span class="nm">${x.c?`<code>${esc(x.c)}</code>`:''}${esc(nmOf(x))}${(st=>st&&x.q>st[2]?`<span class="ov">⚠️ ในระบบมี ${st[2]} ชิ้น</span>`:'')(catOf(x))}</span>
   <button data-m="${i}">−</button><input data-q="${i}" type="number" min="0" inputmode="numeric" value="${x.q}"><button data-p="${i}">+</button></div>`).join(''):'<div class="upd" style="padding:6px 0">ยังไม่ได้เลือกสินค้า</div>';
  const set=(i,v)=>{v=Math.max(0,Math.round(v)||0);if(!v)C.splice(i,1);else C[i].q=v;saveDraft();drawCart()};
  $('ccart').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>set(+b.dataset.m,C[+b.dataset.m].q-1));
