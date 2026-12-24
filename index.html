@@ -336,7 +336,7 @@ function load(){migrate();adopt();try{cart=JSON.parse(localStorage.getItem(K('na
 function save(){cartChanged();try{localStorage.setItem(K('nava_cart'),JSON.stringify(cart));localStorage.setItem(K('dahon_shop'),JSON.stringify({shop:$('shop').value,who:$('who').value}))}catch(e){}}
 function key(p,i){return p.id+':'+i}
 
-const LOGURL='https://script.google.com/macros/s/AKfycbyXI9MYeD_hz8rD87NnfrLQE5UPP_3EudOnNtsrzrj_R5J4bMi_J-l5JGZOg81kNY4l/exec';
+const LOGURL='https://navabike-api.arrtid.workers.dev/';
 const SID=Math.random().toString(36).slice(2,8),DEV=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'มือถือ':'คอม',SEEN={};let READY=false;
 function who(){return DEALER?'ร้าน '+DEALER.shop:'ลูกค้าปลีก'+($('shop').value.trim()?' ('+$('shop').value.trim()+')':'')}
 function logv(a,d){if(/^(localhost|127\.)/.test(location.hostname))return;try{fetch(LOGURL+'?'+new URLSearchParams({a,d:d||'',w:who(),v:DEV,s:SID}),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(_){}}
