@@ -445,7 +445,7 @@ const SVI={'รอคิว':'🕐','กำลังทำ':'🔧','พักง
 const SVK={'รอคิว':'k0','กำลังทำ':'k1','พักงาน':'k2','รอแก้ไข':'k4','รอตรวจ':'k3','พร้อมรับ':'k5','ส่งมอบแล้ว':'k6','ยกเลิก':'k6'};
 let SVJ=[],SVF='',SVQ='',SVTM=null,SVLAST=0,SVSEEN=null,SVOFF=0,SVP=null,SVW=0;
 const svMgr=()=>ME&&ME.sv=='mgr',svNow=()=>Date.now()+SVOFF;
-const svImg=(f,w)=>`https://lh3.googleusercontent.com/d/${encodeURIComponent(f)}=w${w||400}`;
+const svImg=(f,w)=>/^r2-/.test(f)?API+'u/'+f:`https://lh3.googleusercontent.com/d/${encodeURIComponent(f)}=w${w||400}`;
 const svMs=j=>(j.wk||[]).reduce((a,w)=>a+(w.e||svNow())-w.s,0);
 const svDur=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m<60?m+' นาที':Math.floor(m/60)+' ชม.'+(m%60?' '+m%60+' นาที':'')};
 const svSum=j=>(j.parts||[]).reduce((a,x)=>a+x.q*x.p,0);
