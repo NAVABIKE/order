@@ -225,6 +225,7 @@ main{max-width:none;margin:0;padding:14px 0}
 #ss .r{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 #ss .r img,#ss .r .no{width:56px;height:56px;object-fit:contain;border-radius:8px;border:1px solid var(--line);background:#fff}#ss .r .no{display:grid;place-items:center;font-size:13px;color:var(--muted);background:#f4f6fa;text-align:center}
 #ss .r b{font-weight:600;line-height:1.3;display:block}#ss .r small{font-size:14px;color:var(--muted);display:block}#ss .r small em{font-style:normal;color:#b45309;font-weight:600}
+#ss .sg{font-size:15px;font-weight:700;margin:16px 0 2px;color:var(--muted)}#ss .sk input{width:84px;min-height:46px;font:inherit;font-size:20px;font-weight:600;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:inherit;-moz-appearance:textfield}#ss .sk input:focus{outline:2px solid var(--green);border-color:var(--green)}#ss .sk input.t{border-color:#b45309;background:#fffaf0}#ss .sk .r label{font-size:12px;color:var(--muted);display:block;text-align:center;margin-bottom:2px}#ss .sk .add{margin-top:6px}#ss .sv{width:100%;margin-top:16px;border:0;background:var(--green);color:#fff;border-radius:12px;min-height:52px;font:inherit;font-weight:700;font-size:17px;cursor:pointer}#ss .sv:disabled{opacity:.6}#ss .skm{margin:10px 0 0;font-size:15px;font-weight:600;color:#00703a}#ss .skm.e{color:var(--red)}
 #ss .st0{color:var(--red)}#ss .st1{color:#b45309}#ss .st2{color:var(--green)}
 #ss .add{border:0;background:var(--green);color:#fff;border-radius:10px;min-height:44px;padding:0 14px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}#ss .add.on{background:#e8f6ee;color:#00703a}#ss .add.x{background:#fff;border:1px solid var(--navy);color:var(--navy)}
 #ss .n{text-align:right;white-space:nowrap}#ss .n b{font-size:20px}
@@ -942,6 +943,52 @@ function top(){const u=bike?'คัน':'ชิ้น',L=(byQ?R.topq:R.top).filt
  q('sstop').innerHTML=L.map((g,i)=>{const w=web(g),pic=w&&w.img?`<img src="${w.img}" alt="" loading="lazy">`:'<span class="no">ไม่มีรูป</span>';return `<div class="r">${pic}<div><b>${i+1}. ${E(w?sname(w.p.name):g.name)}</b><small>ซื้อ ${g.n} ครั้ง ล่าสุด ${dt(g.last)}</small></div><div class="n"><b>${byQ?n0(g.q)+' '+u:B(g.amt)}</b><small>${byQ?B(g.amt):n0(g.q)+' '+u}</small></div></div>`}).join('')||'<p class="em">ยังไม่มีรายการใน 12 เดือนนี้</p>';
  for(const [id,on] of [['sst1',bike],['sst2',!bike],['sso1',!byQ],['sso2',byQ]])q(id).setAttribute('aria-pressed',on)}
 function tip(i){const m=R.mon[i],cur=i==11;q('sstip').innerHTML=`<b>${MO[+m.k.slice(4)-1]} ${+m.k.slice(0,4)+543}${cur?` (ถึงวันที่ ${+TD.slice(6)})`:''} ${B(m.v)}</b><br><span style="color:var(--muted)">ปีก่อน${cur?` (${rg(R.l)})`:''} ${m.lv<=0?'ไม่มียอด':B(m.lv)+' '+pct(m.v,m.lv)}</span>`}
+const STK=['DHO-SD-GIANT-BK','DHO-SD-GIANT-BR','DHO-KS-ADJ-20-BK','DHO-HEL-INTER-BK','DHO-HEL-INTER-GY','DHO-SD-SPRING-BR','DHO-RACKADJ-20-BK','DHO-PD-DH-BK','DHO-PHONE-HOLDER-BK','DHO-GRIP-GEL-BR','DHO-SD-GEL-BK','DHO-SD-GEL-GY','DHO-GRIP-LL','DHO-BAG-BIKE-GY','GPRO-CRANK-BK','GPRO-CRANK-SL','GPRO-CRANK-PP','GPRO-CRS-GCLA54-BK','GPRO-CRS-GCLA56-BK','GPRO-CR-54-BK','OG-PD-OCB01-BK','OG-PD-OCB01-SL','OG-PD-OCB3-BK','OG-SP339-BK','OG-SP339-SI'];
+let STC=null,STD={},STM=['',0];
+const bkk=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}).replace(/-/g,'');
+async function stkLoad(){
+ STC=null;if(!DEALER||!DEALER.ck)return;
+ try{const r=await fetch(LOGURL+'?a=stkget&k='+DEALER.ck).then(x=>x.json());if(r&&r.ok)STC=r.c||{}}catch(e){}}
+function stkInfo(code,today){
+ let q=0,first='99999999';
+ for(const it of (SD&&SD.d&&SD.d.it)||[]){if(it[1]!==code)continue;for(const d in it[3])if(it[3][d]>0){q+=it[3][d];if(d<first)first=d}}
+ const o={rate:null,est:null,left:null,need:0,cd:null};
+ if(q>0){const span=Math.min(365,Math.max(90,Math.round((pd(today)-pd(first))/DAY)+1));o.rate=q/span}
+ const c=STC&&STC[code];if(c&&/^\d{8}$/.test(c[1])){o.c=c[0];o.cd=c[1];
+  if(o.rate){let b=0;for(const it of SD.d.it)if(it[1]===code)for(const d in it[3])if(d>o.cd)b+=it[3][d];
+   const days=Math.max(0,(pd(today)-pd(o.cd))/DAY);o.est=Math.max(0,o.c+b-o.rate*days);o.left=o.est/o.rate;o.need=Math.max(0,Math.ceil(o.rate*45-o.est))}}
+ return o}
+function stkRow(code,today){
+ const vk=REV&&REV[code],pp=vk?P.find(x=>x.id==vk.split(':')[0]):null,vi=vk?+vk.split(':')[1]:0,v=pp&&pp.v?pp.v[vi]:null;
+ if(!pp||!v)return'';
+ const nm=sname(pp.name)+(v[0]&&v[0]!='มาตรฐาน'&&pp.v.length>1?` (${v[0]})`:''),
+ pic=pp.img?`<img src="${pp.img}" alt="" loading="lazy">`:'<span class="no">ไม่มีรูป</span>',o=stkInfo(code,today),
+ val=STD[code]!==undefined?STD[code]:(o.cd?String(o.c):'');
+ let l1='';
+ if(o.rate)l1=`<small>ร้านสั่งเฉลี่ยประมาณ ${o.rate*30<1?(o.rate*30).toFixed(1):Math.round(o.rate*30)} ชิ้น/เดือน</small>`;else l1='<small>ร้านยังไม่เคยสั่งสินค้านี้ใน 12 เดือน</small>';
+ let l2='';
+ if(o.cd){l2=`<small>นับไว้ ${n0(o.c)} ชิ้น เมื่อ ${dt(o.cd)}</small>`;
+  if(o.rate){const s=o.left<=7?0:o.left<=21?1:2,lab=['ใกล้หมด','ควรสั่งเพิ่ม','พอขาย'][s];
+   l2+=`<small>ตอนนี้เหลือประมาณ <b>${n0(o.est)}</b> ชิ้น · ขายหมดในอีกราว ${o.left>=90?'90+':Math.round(o.left)} วัน <span class="st${s}">${lab}</span></small>`;
+   if(o.need>0){const st=v[1];
+    l2+=st>0?`<button class="add${(cart[vk])?' on':''}" data-sa="${vk}" data-n="${Math.min(o.need,st)}">${cart[vk]?'✓ ใส่ตะกร้าแล้ว':'ใส่ตะกร้า '+Math.min(o.need,st)+' (พอขาย ~45 วัน)'}</button>`:(WAIT.has(vk)?'<button class="add on" disabled>✓ จะแจ้งเมื่อมีของ</button>':`<button class="add x" data-sn="${vk}">หมดชั่วคราว · แจ้งเมื่อมีของ</button>`)}}}
+ return `<div class="r">${pic}<div><b>${E(nm)}</b>${l1}${l2}</div><div><label>นับได้ (ชิ้น)</label><input type="number" inputmode="numeric" min="0" max="9999" step="1" data-sk="${code}" value="${val}" class="${STD[code]!==undefined?'t':''}" placeholder="0"></div></div>`}
+function stkDraw(){
+ const el=q('ssstk');if(!el)return;const today=bkk();let h='',last='';
+ for(const code of STK){const r=stkRow(code,today);if(!r)continue;const b=brandOf(code);if(b!=last){h+=`<div class="sg">${E(b)}</div>`;last=b}h+=r}
+ if(!h){el.innerHTML='';return}
+ el.innerHTML=`<h2>📦 นับสต๊อกที่ร้าน</h2><p class="s">กรอกจำนวนที่มีอยู่ในร้านตอนนี้ แล้วกดบันทึก ระบบจะประมาณว่าอีกกี่วันของจะหมด และแนะนำจำนวนที่ควรสั่ง (เป็นการประมาณจากยอดสั่งซื้อของร้านที่ผ่านมา)</p>${h}<button class="sv" id="sskSave">บันทึกการนับสต๊อก</button><p class="skm${STM[1]?' e':''}" id="sskmsg" aria-live="polite">${E(STM[0])}</p>`}
+async function stkSave(){
+ const pairs=[],today=bkk();
+ for(const c in STD){const v=String(STD[c]).trim();if(/^\d{1,4}$/.test(v))pairs.push([c,+v])}
+ const b=q('sskSave'),m=q('sskmsg');
+ if(!pairs.length){STM=['กรอกจำนวนอย่างน้อย 1 รายการก่อนกดบันทึก',1];if(m){m.textContent=STM[0];m.className='skm e'}return}
+ b.disabled=true;b.textContent='กำลังบันทึก…';
+ try{const r=await fetch(LOGURL+'?a=stkset&k='+DEALER.ck+'&d='+encodeURIComponent(pairs.map(p=>p[0]+':'+p[1]).join(','))).then(x=>x.json());
+  if(!r||!r.ok)throw new Error('x');
+  STC=STC||{};for(const [c,n] of pairs)STC[c]=[n,today];STD={};STM=[`บันทึกแล้ว ${pairs.length} รายการ`,0];logv('นับสต๊อกที่ร้าน',String(pairs.length));
+ }catch(e){STM=['บันทึกไม่สำเร็จ กรุณาลองอีกครั้ง',1]}
+ stkDraw()}
 function draw(){
  const S=SD.d,T=TD=SD.at;q('ssnm').textContent=DEALER.shop;q('ssas').textContent=`ยอดซื้อจากนาวาไบค์และหวานรถพับ ยอดรวม VAT หักคืนสินค้าแล้ว ข้อมูลถึง ${dt(T)}`;
  const M=q('ssm');
@@ -952,22 +999,25 @@ function draw(){
  M.innerHTML=`<section class="full k"><div>เดือนนี้ (${rg(R.c)})<b>${B(R.mtd)}</b><p>${cmp(R.mtd,R.pm,rg(R.p))}</p><p>${cmp(R.mtd,R.lm,rg(R.l)+' ปีก่อน')}</p></div><div>ปีนี้ (ม.ค. ถึงวันนี้)<b>${B(R.ytd)}</b><p>${cmp(R.ytd,R.lytd,'ช่วงเดียวกันปีก่อน')}</p></div></section>`
  +reb()
  +`<section class="full due"><h2>ถึงรอบเติมของ</h2><p class="s">ดูจากระยะห่างที่ร้านเคยซื้อในรอบ 12 เดือน ไม่รวมจักรยาน ลองเช็กของในร้านก่อนสั่ง</p>${R.due.slice(0,15).map(g=>row(g)).join('')||'<p class="em">ตอนนี้ยังไม่มีสินค้าที่ถึงรอบเติม</p>'}${R.soon.length?`<details><summary>ใกล้ถึงรอบ ${Math.min(8,R.soon.length)} รายการ</summary>${R.soon.slice(0,8).map(g=>row(g,'soon')).join('')}</details>`:''}${R.gone.length?`<details${R.due.length?'':' open'}><summary>เคยซื้อประจำ แต่ไม่ได้ซื้อนานแล้ว ${Math.min(12,R.gone.length)} รายการ</summary>${R.gone.slice(0,12).map(g=>row(g)).join('')}</details>`:''}</section>`
+ +'<section class="full sk" id="ssstk"></section>'
  +`<section><h2>ยอดซื้อ 12 เดือน</h2><div class="lg2"><span><i style="background:var(--green)"></i>12 เดือนล่าสุด</span><span><i style="background:#c3cad6"></i>ช่วงเดียวกันปีก่อน</span></div><div id="sstip" aria-live="polite"></div><div class="ch" id="ssch">${R.mon.map((m,i)=>`<div data-si="${i}"><i class="l" style="height:${Math.max(0,m.lv||0)/mx*100}%"></i><i style="height:${Math.max(0,m.v)/mx*100}%"></i></div>`).join('')}</div><div class="mx">${R.mon.map(m=>`<span>${MO[+m.k.slice(4)-1]}</span>`).join('')}</div></section>`
  +`<section><h2>ซื้อแบรนด์ไหนมากสุด</h2><p class="s">ยอดรวม VAT 12 เดือนล่าสุด</p>${L.map(b=>`<div class="b"><div><span>${E(b[0])}</span><span>${B(b[1])} (${Math.round(b[1]/sum*100)}%)</span></div><i style="width:${b[1]/bm*100}%"></i></div>`).join('')}</section>`
  +`<section class="full"><h2>สินค้าที่ร้านซื้อมากสุด</h2><p class="s">12 เดือนล่าสุด ยอดเงินรวม VAT</p><div class="tb"><button id="sst1" aria-pressed="true">จักรยาน</button><button id="sst2" aria-pressed="false">อะไหล่และอุปกรณ์</button></div><div class="tb so"><span>เรียงตาม</span><button id="sso1" aria-pressed="true">ยอดเงิน</button><button id="sso2" aria-pressed="false">จำนวน</button></div><div id="sstop"></div></section>`;
- tip(11);top()}
+ tip(11);top();stkDraw()}
 async function open(){
  if(!DEALER)return;const o=q('ss');o.classList.add('on');document.body.style.overflow='hidden';o.scrollTop=0;q('ssnm').textContent=DEALER.shop;
  if(!SD)q('ssm').innerHTML='<section class="full"><p class="em">กำลังโหลดข้อมูล…</p></section>';
- try{await Promise.all([load(),rev()]);draw();logv('ดูร้านของฉัน','')}catch(e){q('ssm').innerHTML='<section class="full"><p class="em">โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง หรือติดต่อนาวาไบค์</p></section>'}}
+ try{await Promise.all([load(),rev(),stkLoad()]);draw();logv('ดูร้านของฉัน','')}catch(e){q('ssm').innerHTML='<section class="full"><p class="em">โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง หรือติดต่อนาวาไบค์</p></section>'}}
 function close(){q('ss').classList.remove('on');document.body.style.overflow=''}
-window.ssOpen=open;window.ssClose=close;window.ssInit=()=>{SD=null;load().then(()=>{if(typeof acctUI=='function')acctUI()}).catch(()=>{})};window.ssReset=()=>{SD=null;close()};
+window.ssOpen=open;window.ssClose=close;window.ssInit=()=>{SD=null;load().then(()=>{if(typeof acctUI=='function')acctUI()}).catch(()=>{})};window.ssReset=()=>{SD=null;STC=null;STD={};STM=['',0];close()};
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
+ if(t.id=='sskSave'){stkSave();return}
  if(t.id=='sso'){open();return}if(t.id=='ssx'){close();return}
  const a=t.closest('[data-sa]');if(a){const k=a.dataset.sa,n=+a.dataset.n;setQty(k,(cart[k]||0)+n);render();a.classList.add('on');a.textContent='✓ ใส่ตะกร้าแล้ว';logv('ร้านของฉัน ใส่ตะกร้า',keyName(k));return}
  const nb=t.closest('[data-sn]');if(nb){ntf(nb.dataset.sn);nb.className='add on';nb.disabled=true;nb.textContent='✓ จะแจ้งเมื่อมีของ';return}
  const c=t.closest('[data-si]');if(c&&R)tip(+c.dataset.si);
  if(t.id=='sst1'||t.id=='sst2'){bike=t.id=='sst1';top()}if(t.id=='sso1'||t.id=='sso2'){byQ=t.id=='sso2';top()}});
+document.addEventListener('input',e=>{const i=e.target;if(i&&i.matches&&i.matches('#ssstk input[data-sk]')){STD[i.dataset.sk]=i.value;i.classList.add('t')}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&q('ss').classList.contains('on'))close()});
 document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('[data-si]');if(c&&R)tip(+c.dataset.si)});
 })();
