@@ -1,6 +1,14 @@
-/*.jpg
+/img/*
+  Cache-Control: public, max-age=31536000, immutable
+/pre/*
   Cache-Control: public, max-age=3600
-/*.png
+/pay/*
   Cache-Control: public, max-age=3600
-/*.webp
-  Cache-Control: public, max-age=3600
+/logo-dahon.png
+  Cache-Control: public, max-age=86400
+/logo-nava.png
+  Cache-Control: public, max-age=86400
+/icon-180.png
+  Cache-Control: public, max-age=86400
+/icon-192.png
+  Cache-Control: public, max-age=86400
