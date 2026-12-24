@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="หลังร้าน นาวาไบค์">
 <meta name="application-name" content="หลังร้าน นาวาไบค์">
 <title>หลังร้าน · นาวาไบค์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0b2a5b;--green:#008c45;--red:#e2231a;--line:#e3e7ee;--mut:#5a6270;--bg:#f4f6fa}
 *{box-sizing:border-box}body{margin:0;font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif;background:var(--bg);color:#1c2430;font-size:15px}
@@ -265,6 +266,28 @@ header{min-height:52px}header .ht{display:none}header .me{font-weight:400}
  input:not([type=checkbox]),select,textarea{font-size:16px!important}
 }
 @media(prefers-reduced-motion:reduce){#nbar i{animation:none;width:100%}}
+
+/* ---------- รอบปรับหน้าตา 24 ธ.ค. 2569: หัวขาว+โลโก้ · ตัวอักษรชัดขึ้น · การ์ดสะอาดขึ้น · แถบสรุปออเดอร์ ---------- */
+:root{--navy:#14233f;--line:#dde2e9;--mut:#55606e;--bg:#f2f4f7}
+body{font-family:"IBM Plex Sans Thai","Sarabun","Noto Sans Thai",system-ui,sans-serif;font-size:15.5px;line-height:1.5;color:#1a2536;-webkit-font-smoothing:antialiased}
+header{background:#fff;color:var(--navy);border-bottom:1px solid var(--line);min-height:56px;padding:8px 16px}header h1{font-size:17px;font-weight:600;display:flex;align-items:center;gap:12px;flex-wrap:wrap;line-height:1.3}header h1 img{height:20px;width:auto;display:block}
+header button{color:var(--navy);border-color:var(--line);border-radius:10px;min-height:42px;padding:0 14px;font-size:14.5px}header button:hover{border-color:var(--navy)}header .bell{min-width:46px}header .me{opacity:1;color:var(--mut);font-size:14px}
+.side{top:56px;max-height:calc(100vh - 56px)}.nb:hover{background:#e8ecf1}.nb.on{background:#fff;color:#00703a;box-shadow:inset 0 0 0 1px var(--line)}.ng{font-size:13.5px}
+.wrap{background:none;padding:16px 20px 40px}.shell.solo .wrap{padding:14px 16px 40px}
+.card,.rq{background:#fff!important;border:1px solid var(--line);border-left:1px solid var(--line);border-radius:14px;padding:14px;gap:7px}.card.s0,.card.s1,.card.s2,.card.s3,.rq.r0,.rq.r1,.rq.r2,.rq.r3{border-left-color:var(--line)}.card.s3,.rq.r3{opacity:.6}#list .grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}#dsh{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}select{background-color:#fff!important}
+.card .id,.rq .id{font-weight:600;color:var(--navy)}.card .sum{font-weight:600;font-size:19px}.card .t,.upd{font-size:14px}.badge{font-size:13px;font-weight:500;padding:2px 8px}.stb{font-size:13.5px;font-weight:600;border-radius:8px}
+.card pre{font-size:15px;line-height:1.55;background:#f5f7f9;border-radius:10px;padding:10px 12px}.card .note{border-radius:10px;padding:8px 12px;font-size:15px}
+.chips button{border-radius:10px;min-height:42px;padding:6px 14px;font-size:15px}.chips button.on{font-weight:500}
+.bar input,.bar select{min-height:44px;background:#fff}.btn{min-height:42px;font-weight:600}.btn.o{font-weight:500}
+.tool{min-height:42px;border-radius:10px;font-size:14.5px}
+.bellp,.login{border-radius:14px}.bellp .ev .tx div{font-size:15px}.bellp .ev .tx span,.bellp .ev .tm{font-size:13.5px}.bellp .todo button{font-size:14px;min-height:40px;border-radius:10px}
+.osum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}.osum>*{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;text-align:left;font:inherit;color:var(--navy);min-width:0}.osum button{cursor:pointer}.osum button:hover{border-color:var(--navy)}
+.osum span{display:block;color:var(--mut);font-size:14px}.osum b{display:block;font-size:21px;font-weight:600;line-height:1.35}.osum small{display:block;color:var(--mut);font-size:14px}.osum .w small{color:#a14a05;font-weight:500}
+.age{color:#a14a05;font-weight:500;font-size:14px;white-space:nowrap}.card.hit{box-shadow:0 0 0 3px #8fcfab}
+.login{border:1px solid var(--line);box-shadow:none}.who-row button{min-height:52px}
+table.ch th{top:56px}
+@media(max-width:999px){.wrap{padding:12px 12px calc(28px + var(--dock))}header{padding:8px 12px}header h1 img{display:none}header h1{gap:0 10px}header .me{flex-basis:100%}.dock{box-shadow:none}.dock button.on{background:none;color:#00703a}.dock button{font-size:13px}
+ .osum{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:0 12px}.osum>*{flex:0 0 auto;min-width:150px;padding:9px 13px}.osum b{font-size:19px}}
 </style>
 </head>
 <body>
@@ -346,7 +369,7 @@ const navBd=t=>`<b class="nbd" data-bd="${t}" ${NB[t]?'':'hidden'}>${NB[t]||''}<
 const navGroups=()=>{const T=myTabs();return NGROUP.map(([g,L])=>[g,L.filter(t=>T.includes(t))]).filter(x=>x[1].length)};
 function dockTabs(){const L=navGroups().flatMap(x=>x[1]);return L.length<=5?L:L.slice(0,4)}
 function main(){const T=myTabs();if(!T.includes(TAB))TAB=T.includes('orders')?'orders':T[0];const G=navGroups(),D=dockTabs(),mn=T.length>D.length;
- $('app').innerHTML=`<header class="${mn?'hm':''}"><h1><span class="hb">หลังร้าน นาวาไบค์</span><span class="ht" id="ht"></span> <span class="me">คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1>${bellSrc().length?'<button id="bell" class="bell" title="การแจ้งเตือน" aria-label="การแจ้งเตือน">🔔<b id="belln" hidden></b></button>':''}<button id="out">ออกจากระบบ</button></header><div id="bellp" class="bellp" hidden></div>
+ $('app').innerHTML=`<header class="${mn?'hm':''}"><h1><img src="logo-nava.png" alt="Nava Bike"><span class="hb">หลังร้าน</span><span class="ht" id="ht"></span> <span class="me">คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1>${bellSrc().length?'<button id="bell" class="bell" title="การแจ้งเตือน" aria-label="การแจ้งเตือน">🔔<b id="belln" hidden></b></button>':''}<button id="out">ออกจากระบบ</button></header><div id="bellp" class="bellp" hidden></div>
  <div class="shell${T.length>1?'':' solo'}">${T.length>1?`<nav class="side" aria-label="เมนู">${G.map(([g,L])=>`<div class="ng">${g}</div>${L.map(t=>`<button class="nb" data-t="${t}"><span class="te">${tabIc(t)}</span><span class="tx">${tabNm(t)}</span>${navBd(t)}</button>`).join('')}`).join('')}</nav>`:''}<main class="wrap" id="wrap"></main></div>
  ${T.length>1?`<nav class="dock" aria-label="เมนูหลัก">${D.map(t=>`<button data-t="${t}"><span class="te">${tabIc(t)}</span><span>${TABS_S[t]}</span>${navBd(t)}</button>`).join('')}${mn?'<button data-menu><span class="te">☰</span><span>เมนู</span></button>':''}</nav>`:''}`;
  $('out').onclick=logout;document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));const m=document.querySelector('[data-menu]');if(m)m.onclick=menuOpen;
@@ -810,7 +833,7 @@ let O=[],FIL='ใหม่',Q='',TY='',TIMER=null,LAST=0,BUSY={},OSIG='',OLIM=40
 // กำลังพิมพ์/กรอกฟอร์มอยู่ → ยังไม่วาดหน้าใหม่ทับ
 const oHold=()=>ANED||SOPEN||PFORM.id;
 function tickOrders(){if(!oHold())loadOrders()}
-function ordersView(){OLIM=40;$('wrap').innerHTML=`<div class="chips" id="chips"></div>
+function ordersView(){OLIM=40;const hq=(location.hash.match(/NB\d{6}-\d+/i)||[])[0];if(hq){Q=hq.toUpperCase();history.replaceState(null,'',location.pathname)}$('wrap').innerHTML=`<div id="osum"></div><div class="chips" id="chips"></div>
  <div class="bar"><input id="q" type="search" placeholder="ค้นหาทุกสถานะ: เลขออเดอร์ / ร้าน / สินค้า" value="${esc(Q)}"><select id="ty" aria-label="ประเภทออเดอร์" style="flex:0 1 150px;min-width:120px"><option value="">ทุกประเภท</option><option>ร้านค้า</option><option>ส่งแทน</option><option>ลูกค้าปลีก</option></select>
  <button class="btn o" id="rf">🔄 รีเฟรช</button><span class="upd" id="upd"></span></div><div id="list"><div class="empty">กำลังโหลดออเดอร์…</div></div>`;
  let qt;$('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;OLIM=40;clearTimeout(qt);qt=setTimeout(renderOrders,150)};$('ty').onchange=e=>{TY=e.target.value;OLIM=40;renderOrders()};$('rf').onclick=()=>loadOrders(true);
@@ -826,14 +849,19 @@ const oNext=o=>o.st=='ใหม่'?['เปิดบิลแล้ว','🧾 �
 function oActs(o){const n=oNext(o),b=BUSY[o.id]?'disabled':'',id=esc(o.id),op=OMORE==o.id;
  return `<div class="next">${n?`<button class="btn go" data-id="${id}" data-s="${n[0]}" ${b}>${b?'กำลังบันทึก…':n[1]}</button>`:''}<button class="btn o mo" data-om="${id}" aria-expanded="${op}">${op?'ปิด':'เปลี่ยนสถานะ'}</button></div>
  ${op?`<div class="other"><span>เปลี่ยน ${id} เป็น</span>${STS.filter(s=>s!=o.st).map(s=>`<button data-id="${id}" data-s="${s}" class="${s=='ยกเลิก'?'cx':''}" ${b}>${s}</button>`).join('')}</div>`:''}`}
-function renderOrders(){if(ME&&ME.role=='pick')return renderPick();const cnt={};STS.forEach(s=>cnt[s]=0);O.forEach(o=>cnt[o.st]=(cnt[o.st]||0)+1);setNB({orders:cnt['ใหม่']});if(!$('list')||TAB!='orders')return;
+// แถบสรุป: งานค้าง + ยอดออเดอร์เว็บ (ไม่นับที่ยกเลิก)
+const oAge=t=>{const h=Math.floor((Date.now()-t)/36e5);return h<24?(h<1?'ไม่ถึง 1 ชม.':h+' ชม.'):Math.floor(h/24)+' วัน'};
+function oSum(){const e=$('osum');if(!e)return;const S=(L)=>L.reduce((a,o)=>a+(Number(o.sum)||0),0),N=O.filter(o=>o.st=='ใหม่'),B=O.filter(o=>o.st=='เปิดบิลแล้ว'),ok=O.filter(o=>o.st!='ยกเลิก'&&o.type!='ทดสอบ'),d0=new Date();d0.setHours(0,0,0,0);const T=ok.filter(o=>o.t>=+d0),W=ok.filter(o=>o.t>=+d0-6*864e5),old=N.length?Math.min(...N.map(o=>o.t)):0,oldB=B.length?Math.min(...B.map(o=>o.su||o.t)):0;
+ e.innerHTML=`<div class="osum"><button data-os="ใหม่" class="${old&&Date.now()-old>864e5?'w':''}"><span>รอเปิดบิล</span><b>${N.length} ใบ</b><small>${N.length?fmt(S(N))+' รอนานสุด '+oAge(old):'ไม่มีงานค้าง'}</small></button><button data-os="เปิดบิลแล้ว" class="${oldB&&Date.now()-oldB>2*864e5?'w':''}"><span>รอส่งของ</span><b>${B.length} ใบ</b><small>${B.length?fmt(S(B))+' รอนานสุด '+oAge(oldB):'ไม่มีงานค้าง'}</small></button><div><span>ออเดอร์วันนี้</span><b>${fmt(S(T))}</b><small>${T.length} ใบ</small></div><div><span>7 วันล่าสุด</span><b>${fmt(S(W))}</b><small>${W.length} ใบ</small></div></div>`;
+ e.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{FIL=b.dataset.os;OLIM=40;Q='';$('q').value='';renderOrders()})}
+function renderOrders(){if(ME&&ME.role=='pick')return renderPick();const cnt={};STS.forEach(s=>cnt[s]=0);O.forEach(o=>cnt[o.st]=(cnt[o.st]||0)+1);setNB({orders:cnt['ใหม่']});if(!$('list')||TAB!='orders')return;oSum();
  const q=Q.trim().toLowerCase();
  $('chips').innerHTML=[...STS,'ทั้งหมด'].map(s=>`<button data-f="${s}" class="${FIL==s&&!q?'on':''}">${s}${s=='ใหม่'&&cnt[s]?`<b>${cnt[s]}</b>`:(s!='ทั้งหมด'?` (${cnt[s]||0})`:'')}</button>`).join('');
  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{FIL=b.dataset.f;OLIM=40;if(Q){Q='';$('q').value=''}renderOrders()});oStamp();
  const A=O.filter(o=>(q||FIL=='ทั้งหมด'||o.st==FIL||o.id==BOPEN||o.id==SOPEN||o.id==ANED)&&(!TY||o.type==TY)&&(!q||[o.id,o.code,o.shop,o.who,o.items,o.note,o.anote,o.bz].join(' ').toLowerCase().includes(q))),L=A.slice(0,OLIM);
  if(!L.length){$('list').innerHTML=`<div class="empty">${q?'ไม่พบออเดอร์ที่ค้นหา (ค้นได้ย้อนหลัง 60 วัน)':FIL=='ใหม่'?'ไม่มีออเดอร์ใหม่ 👍':'ไม่มีออเดอร์ในหมวดนี้'}</div>`;return}
  $('list').innerHTML=(q?`<p class="found">พบ ${A.length} ออเดอร์ จากทุกสถานะ</p>`:'')+'<div class="grid">'+L.map(o=>{const k=STS.indexOf(o.st);return `<div class="card s${k}">
-  <div class="top"><span><span class="id">${esc(o.id)}</span><span class="stb o${k}">${esc(o.st)}</span></span><span class="t">${tfmt(o.t)}</span></div>
+  <div class="top"><span><span class="id">${esc(o.id)}</span><span class="stb o${k}">${esc(o.st)}</span></span><span class="t">${tfmt(o.t)}${o.st=='ใหม่'&&Date.now()-o.t>864e5?` <span class="age">รอมา ${oAge(o.t)}</span>`:''}</span></div>
   <div class="who">${esc(o.shop)}${o.who?` · <span style="font-weight:400">${esc(o.who)}</span>`:''}</div>
   <div><span class="badge ${o.type=='ร้านค้า'?'b-shop':o.type=='ส่งแทน'?'b-ds':'b-ret'}">${o.type=='ส่งแทน'?'📦 ':''}${esc(o.type)}${o.code?' · '+esc(o.code):''}</span></div>
   <div class="sum">${fmt(o.sum)} <span class="t" style="font-weight:400">· ${o.n} ชิ้น</span></div>
