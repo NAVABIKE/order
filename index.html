@@ -943,7 +943,14 @@ function top(){const u=bike?'คัน':'ชิ้น',L=(byQ?R.topq:R.top).filt
  q('sstop').innerHTML=L.map((g,i)=>{const w=web(g),pic=w&&w.img?`<img src="${w.img}" alt="" loading="lazy">`:'<span class="no">ไม่มีรูป</span>';return `<div class="r">${pic}<div><b>${i+1}. ${E(w?sname(w.p.name):g.name)}</b><small>ซื้อ ${g.n} ครั้ง ล่าสุด ${dt(g.last)}</small></div><div class="n"><b>${byQ?n0(g.q)+' '+u:B(g.amt)}</b><small>${byQ?B(g.amt):n0(g.q)+' '+u}</small></div></div>`}).join('')||'<p class="em">ยังไม่มีรายการใน 12 เดือนนี้</p>';
  for(const [id,on] of [['sst1',bike],['sst2',!bike],['sso1',!byQ],['sso2',byQ]])q(id).setAttribute('aria-pressed',on)}
 function tip(i){const m=R.mon[i],cur=i==11;q('sstip').innerHTML=`<b>${MO[+m.k.slice(4)-1]} ${+m.k.slice(0,4)+543}${cur?` (ถึงวันที่ ${+TD.slice(6)})`:''} ${B(m.v)}</b><br><span style="color:var(--muted)">ปีก่อน${cur?` (${rg(R.l)})`:''} ${m.lv<=0?'ไม่มียอด':B(m.lv)+' '+pct(m.v,m.lv)}</span>`}
-const STK=['DHO-SD-GIANT-BK','DHO-SD-GIANT-BR','DHO-KS-ADJ-20-BK','DHO-HEL-INTER-BK','DHO-HEL-INTER-GY','DHO-SD-SPRING-BR','DHO-RACKADJ-20-BK','DHO-PD-DH-BK','DHO-PHONE-HOLDER-BK','DHO-GRIP-GEL-BR','DHO-SD-GEL-BK','DHO-SD-GEL-GY','DHO-GRIP-LL','DHO-BAG-BIKE-GY','GPRO-CRANK-BK','GPRO-CRANK-SL','GPRO-CRANK-PP','GPRO-CRS-GCLA54-BK','GPRO-CRS-GCLA56-BK','GPRO-CR-54-BK','OG-PD-OCB01-BK','OG-PD-OCB01-SL','OG-PD-OCB3-BK','OG-SP339-BK','OG-SP339-SI'];
+const STB=['อุปกรณ์ DAHON','G-PRO ONE','ONEGOO'];
+function stkList(){
+ const A={};
+ for(const it of (SD&&SD.d&&SD.d.it)||[]){const c=it[1];if(!/^(DHO|GPRO|OG)/.test(c)||!REV||!REV[c]||/ค่า|เคลม|แถม/.test(it[2]||''))continue;A[c]=(A[c]||0)+(it[4]||0)}
+ let L=Object.keys(A).filter(c=>A[c]>0).sort((x,y)=>A[y]-A[x]).slice(0,25);
+ for(const c in STC||{})if(REV&&REV[c]&&!L.includes(c))L.push(c);
+ const bi=c=>{const i=STB.indexOf(brandOf(c));return i<0?9:i};
+ return L.sort((x,y)=>bi(x)-bi(y)||(A[y]||0)-(A[x]||0))}
 let STC=null,STD={},STM=['',0];
 const bkk=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'}).replace(/-/g,'');
 async function stkLoad(){
@@ -975,9 +982,9 @@ function stkRow(code,today){
  return `<div class="r">${pic}<div><b>${E(nm)}</b>${l1}${l2}</div><div><label>นับได้ (ชิ้น)</label><input type="number" inputmode="numeric" min="0" max="9999" step="1" data-sk="${code}" value="${val}" class="${STD[code]!==undefined?'t':''}" placeholder="0"></div></div>`}
 function stkDraw(){
  const el=q('ssstk');if(!el)return;const today=bkk();let h='',last='';
- for(const code of STK){const r=stkRow(code,today);if(!r)continue;const b=brandOf(code);if(b!=last){h+=`<div class="sg">${E(b)}</div>`;last=b}h+=r}
+ for(const code of stkList()){const r=stkRow(code,today);if(!r)continue;const b=brandOf(code);if(b!=last){h+=`<div class="sg">${E(b)}</div>`;last=b}h+=r}
  if(!h){el.innerHTML='';return}
- el.innerHTML=`<h2>📦 นับสต๊อกที่ร้าน</h2><p class="s">กรอกจำนวนที่มีอยู่ในร้านตอนนี้ แล้วกดบันทึก ระบบจะประมาณว่าอีกกี่วันของจะหมด และแนะนำจำนวนที่ควรสั่ง (เป็นการประมาณจากยอดสั่งซื้อของร้านที่ผ่านมา)</p>${h}<button class="sv" id="sskSave">บันทึกการนับสต๊อก</button><p class="skm${STM[1]?' e':''}" id="sskmsg" aria-live="polite">${E(STM[0])}</p>`}
+ el.innerHTML=`<h2>📦 นับสต๊อกที่ร้าน</h2><p class="s">เลือกจากสินค้าที่ร้านนี้สั่งซื้อมากที่สุดใน 12 เดือน (อุปกรณ์ DAHON, G-PRO ONE, ONEGOO) กรอกจำนวนที่มีอยู่ในร้านตอนนี้ แล้วกดบันทึก ระบบจะประมาณว่าอีกกี่วันของจะหมด และแนะนำจำนวนที่ควรสั่ง (เป็นการประมาณจากยอดสั่งซื้อของร้านที่ผ่านมา)</p>${h}<button class="sv" id="sskSave">บันทึกการนับสต๊อก</button><p class="skm${STM[1]?' e':''}" id="sskmsg" aria-live="polite">${E(STM[0])}</p>`}
 async function stkSave(){
  const pairs=[],today=bkk();
  for(const c in STD){const v=String(STD[c]).trim();if(/^\d{1,4}$/.test(v))pairs.push([c,+v])}
