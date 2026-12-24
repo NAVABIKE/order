@@ -958,7 +958,7 @@ function stkGroups(){
 function stkInfo(codes,today){
  let q=0,first='99999999';
  for(const it of (SD&&SD.d&&SD.d.it)||[]){if(!codes.includes(it[1]))continue;for(const d in it[3])if(it[3][d]>0){q+=it[3][d];if(d<first)first=d}}
- const o={rate:null,est:null,left:null,need:0,cd:null};
+ const o={rate:null,est:null,left:null,need:0,cd:null,q:q};
  if(q>0){const span=Math.min(365,Math.max(90,Math.round((pd(today)-pd(first))/DAY)+1));o.rate=q/span}
  const cc=codes.find(c=>STC&&STC[c]),c=cc&&STC[cc];
  if(c&&/^\d{8}$/.test(c[1])){o.c=c[0];o.cd=c[1];
@@ -967,13 +967,13 @@ function stkInfo(codes,today){
  return o}
 function stkProd(id,today){
  const p=P.find(x=>x.id==id);if(!p||!p.v)return'';
- const pic=p.img?`<img src="${p.img}" alt="" loading="lazy">`:'<span class="no">ไม่มีรูป</span>';let L='';
+ const pic=p.img?`<img src="${p.img}" alt="" loading="lazy">`:'<span class="no">ไม่มีรูป</span>';let L='',tot=0;
  p.v.forEach((v,i)=>{
   const vk=id+':'+i,codes=REVC&&REVC[vk];if(!codes||!codes.length)return;
   const code=codes.find(c=>STC&&STC[c])||codes[0],o=stkInfo(codes,today),val=STD[code]!==undefined?STD[code]:(o.cd?String(o.c):''),
   col=v[0]&&v[0]!='มาตรฐาน'?v[0]:(p.v.length>1?'':'ทุกสี');
   let h='';
-  if(o.rate&&!o.cd)h=`<small>ร้านสั่งเฉลี่ยประมาณ ${o.rate*30<1?(o.rate*30).toFixed(1):Math.round(o.rate*30)} ชิ้น/เดือน</small>`;
+  tot+=o.q;if(o.q>0&&!o.cd)h=`<small>12 เดือนที่ผ่านมาสั่ง ${n0(o.q)} ชิ้น</small>`;
   if(o.cd){h=`<small>นับไว้ ${n0(o.c)} ชิ้น เมื่อ ${dt(o.cd)}</small>`;
    if(o.rate){const s=o.left<=7?0:o.left<=21?1:2,lab=['ใกล้หมด','ควรสั่งเพิ่ม','พอขาย'][s];
     h+=`<small>เหลือประมาณ <span style="font-weight:700">${n0(o.est)}</span> ชิ้น · ขายหมดในอีกราว ${o.left>=90?'90+':Math.round(o.left)} วัน <span class="st${s}">${lab}</span></small>`;
@@ -981,12 +981,12 @@ function stkProd(id,today){
      h+=st>0?`<button class="add${cart[vk]?' on':''}" data-sa="${vk}" data-n="${Math.min(o.need,st)}">${cart[vk]?'✓ ใส่ตะกร้าแล้ว':'ใส่ตะกร้า '+Math.min(o.need,st)+' (พอขาย ~45 วัน)'}</button>`:(WAIT.has(vk)?'<button class="add on" disabled>✓ จะแจ้งเมื่อมีของ</button>':`<button class="add x" data-sn="${vk}">หมดชั่วคราว · แจ้งเมื่อมีของ</button>`)}}}
   L+=`<div class="sv1"><div><b>${E(col||'มาตรฐาน')}</b>${h}</div><div><input type="number" inputmode="numeric" min="0" max="9999" step="1" data-sk="${code}" value="${val}" class="${STD[code]!==undefined?'t':''}" placeholder="นับได้"></div></div>`});
  if(!L)return'';
- return `<div class="sp"><div class="h">${pic}<b>${E(sname(p.name))}</b></div>${L}</div>`}
+ return `<div class="sp"><div class="h">${pic}<div><b>${E(sname(p.name))}</b><small style="display:block;font-size:14px;color:var(--muted)">12 เดือนที่ผ่านมาร้านสั่ง ${n0(tot)} ชิ้น (รวมทุกสี)</small></div></div>${L}</div>`}
 function stkDraw(){
  const el=q('ssstk');if(!el)return;const today=bkk();let h='';
  for(const [t,ids] of stkGroups()){const r=ids.map(i=>stkProd(i,today)).join('');if(r)h+=`<div class="sg">${E(t)}</div>`+r}
  if(!h){el.innerHTML='';return}
- el.innerHTML=`<h2>📦 นับสต๊อกที่ร้าน</h2><p class="s">รายการนี้เลือกจากสินค้าที่ร้านของคุณสั่งซื้อมากที่สุดใน 12 เดือน (จักรยาน DAHON 5 รุ่น · อุปกรณ์ DAHON 10 อย่าง · G-PRO ONE · ONEGOO) กรอกจำนวนที่มีอยู่ในร้านตอนนี้ของแต่ละสี แล้วกดบันทึก ระบบจะประมาณว่าอีกกี่วันของจะหมด และแนะนำจำนวนที่ควรสั่ง (ประมาณจากยอดสั่งซื้อที่ผ่านมา)</p>${h}<button class="sv" id="sskSave">บันทึกการนับสต๊อก</button><p class="skm${STM[1]?' e':''}" id="sskmsg" aria-live="polite">${E(STM[0])}</p>`}
+ el.innerHTML=`<h2>📦 นับสต๊อกที่ร้าน</h2><p class="s">รายการนี้เลือกจากสินค้าที่ร้านของคุณสั่งซื้อมากที่สุดใน 12 เดือน (จักรยาน DAHON 5 รุ่น · อุปกรณ์ DAHON 10 อย่าง · G-PRO ONE · ONEGOO) กรอกจำนวนที่มีอยู่ในร้านตอนนี้ของแต่ละสี แล้วกดบันทึก ระบบจะประมาณว่าอีกกี่วันของจะหมด และแนะนำจำนวนที่ควรสั่ง (ประมาณจากยอดสั่งซื้อที่ผ่านมา · จำนวนสั่งนับจากบิลที่ร้านซื้อกับนาวาไบค์และหวานรถพับใน 12 เดือน)</p>${h}<button class="sv" id="sskSave">บันทึกการนับสต๊อก</button><p class="skm${STM[1]?' e':''}" id="sskmsg" aria-live="polite">${E(STM[0])}</p>`}
 async function stkSave(){
  const pairs=[],today=bkk();
  for(const c in STD){const v=String(STD[c]).trim();if(/^\d{1,4}$/.test(v))pairs.push([c,+v])}
