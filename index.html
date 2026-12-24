@@ -504,6 +504,7 @@ $('send').onclick=async()=>{if(SENDING)return;const L=lines();if(!L.length){smsg
  const {c,s}=totals(),text=orderText();
  try{const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'order',replaces:EDIT||undefined,type:DEALER?'ร้านค้า':'ลูกค้าปลีก',code:DEALER?DEALER.shop:'',shop,who:w,n:c,t:s,items:text.split('\n').slice(DEALER?5:4).join('\n'),note:$('note').value.trim(),text,data:JSON.stringify(cart),v:DEV,k:myKey()})}).then(x=>x.json());
   if(r&&!r.ok&&r.err=='locked'){smsg(`แก้ไขไม่ได้ เพราะนาวาไบค์เปิดบิลออเดอร์ ${EDIT} ไปแล้ว กรุณาติดต่อทาง LINE`);return}
+  if(r&&r.err=='paused'){smsg(r.msg);return}
   if(!r||!r.ok||!r.id)throw new Error('fail');const wasEdit=!!EDIT;EDIT=null;
   logOrder('ส่งในเว็บ '+r.id);
   try{const H=JSON.parse(localStorage.getItem(K('nava_orders'))||'[]').filter(x=>x.id!=r.id);H.unshift({id:r.id,t:Date.now(),n:c,s,items:text.split('\n').slice(DEALER?5:4).join('\n'),st:'ใหม่'});localStorage.setItem(K('nava_orders'),JSON.stringify(H.slice(0,20)))}catch(_){}
