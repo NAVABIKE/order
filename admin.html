@@ -149,7 +149,7 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .tadd{text-align:center;background:var(--navy);color:#fff;border-radius:10px;padding:8px;font-weight:700;font-size:14px}
 .tq{display:flex;align-items:center;justify-content:space-between;background:#e3f5ea;border-radius:10px;padding:2px}.tq button{border:0;background:#fff;border-radius:8px;width:40px;height:34px;font-size:20px;cursor:pointer}.tq b{font-size:17px;color:#065f35}
 .cfoot{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 16px #0b2a5b1a;font-size:14.5px}.cfoot div{flex:1}.cfoot .btn{padding:12px 16px;font-size:15px}
-@media(max-width:600px){.grid,.rgrid{grid-template-columns:1fr}.wrap{padding:12px 10px 40px}}
+@media(max-width:600px){.grid,.rgrid{grid-template-columns:minmax(0,1fr)}.wrap{padding:12px 10px 40px}}
 .ship{background:#eef6ff;border-radius:8px;padding:6px 8px;font-size:14px;color:#1d4ed8}.shipb{align-self:flex-start;border:1px dashed #93b4e8;background:#fff;color:#1d4ed8;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
 .pk{flex:none;display:flex;align-items:center;margin-right:6px;cursor:pointer}.pk input{width:24px;height:24px;accent-color:#008c45;cursor:pointer}.ln.pkd{background:#e8f6ee;border-radius:8px}.ln.pkd .nm{color:#065f35}.pkc{font-size:14px;font-weight:600;color:#065f35;margin:4px 0}
 .ptb{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;font-size:14px}.ptb th{background:var(--navy);color:#fff;padding:6px 8px;font-weight:600}.ptb td{padding:6px 8px;border-top:1px solid var(--line);text-align:center}
@@ -173,7 +173,7 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .dtw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}.dt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 .dt th{background:#f4f6fa;color:var(--mut);font-weight:600;text-align:right;padding:7px 8px;white-space:nowrap}.dt td{text-align:right;padding:6px 8px;border-top:1px solid var(--line);white-space:nowrap}
 .dt .l{text-align:left}.dt td.nm{white-space:normal;min-width:150px}.dt .mut{color:var(--mut)}.dtag{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-left:4px}
-.dg{color:var(--green)}.db{color:var(--red)}.dw{color:#b26a00}.d2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.dg{color:var(--green)}.db{color:var(--red)}.dw{color:#b26a00}.d2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px}
 .dtip{position:fixed;z-index:40;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px #0b2a5b22;border-radius:8px;padding:5px 9px;font-size:12.5px;pointer-events:none;white-space:nowrap}
 .phbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .phbar .f{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;font:inherit;cursor:pointer}
@@ -301,6 +301,13 @@ table.ch th{top:56px}
 .psc .ps{flex:none;font-size:14px;font-weight:700;color:#00632f;background:#e2f5e9;border-radius:8px;padding:3px 10px}.psc .ps.no{color:#a32020;background:#fdeaea}
 .pvs{margin-top:8px}.pvr{display:flex;align-items:center;gap:8px;min-height:42px;border-top:1px solid #edf0f5;padding:4px 6px;font-size:15px}.pvr img,.pvr i{width:40px;height:34px;object-fit:contain;flex:none}.pvr .n{flex:1;min-width:0}.pvr .n small{display:block;font-size:12px;color:var(--mut)}.pvr .q{flex:none;color:#4a5568;font-size:14px}.pvr .q b{font-size:17px;color:#00632f;margin-left:2px}.pvr .q.c b{color:#1d4fa0}.pvr .q.no{color:#a32020}.pvr.z .n{color:var(--mut)}.pvr .q b.n0{color:#8a93a3!important;font-weight:400}.psch button b{background:#e6eaf1!important;color:#3d4a60!important}.pvr.h{background:#fff8d6;border-radius:8px}
 .pe{width:100%;min-height:44px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14px;color:#3d4a60;cursor:pointer}.pe:hover{background:#f5f7fb}
+/* 25 ธ.ค. 2569: กันหน้าเลื่อนซ้ายขวาบนมือถือ — ข้อความยาวไม่มีเว้นวรรค (ลิงก์แผนที่) ตัดบรรทัด · ตารางจับคู่ลูกหนี้เรียงเป็นการ์ด */
+.card input[type=file]{max-width:100%}.card pre,.card .note,.card .who,.card .upd,.anote .ant,.rq .note,.tl,.hist,.help{overflow-wrap:anywhere}
+@media(max-width:999px){#res{overflow-x:auto}#res table.ch th{position:static}
+ #arlist table.ch,#arlist table.ch tbody{display:block}#arlist table.ch tr:first-child{display:none}
+ #arlist table.ch tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}#arlist table.ch td{border:0;padding:0;overflow-wrap:anywhere}
+ #arlist table.ch td:nth-child(2){grid-column:1;grid-row:2}#arlist table.ch td:nth-child(3){grid-column:2;grid-row:2}#arlist table.ch td:nth-child(3)::after{content:" บิล"}#arlist table.ch td:nth-child(4){grid-column:2;grid-row:1;font-weight:600}
+ #arlist table.ch td:nth-child(5){grid-column:1/-1;margin-top:4px}#arlist select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px}}
 </style>
 </head>
 <body>
