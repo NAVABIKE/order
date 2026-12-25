@@ -52,7 +52,7 @@ details.alt{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}de
 .mo .it .d{color:#5a6270;font-size:13px}.mo .st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;margin-top:4px}
 .mo .s0{background:#fff1e6;color:#c2410c}.mo .s1{background:#e7efff;color:#1d4ed8}.mo .s2{background:#e8f6ee;color:#008c45}.mo .s3{background:#eef1f5;color:#6b7280}
 .mo .steps{display:flex;gap:4px;margin-top:8px;font-size:12px;color:#9aa3af}.mo .steps span{flex:1;text-align:center;border-top:4px solid #e3e7ee;padding-top:4px}.mo .steps span.on{border-color:#008c45;color:#008c45;font-weight:600}
-.mo details{margin-top:6px}.mo details summary{cursor:pointer;color:#0b2a5b;font-size:14px}.mo pre{white-space:pre-wrap;font:inherit;font-size:13px;background:#f4f6fa;border-radius:8px;padding:8px;margin:6px 0 0}
+.mo details{margin-top:6px}.mo details summary{cursor:pointer;color:#0b2a5b;font-size:14px}.mo pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;background:#f4f6fa;border-radius:8px;padding:8px;margin:6px 0 0}
 .rcart{font-size:13px;color:#b45309;background:#fff7e6;border-radius:8px;padding:6px 10px;margin:6px 0}
 .lg input{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:18px;letter-spacing:2px;text-transform:uppercase}
 .gtabs{display:flex;gap:8px;max-width:1200px;margin:12px auto 0}
@@ -751,10 +751,12 @@ getJ('all.json').then(d=>{P=d;let old=null,oj='';try{oj=localStorage.getItem('na
 #pre .cl.sel{background:#f0fbf4;border-radius:8px}
 #pre .pf{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:2;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
 #pre .pf .wrap{display:flex;flex-direction:column;gap:6px}
-#pre .pf input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:15px;width:100%;box-sizing:border-box}
+#pre .pf input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;width:100%;box-sizing:border-box}
 #pre .pf .row{display:flex;gap:8px;align-items:center}#pre .pf .sum{font-weight:700;font-size:16px;flex:1}
 #pre .pf .btn{padding:10px 16px}#pre .pm{font-size:14px}
 #pre .pimg{cursor:zoom-in}
+#pre .ph .x{flex:none;white-space:nowrap}
+@media(max-width:480px){#pre .cl{flex-wrap:wrap}#pre .cl .cn{flex:1 0 100%}#pre .cl .cq{margin-right:auto}#pre .cl.sel{padding-left:6px;padding-right:6px}}
 </style>
 <div id="pre"><div class="ph"><div><h2 id="pre_t">📅 จองรถ DAHON</h2><div id="pre_s"></div></div><button class="x" id="pre_x">✕ ปิด</button></div>
 <div class="pb"><div class="wrap" id="pre_b"><p>กำลังโหลด…</p></div></div>
@@ -1286,7 +1288,7 @@ header .sub{font-size:13.5px!important;margin:0!important;max-width:none!importa
 }
 @media(max-width:999px) and (min-width:641px){#hs.on{margin:12px 12px 0}}
 @media(max-width:640px){
- header{padding:8px 12px 7px!important}.hrow{display:grid!important;grid-template-columns:auto 1fr;gap:0 10px}.hrow .logo{height:17px!important}.hrow .ttl{grid-column:1/-1;grid-row:2;padding:0;border:0;margin:0}.hrow h1{display:none}header .sub{font-size:13.5px!important;line-height:1.35}.acct .who{font-size:14px}.acct .lo{min-height:38px;padding:0 10px!important}.acct #lin{min-height:40px;padding:0 12px!important;font-size:14px!important}
+ header{padding:8px 12px 7px!important}.hrow{display:grid!important;grid-template-columns:auto 1fr;gap:0 10px}.hrow .logo{height:17px!important}.hrow .ttl{grid-column:1/-1;grid-row:2;padding:0;border:0;margin:0}.hrow h1{display:none}.acct #preo{display:none}.hrow .acct{min-width:0}.hrow .acct .who{min-width:0;overflow:hidden;text-overflow:ellipsis}.hrow .acct .lo,.hrow .acct #lin{flex:none}header .sub{font-size:13.5px!important;line-height:1.35}.acct .who{font-size:14px}.acct .lo{min-height:38px;padding:0 10px!important}.acct #lin{min-height:40px;padding:0 12px!important;font-size:14px!important}
  .stick{padding:8px 12px 0!important}.gtabs button{min-height:40px!important}.srow{margin-top:8px}
  .btabs{background:none!important;padding:0!important;margin:4px -12px 0!important;gap:0!important;border-radius:0!important;border-bottom:1px solid var(--line)}.btabs button{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--muted)!important;padding:0 14px!important;min-height:44px!important;font-size:15.5px!important;border-bottom:3px solid transparent!important}.btabs button.on{color:#00703a!important;font-weight:600!important;border-bottom-color:var(--green)!important}.btabs button.on .bn{background:#e2231a;color:#fff}
  .tabs{padding:8px 0 9px!important}.tabs button{border-radius:9px;min-height:36px;background:#f2f4f7;border-color:transparent}.tabs button.on{background:var(--navy)}.trow:has(.tabs:empty){display:none}
