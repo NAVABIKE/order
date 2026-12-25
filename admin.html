@@ -266,9 +266,9 @@ header{min-height:52px}header .ht{display:none}header .me{font-weight:400}
  .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mgrid button{position:relative;border:1px solid var(--line);background:#fff;border-radius:12px;min-height:78px;padding:8px 4px;font:inherit;font-size:13.5px;line-height:1.3;color:#1c2430;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
  .mgrid .te{font-size:24px;line-height:1.1}.mgrid button.on{background:#e9effa;border-color:#9db6ef;font-weight:700}.mgrid .nbd{position:absolute;top:5px;right:5px}.mout{display:block;width:100%;margin-top:18px}
  .fab{bottom:calc(14px + var(--dock))}.pdsave{bottom:var(--dock)}
- #chips,#rchips,#svch,#pchips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 10px;padding:2px 12px 4px;scrollbar-width:none}#chips::-webkit-scrollbar,#rchips::-webkit-scrollbar,#svch::-webkit-scrollbar,#pchips::-webkit-scrollbar{display:none}
- #chips button,#rchips button,#svch button,#pchips button{flex:none;min-height:40px;padding:7px 14px}
- .bar #q,.bar #rq,.bar #pq,.bar #svq{flex:1 0 100%}
+ #chips,#rchips,#svch,#pchips,#rgch{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 10px;padding:2px 12px 4px;scrollbar-width:none}#chips::-webkit-scrollbar,#rchips::-webkit-scrollbar,#svch::-webkit-scrollbar,#pchips::-webkit-scrollbar{display:none}
+ #chips button,#rchips button,#svch button,#pchips button,#rgch button{flex:none;min-height:40px;padding:7px 14px}
+ .bar #q,.bar #rq,.bar #pq,.bar #svq,.bar #rgq{flex:1 0 100%}
  input:not([type=checkbox]),select,textarea{font-size:16px!important}
 }
 @media(prefers-reduced-motion:reduce){#nbar i{animation:none;width:100%}}
@@ -342,7 +342,7 @@ function get(op,args,age){const k=op+JSON.stringify(args||{}),c=RC[k];
   if(MUT!=m&&i<2)continue;e.t=Date.now();e.r=r;e.p=null;return r}})();
  e.p.catch(()=>{if(RC[k]==e)delete RC[k]});return e.p}
 // ล้างข้อมูลทุกอย่างในหน้าเมื่อออกจากระบบ/เปลี่ยนคน
-function wipe(){SES++;RC={};NB={};O=[];LAST=0;OSIG='';BUSY={};ANED=BOPEN=SOPEN=OMORE=null;PFORM={};R=[];RLAST=0;RSIG='';RF='';SEEN=null;REPICK={};RBUSY={};EDIT=null;PICP=null;CATT=0;WIT={};WITT=0;PAYD=null;PSIG='';WD=null;GD=null;AR=[];ARK='';SVJ=[];SVLAST=0;SVSEEN=null;SVF='';DSHR=DSH=null;PD=null;PHL={};CAT=null;DRAFT=null;
+function wipe(){SES++;RC={};NB={};O=[];LAST=0;OSIG='';BUSY={};ANED=BOPEN=SOPEN=OMORE=null;PFORM={};R=[];RLAST=0;RSIG='';RF='';SEEN=null;REPICK={};RBUSY={};EDIT=null;PICP=null;CATT=0;WIT={};WITT=0;PAYD=null;PSIG='';WD=null;GD=null;AR=[];ARK='';SVJ=[];SVLAST=0;RGD=null;RGQ='';SVSEEN=null;SVF='';DSHR=DSH=null;PD=null;PHL={};CAT=null;DRAFT=null;
  [TIMER,RTIMER,BTIMER,SVTM].forEach(clearInterval);try{['nava_staff','nava_me'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('nava_admin')}catch(_){}
  document.querySelectorAll('.sheet,.cfull,.toast').forEach(e=>e.remove());document.title='หลังร้าน นาวาไบค์';SU=null;PW=null;ME=null}
 // ข้อความแจ้งผลด้านล่างจอ · act = ปุ่ม เช่น "เลิกทำ"
@@ -378,11 +378,11 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 
 // ---------- shell ----------
 let TAB='';
-const TABS_S={svc:'เซอร์วิส',svst:'ผลงานช่าง',prod:'สินค้า',photo:'รูปสินค้า',dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง'};
-const TABS={svc:'🔧 งานเซอร์วิส',svst:'⏱️ ผลงานช่าง',prod:'🔎 สินค้า & สต๊อก',photo:'📷 รูปสินค้า',dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน'};
+const TABS_S={svc:'เซอร์วิส',svst:'ผลงานช่าง',prod:'สินค้า',photo:'รูปสินค้า',dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง',reg:'ทะเบียนรถ'};
+const TABS={svc:'🔧 งานเซอร์วิส',svst:'⏱️ ผลงานช่าง',prod:'🔎 สินค้า & สต๊อก',photo:'📷 รูปสินค้า',dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน',reg:'🎫 ทะเบียนรถ'};
 function myTabs(){const L=baseTabs();if(!ME||!ME.sv)return L;if(ME.role=='tech')return ME.hq?['svc','reqs','svst']:['svc','svst'];const i=L.indexOf('reqs');L.splice(i+1,0,'svc','svst');return L}
-function baseTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','pre','stock','act','wait','grow','dash','prod','photo']:r=='all'?['reqs','orders','pay','pre','stock','act','wait','grow','dash','prod','photo']:r=='acct'?['reqs','orders','pay','pre','stock','prod','photo']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs','prod','photo']:['reqs']}
-const NGROUP=[['งานประจำวัน',['orders','prod','pay','reqs','svc']],['ร้านค้า',['pre','wait','grow','act']],['ข้อมูลสต๊อก',['stock']],['รายงาน',['dash','svst']]];
+function baseTabs(){const r=ME&&ME.role;return r=='admin'?['orders','pay','reg','pre','stock','act','wait','grow','dash','prod','photo']:r=='all'?['reqs','orders','pay','reg','pre','stock','act','wait','grow','dash','prod','photo']:r=='acct'?['reqs','orders','pay','reg','pre','stock','prod','photo']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs','reg','prod','photo']:r=='shop'?['reqs','reg']:['reqs']}
+const NGROUP=[['งานประจำวัน',['orders','prod','pay','reqs','svc','reg']],['ร้านค้า',['pre','wait','grow','act']],['ข้อมูลสต๊อก',['stock']],['รายงาน',['dash','svst']]];
 let NB={};   // ตัวเลขงานค้างบนเมนู
 const tabIc=t=>TABS[t].split(' ')[0],tabNm=t=>TABS[t].slice(TABS[t].indexOf(' ')+1);
 const navBd=t=>`<b class="nbd" data-bd="${t}" ${NB[t]?'':'hidden'}>${NB[t]||''}</b>`;
@@ -406,9 +406,49 @@ function setNB(o){Object.assign(NB,o);document.querySelectorAll('[data-bd]').for
  const T=ME?myTabs():[],n=['orders','pay','reqs'].reduce((a,t)=>a+(T.includes(t)?NB[t]||0:0),0);document.title=(n?`(${n}) `:'')+'หลังร้าน นาวาไบค์'}
 function show(){const D=dockTabs();document.querySelectorAll('.side [data-t],.dock [data-t]').forEach(b=>{const on=b.dataset.t==(TAB=='photo'?'prod':TAB);b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
  const m=document.querySelector('[data-menu]');if(m)m.classList.toggle('on',!D.includes(TAB=='photo'?'prod':TAB));$('ht').textContent=tabNm(TAB);
- TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():TAB=='photo'?photoView():TAB=='prod'?prodView():TAB=='svc'?svcView():TAB=='svst'?svstView():reqsView()}
+ TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():TAB=='photo'?photoView():TAB=='prod'?prodView():TAB=='svc'?svcView():TAB=='svst'?svstView():TAB=='reg'?regView():reqsView()}
 // กลับมาเปิดหน้านี้อีกครั้ง (เช่น สลับแอปในมือถือ) → ดึงข้อมูลใหม่ทันที ไม่ต้องรอรอบ 1 นาที
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!ME)return;bellLoad();if(myTabs().includes('reqs'))loadReqs();if(TAB=='orders')tickOrders();if(TAB=='svc')svLoad(1)});
+
+// ---------- 🎫 ทะเบียนรถ / รับประกัน (25 ธ.ค. 2569) ----------
+// ลูกค้าลงทะเบียนที่ /warranty · ข้อมูลอยู่ใน D1 navabike-warranty ผ่าน /api/warranty (ไม่ใช่ navabike-api) · ใช้ชื่อ+PIN ชุดเดียวกัน
+let RGD=null,RGF='รอตรวจ',RGQ='',RGP=null,RGS=null;const RGL=['รอตรวจ','ยืนยันแล้ว','ยกเลิก','ทั้งหมด'],RGN={'ยืนยันแล้ว':'ตรวจแล้ว'},rgD=d=>{const a=d.split('-');return `${+a[2]} ${TH[a[1]-1]} ${+a[0]+543}`};
+async function rgApi(o,raw){netBar(1);try{const r=await fetch('/api/warranty',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(SU?{a:'staff',u:SU.u,pin:SU.pin}:{a:'admin',pw:PW},o))});if(raw&&/^image/.test(r.headers.get('content-type')||''))return await r.blob();const j=await r.json();if(j.err=='auth')authFail();return j}finally{netBar(-1)}}
+function regView(){$('wrap').innerHTML=`<button class="btn svnb" id="rgn">＋ ลงทะเบียนให้ลูกค้า</button><div class="chips" id="rgch"></div><div class="bar"><input id="rgq" type="search" placeholder="ค้นหา เลขเฟรม / ชื่อ / เบอร์ / รุ่น / ร้าน" value="${esc(RGQ)}"><button class="btn o" id="rgr">🔄 รีเฟรช</button><button class="btn o" id="rgx">ดาวน์โหลด Excel</button><button class="btn o" id="rgl">คัดลอกลิงก์ลูกค้า</button></div><div id="rgli"><div class="empty">กำลังโหลด…</div></div>`;
+ let qt;$('rgq').oninput=e=>{RGQ=e.target.value;clearTimeout(qt);qt=setTimeout(regLoad,350)};$('rgr').onclick=regLoad;$('rgn').onclick=()=>regForm();$('rgx').onclick=e=>regCsv(e.target);$('rgl').onclick=e=>cpText(e.target,'https://order.navabike.com/warranty');if(RGD)regRender();regLoad()}
+let RGSEQ=0;async function regLoad(){const n=++RGSEQ;try{const r=await rgApi({op:'list',q:RGQ.trim()});if(n!=RGSEQ||!ME)return;if(!r.ok)throw 0;RGD=r;regRender()}catch(_){if(n==RGSEQ&&$('rgli')&&ME)$('rgli').innerHTML='<div class="empty">โหลดไม่สำเร็จ กดรีเฟรชเพื่อลองใหม่</div>'}}
+function regRender(){const el=$('rgli');if(!el||!RGD)return;const c=RGD.cnt||{},q=RGQ.trim();setNB({reg:c['รอตรวจ']||0});
+ $('rgch').innerHTML=RGL.map(f=>{const k=f=='ทั้งหมด'?Object.values(c).reduce((a,b)=>a+b,0):c[f]||0;return `<button data-f="${f}" class="${RGF==f&&!q?'on':''}">${RGN[f]||f}${f=='รอตรวจ'&&k?`<b>${k}</b>`:` (${k})`}</button>`}).join('');
+ $('rgch').querySelectorAll('button').forEach(b=>b.onclick=()=>{RGF=b.dataset.f;if(RGQ){RGQ='';$('rgq').value='';regLoad()}else regRender()});
+ const L=RGD.rows.filter(r=>q||RGF=='ทั้งหมด'||r.st==RGF);
+ el.innerHTML=L.length?`<div class="rgrid">${L.map(r=>`<div class="rq"><div class="top"><span class="id">${esc(r.model)}</span><span class="stb r${r.st=='รอตรวจ'?1:r.st=='ยกเลิก'?3:2}" style="flex:none">${RGN[r.st]||r.st}</span></div>
+  <div style="font:600 18px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;overflow-wrap:anywhere">${esc(r.fn)}</div>
+  <div>${esc(r.color)} · ซื้อ ${rgD(r.bd)}<br>${esc(r.shop)}</div><div style="overflow-wrap:anywhere"><b>${esc(r.name)}</b> · <a href="tel:${esc(r.tel)}">${esc(r.tel)}</a></div>
+  <div class="upd">${esc(r.id)} · ลงโดย${esc(r.src)} ${tfmt(r.t)}${r.wy?` · รับประกันถึง ${rgD(r.until)}`:' · ยังไม่กำหนดปีรับประกัน'}</div>${r.img?`<button class="btn o" data-rgp="${esc(r.id)}">ดูรูปเลขเฟรม</button>`:'<div class="upd">ไม่มีรูปเลขเฟรม</div>'}
+  <div class="acts">${r.st=='รอตรวจ'?`<button class="btn" data-rgs="${esc(r.id)}" data-st="ยืนยันแล้ว">ข้อมูลถูกต้อง</button>`:''}<button class="btn o" data-rge="${esc(r.id)}">แก้ไข</button>${r.st=='ยกเลิก'?`<button class="btn o" data-rgs="${esc(r.id)}" data-st="รอตรวจ">เปิดใช้อีกครั้ง</button>${['all','admin'].includes(ME.role)?`<button class="btn red" data-rgd="${esc(r.id)}">ลบข้อมูลถาวร</button>`:''}`:`<button class="btn red" data-rgs="${esc(r.id)}" data-st="ยกเลิก">ยกเลิก</button>`}</div>
+  ${r.log.length>1?`<details class="hist"><summary>ประวัติ ${r.log.length} ครั้ง</summary><ol>${r.log.map(e=>`<li>${esc(e.a)} โดย <b>${esc(e.by)}</b> ${tfmt(e.t)}</li>`).join('')}</ol></details>`:''}</div>`).join('')}</div>${RGD.rows.length>=300?'<p class="upd">แสดง 300 รายการล่าสุด ค้นหาเพื่อดูรายการเก่ากว่านี้</p>':''}`:`<div class="empty">${q?'ไม่พบรถที่ค้นหา':RGF=='รอตรวจ'?'ไม่มีรายการรอตรวจ':'ยังไม่มีรายการ'}</div>`;
+ el.querySelectorAll('[data-rgs]').forEach(b=>b.onclick=()=>regSet(b));el.querySelectorAll('[data-rge]').forEach(b=>b.onclick=()=>regForm(RGD.rows.find(r=>r.id==b.dataset.rge)));
+ el.querySelectorAll('[data-rgd]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rgd;if(!confirm('ลบ '+id+' ถาวร ทั้งข้อมูลลูกค้าและรูป กู้คืนไม่ได้ ลบเลยไหม?'))return;b.disabled=true;try{const r=await rgApi({op:'del',id});if(!r.ok)throw r;toast('ลบ '+id+' แล้ว');regLoad()}catch(e){toast(e&&e.msg||'ลบไม่สำเร็จ ลองใหม่',{err:1});b.disabled=false}});
+ el.querySelectorAll('[data-rgp]').forEach(b=>b.onclick=async()=>{const r=RGD.rows.find(x=>x.id==b.dataset.rgp);b.disabled=true;b.textContent='กำลังโหลดรูป…';try{const f=await rgApi({op:'photo',id:r.id},1);if(!(f instanceof Blob))throw 0;const u=URL.createObjectURL(f),e=document.createElement('div');e.className='sheet zoom';e.innerHTML=`<div class="zb"><img src="${u}" alt="รูปเลขเฟรม"><p style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em">${esc(r.fn)}<small>${esc(r.model)}</small></p><button class="btn o" style="margin-top:10px;width:100%">ปิด</button></div>`;document.body.appendChild(e);e.onclick=()=>{e.remove();URL.revokeObjectURL(u)}}catch(_){toast('โหลดรูปไม่สำเร็จ ลองใหม่',{err:1})}b.disabled=false;b.textContent='ดูรูปเลขเฟรม'})}
+async function regSet(b){const st=b.dataset.st,id=b.dataset.rgs;let note='';if(st=='ยกเลิก'){note=prompt('ยกเลิก '+id+' เพราะอะไร (ลูกค้าจะเปิดทะเบียนนี้ไม่ได้ และเลขเฟรมจะลงใหม่ได้)','');if(note===null)return}
+ b.disabled=true;try{const r=await rgApi({op:'set',id,st,note});if(!r.ok)throw r;toast(id+' → '+(RGN[st]||st));regLoad()}catch(e){toast(e&&e.msg||'บันทึกไม่สำเร็จ ลองใหม่',{err:1});b.disabled=false}}
+async function regForm(r){const J=u=>fetch(u).then(x=>x.json()).catch(()=>[]);if(!RGP||!RGP.length)[RGP,RGS]=await Promise.all([J('/shop.json'),J('/warranty-shops.json')]);const V=k=>esc(r?r[k]||'':'');
+ const el=svSheet(`<div class="svdh"><h3>${r?'แก้ไข '+esc(r.id):'ลงทะเบียนให้ลูกค้า'}</h3><button class="btn o" data-x>ปิด</button></div><div class="svf">
+ <label class="w">เลขเฟรม<input class="svin" data-k="fn" value="${V('fn')}" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" style="text-transform:uppercase"></label>
+ <label>รุ่น<input class="svin" data-k="model" value="${V('model')}" list="rgml" autocomplete="off" placeholder="พิมพ์เพื่อค้นหา"></label><label>สี<input class="svin" data-k="color" value="${V('color')}" list="rgcl" autocomplete="off"></label>
+ <label>วันที่ซื้อ<input class="svin" type="date" data-k="bd" value="${r?V('bd'):new Date(Date.now()+7*36e5).toISOString().slice(0,10)}"></label><label>ร้านที่ซื้อ<input class="svin" data-k="shop" value="${V('shop')}" list="rgsl" autocomplete="off"></label>
+ <label>ชื่อและนามสกุลลูกค้า<input class="svin" data-k="name" value="${V('name')}" autocomplete="off"></label><label>เบอร์โทร<input class="svin" type="tel" data-k="tel" value="${V('tel')}" autocomplete="off"></label>
+ ${r?'':`<label class="w">รูปเลขเฟรม (ถ้ามี)<input type="file" accept="image/*" id="rgf"></label><label class="w" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="rgok" style="width:22px;height:22px;flex:none"><span>ลูกค้ายินยอมให้เก็บข้อมูลเพื่อการรับประกันแล้ว</span></label>`}</div>
+ <datalist id="rgml">${RGP.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist><datalist id="rgcl"></datalist><datalist id="rgsl">${RGS.flatMap(g=>g[1]).map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+ <div class="err" id="rger" role="alert"></div><div class="acts"><button class="btn" id="rggo">${r?'บันทึก':'ลงทะเบียน'}</button></div>`);
+ const q=s=>el.querySelector(s),I=k=>q(`[data-k="${k}"]`),P=()=>RGP.find(p=>p.name==I('model').value.trim()),cl=()=>{const p=P();q('#rgcl').innerHTML=p?p.v.map(v=>`<option value="${esc(v[0])}">`).join(''):''};cl();I('model').oninput=cl;
+ q('#rggo').onclick=async e=>{const b=e.target,o={op:r?'edit':'add'};if(r)o.id=r.id;el.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());o.pid=(P()||{}).id||null;q('#rger').textContent='';b.disabled=true;b.textContent='กำลังบันทึก…';
+  try{if(!r){o.ok=q('#rgok').checked;const f=q('#rgf').files[0];if(f)o.img='data:image/jpeg;base64,'+String(await phResize(f)).replace(/^data:[^,]*,/,'')}
+   const x=await rgApi(o);if(x.ok){el.remove();if(!r){RGF='ยืนยันแล้ว';toast('ลงทะเบียน '+x.reg.id+' แล้ว',{act:'คัดลอกลิงก์ให้ลูกค้า',fn:()=>navigator.clipboard.writeText('https://order.navabike.com/warranty#k='+x.reg.k)})}else toast('บันทึกแล้ว');regLoad();return}
+   if(q('#rger'))q('#rger').textContent=x.E?Object.values(x.E).join(' · '):x.msg||'บันทึกไม่สำเร็จ ลองใหม่'}catch(_){q('#rger').textContent='เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'}b.disabled=false;b.textContent=r?'บันทึก':'ลงทะเบียน'}}
+async function regCsv(b){const t=b.textContent;b.disabled=true;b.textContent='กำลังเตรียมไฟล์…';try{const r=await rgApi({op:'list',all:1});if(!r.ok)throw 0;const c=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const T=[['เลขที่','สถานะ','เลขเฟรม','รุ่น','สี','วันที่ซื้อ','ร้านที่ซื้อ','ชื่อลูกค้า','เบอร์โทร','รับประกันถึง','ลงโดย','วันที่ลงทะเบียน']].concat(r.rows.map(x=>[x.id,RGN[x.st]||x.st,x.fn,x.model,x.color,x.bd,x.shop,x.name,x.tel,x.until,x.src,new Date(x.t+7*36e5).toISOString().slice(0,16).replace('T',' ')])).map(a=>a.map((v,i)=>i==8&&v&&v!='เบอร์โทร'?'="'+String(v).replace(/\D/g,'')+'"':c(v)).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+T],{type:'text/csv;charset=utf-8'}));a.download='ทะเบียนรถ '+new Date(Date.now()+7*36e5).toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()}catch(_){toast('ดาวน์โหลดไม่สำเร็จ ลองใหม่',{err:1})}b.disabled=false;b.textContent=t}
 
 // ---------- กระดิ่งแจ้งเตือน (20 ธ.ค. 2569) ----------
 // รวม: ออเดอร์ใหม่ · ร้านแจ้งโอน · ตะกร้าค้าง · ร้านกดรอของเข้า (เฉพาะเมนูที่ผู้ใช้มีสิทธิ์) · ดึงทุก 1 นาที (รอของเข้าทุก 5 นาที · ตะกร้าค้างทุก 10 นาที)
