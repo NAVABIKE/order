@@ -410,14 +410,16 @@ function qtyBox(k,always){const [id,i]=k.split(':').map(Number),p=P.find(x=>x.id
  if(!n&&!always)return `<div class="qx" ${at}><button class="addb" data-k="${k}" data-d="1" aria-label="เพิ่ม ${p.name} ${lab}">+ เพิ่ม</button></div>`;
  return `<div class="qty${n?' has':''}" ${at}><button data-k="${k}" data-d="-1" ${n<=0?'disabled':''} aria-label="ลด">−</button><input data-k="${k}" inputmode="numeric" value="${n}" aria-label="จำนวน ${p.name} ${lab}"><button data-k="${k}" data-d="1" ${n>=st?'disabled':''} aria-label="เพิ่ม">+</button></div>`}
 const BORD=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','BICECO','G-PRO ONE','ONEGOO','KENDA','ยางนอก','Litepro'];
-function brandsNow(){return [...new Set(P.map(p=>p.brand))].filter(b=>DEALER||(b!='KENDA'&&b!='ยางนอก')).sort((a,b)=>{const i=BORD.indexOf(a),j=BORD.indexOf(b);return (i<0?99:i)-(j<0?99:j)})}
+// ลูกค้าปลีก: ยางใน KENDA ไม่ขาย · ยางนอกเห็นเฉพาะตัวที่ใส่ราคาปลีกแล้ว (25 ธ.ค. 2569)
+const visP=p=>!!DEALER||(p.brand!='KENDA'&&(p.brand!='ยางนอก'||p.retail>0));
+function brandsNow(){return [...new Set(P.filter(visP).map(p=>p.brand))].sort((a,b)=>{const i=BORD.indexOf(a),j=BORD.indexOf(b);return (i<0?99:i)-(j<0?99:j)})}
 const qWords=()=>$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 const hitP=(p,W)=>{const t=(p.name+' '+(p.sub||'')+' '+p.brand+' '+p.cat+' '+p.v.map(v=>v[0]).join(' ')).toLowerCase();return W.every(w=>t.includes(w))};
 const inS=p=>p.v.some((v,i)=>v[1]>0||cart[p.id+':'+i]);
 function tabsUI(){const brands=brandsNow(),L=lines(),cnt=bs=>L.filter(x=>bs.includes(x.p.brand)).reduce((a,x)=>a+x.n,0),grp=b=>BIKE.includes(b)?0:1,cg=grp(curBrand),S=qWords().length>0;
   $('gtabs').innerHTML=[['🚲 จักรยาน',0],['🔧 อะไหล่ & อุปกรณ์',1]].map(([t,g])=>{const n=cnt(brands.filter(b=>grp(b)==g));return `<button class="${g==cg&&!S?'on':''}" data-g="${g}">${t}${n?`<span class="bn">${n}</span>`:''}</button>`}).join('');
   const WIDE=matchMedia('(min-width:1000px)').matches;$('btabs').innerHTML=brands.filter(b=>WIDE||grp(b)==cg).map(b=>{const n=cnt([b]);return `<button class="${b==curBrand&&!S?'on':''}" data-b="${b}">${b=='KENDA'?'ยางใน KENDA':WIDE?b.replace(/^จักรยาน (.+)$/,'$1 (จักรยาน)').replace(/^อุปกรณ์ (.+)$/,'$1 (อุปกรณ์)'):b.replace(/^(จักรยาน|อุปกรณ์) /,'')}${n?`<span class="bn">${n}</span>`:''}</button>`}).join('');
-  const cats=[...new Set(P.filter(p=>p.brand==curBrand).map(p=>p.cat))];
+  const cats=[...new Set(P.filter(p=>p.brand==curBrand&&visP(p)).map(p=>p.cat))];
   $('tabs').innerHTML=cats.length>1?['ทั้งหมด',...cats].map(c=>`<button class="${c==curCat&&!S?'on':''}" data-c="${c}">${c}</button>`).join(''):'';
   $('stick').classList.toggle('srch',S);if(tabsUI.b!==curBrand){tabsUI.b=curBrand;const o=$('btabs').querySelector('.on'),B=$('btabs');if(o&&B.scrollWidth>B.clientWidth)B.scrollLeft=o.offsetLeft-B.offsetLeft-(B.clientWidth-o.offsetWidth)/2}$('only').setAttribute('aria-pressed',ONLY)}
 function kprog(){const n=lines().filter(x=>x.p.brand=='KENDA').reduce((a,x)=>a+x.n,0);return `<div class="kprog ${n>=50?'full':''}">${n>=50?`✅ เลือกแล้ว ${n} เส้น · ครบ 50 เส้น ส่งฟรี`:`🛒 เลือกแล้ว ${n} เส้น · อีก ${50-n} เส้นส่งฟรี`}</div>`}
@@ -427,7 +429,7 @@ const OPENV=new Set();
 function cardHTML(p){const gi=curIdx(p),gs=gal(p);
   const hi=DEALER&&window.ssHist?ssHist(p.id):'',big=p.v.length>6&&!OPENV.has(p.id),hid=big?p.v.filter((v,i)=>v[1]<=0&&!cart[key(p,i)]).length:0;
   return `<div class="card${BIKE.includes(p.brand)?' bike':''}${inS(p)?'':' out'}">${p.img?`<div class="pic" data-view="${p.id}"><img src="${gs[gi]||p.img}" alt="${p.name}" loading="lazy">${p.ng>1?`<span class="cnt">${p.ng} รูป</span>`:''}</div>`:`<div class="noimg">ยังไม่มีรูป</div>`}<div class="body">
-      <div class="name">${p.name}</div><div class="desc">${p.sub}</div>${p.desc?`<button class="more" data-desc="${p.id}">📄 ดูรายละเอียด</button>`:''}<div class="pbx" data-pb="${p.id}">${promoBox(p)}</div>
+      <div class="name">${p.name}</div><div class="desc">${subT(p)}</div>${p.desc?`<button class="more" data-desc="${p.id}">📄 ดูรายละเอียด</button>`:''}<div class="pbx" data-pb="${p.id}">${promoBox(p)}</div>
       ${priceBox(p)}${DEALER?`<div class="hist" data-hist="${p.id}">${hi}</div>`:''}`+p.v.map(([lab,st],i)=>{const k=key(p,i),out=st<=0;if((ONLY||hid>2)&&out&&!cart[k])return'';
         const hasI=p.vimg[i]!=null&&(p.vimg[i]==0||G[p.id]);const vpr=p.vp?(p.vp[i]?`<span class="vpr">${fmt(p.vp[i])}</span>`:'<span class="vpr ask2">สอบถามราคา</span>'):'';
         return `<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" loading="lazy" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}<span class="ln">${lab}${vpr}<span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span></span></div>${qtyBox(k)}</div>`}).join('')+(hid>2&&!ONLY?`<button class="vmore" type="button" data-vm="${p.id}">ดูแบบที่หมดอีก ${hid} แบบ</button>`:'')+'</div></div>'}
@@ -435,8 +437,9 @@ const NOSINK=['G-PRO ONE','KENDA'];
 const sink=(b,L)=>NOSINK.includes(b)?L:[...L.filter(inS),...L.filter(p=>!inS(p))];
 function secHTML(b,c,items){if(!items.length)return'';const o=items.filter(p=>!inS(p)).length,n=items.length;return `<h2 class="cat">${c}${b=='KENDA'?'':`<small>${n-o?`มีของ ${n-o} รายการ`:''}${o?`${n-o?' ':''}หมด ${o}`:''}</small>`}</h2>`+(b=='KENDA'?tubesHTML(items):DEALER?`<div class="grid">${sink(b,items).map(cardHTML).join('')}</div>`:`<div class="tiles">${sink(b,items).map(tileHTML).join('')}</div>`)}
 // ลูกค้าปลีก: การ์ดรูปใหญ่ กดแล้วเลือกสี/จำนวนในหน้าต่าง
+const subT=p=>!DEALER&&/^TIRE-/.test(p.sub||'')?'':p.sub||'';   // รหัส Express ไม่ต้องโชว์ลูกค้าปลีก
 function tileHTML(p){const st=p.v.filter(v=>v[1]>0).length,q=p.v.reduce((a,_,i)=>a+(cart[p.id+':'+i]||0),0),one=p.v.length<2,t=st?(one?stTxt(p,p.v[0][1]):`มีของ ${st} จาก ${p.v.length} ${BIKE.includes(p.brand)?'สี':'แบบ'}`):'หมดชั่วคราว';
- return `<button class="tile${st?'':' out'}" type="button" data-tile="${p.id}"><span class="tp">${p.img?`<img src="${gal(p)[curIdx(p)]||p.img}" alt="" loading="lazy">`:'<span class="tn">ยังไม่มีรูป</span>'}</span><span class="nm">${p.name}</span><span class="pr">${p.retail?fmt(p.retail):'สอบถามราคา'}</span><span class="sb">${p.sub||''}</span><span class="tx ${st?(t=='เหลือน้อย'?'low':''):'out'}">${t}</span>${q?`<span class="inb">ในตะกร้า ${q}</span>`:''}</button>`}
+ return `<button class="tile${st?'':' out'}" type="button" data-tile="${p.id}"><span class="tp">${p.img?`<img src="${gal(p)[curIdx(p)]||p.img}" alt="" loading="lazy">`:'<span class="tn">ยังไม่มีรูป</span>'}</span><span class="nm">${p.name}</span><span class="pr">${p.retail?fmt(p.retail):'สอบถามราคา'}</span><span class="sb">${subT(p)}</span><span class="tx ${st?(t=='เหลือน้อย'?'low':''):'out'}">${t}</span>${q?`<span class="inb">ในตะกร้า ${q}</span>`:''}</button>`}
 let PDI=null;
 function pdDraw(){const p=P.find(x=>x.id==PDI);if(!p)return;const y=$('pdx').scrollTop;$('pdx').innerHTML=`<h2 class="mh">${p.brand}<button class="mx" type="button" aria-label="ปิด">✕ ปิด</button></h2>`+cardHTML(p);$('pdx').scrollTop=y}
 function pdOpen(id){PDI=id;pdDraw();$('pdx').scrollTop=0;$('pd').classList.add('on')}
@@ -451,9 +454,9 @@ function homeStrip(){const e=$('hs');if(!e)return;if(!DEALER||qWords().length){e
 async function brief(){BRF=null;homeStrip();if(!DEALER||!window.ssBrief)return;const k=DEALER.ck;try{const b=await ssBrief();if(DEALER&&DEALER.ck==k){BRF=b;homeStrip();document.querySelectorAll('[data-hist]').forEach(e=>e.innerHTML=ssHist(+e.dataset.hist))}}catch(_){}}
 
 function render(){setTimeout(logBrand,0);tabsUI();const W=qWords();let h='';
-  if(W.length){let n=0;for(const b of brandsNow()){const it=P.filter(p=>p.brand==b&&(!ONLY||inS(p))&&hitP(p,W));n+=it.length;h+=secHTML(b,b=='KENDA'?'ยางใน KENDA':b,it)}
+  if(W.length){let n=0;for(const b of brandsNow()){const it=P.filter(p=>p.brand==b&&visP(p)&&(!ONLY||inS(p))&&hitP(p,W));n+=it.length;h+=secHTML(b,b=='KENDA'?'ยางใน KENDA':b,it)}
     h=`<div class="found">${n?`พบ ${n} รายการ จากทุกแบรนด์`:`ไม่พบ "${$('q').value.trim().replace(/[&<>]/g,'')}" ลองพิมพ์คำสั้นลง${ONLY?' หรือปิดปุ่ม "มีของ"':''}`}<button id="qx">ล้างคำค้น</button></div>`+h}
-  else{const BP=P.filter(p=>p.brand==curBrand);
+  else{const BP=P.filter(p=>p.brand==curBrand&&visP(p));
     if(curBrand=='KENDA'){const ban=BP.find(p=>p.img);
       h+=`<div class="kban">${ban?`<img src="${ban.img}" alt="">`:''}<div><b>ยางใน KENDA กล่องแดง</b><br>ราคาส่งต่อเส้น · สั่งรวม 50 เส้น คละไซส์ ส่งฟรี<br><small>A/V = จุ๊บใหญ่ · F/V = จุ๊บเล็ก · 48L/60L/80L = ความยาวจุ๊บ</small></div></div>`+kprog()}
     for(const c of new Set(BP.map(p=>p.cat)))if(curCat=='ทั้งหมด'||c==curCat)h+=secHTML(curBrand,c,BP.filter(p=>p.cat==c&&(!ONLY||inS(p))))}
