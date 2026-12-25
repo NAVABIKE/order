@@ -197,6 +197,10 @@ td.n{text-align:right;white-space:nowrap}.up{color:var(--green);font-weight:600}
 .pdr{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:#fff}
 .pdr:hover{border-color:var(--navy)}.pdr img,.pdr .ni{width:56px;height:56px;object-fit:contain;border-radius:8px;background:#f3f5f9;flex:0 0 56px}
 .pdr .t{flex:1;min-width:0}.pdr .t b{display:block;font-size:14px}.pdr .t small{color:#6b7587;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdh{margin:10px 0 2px;font-size:16px;color:var(--navy)}
+.pdp{flex:none;width:112px;text-align:right}.pdp small{color:#6b7587;font-size:12px;display:block}.pdp input{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:inherit;font-size:16px;text-align:right}.pdp.chg input{border-color:#d08700;background:#fff9e8}
+.pdbar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--navy);border-radius:14px;padding:10px 12px;margin-top:12px;box-shadow:0 6px 20px rgba(15,30,60,.16)}.pdbar[hidden],.pdbar [hidden]{display:none}@media(max-width:999px){.pdbar{bottom:calc(var(--dock,72px) + 10px)}}.pdbar span{flex:1;font-size:15px}
+@media(max-width:600px){.pdr .t small{white-space:normal}.pdr .t b{overflow-wrap:anywhere}.pdp{width:96px}}
 .pdr .ed{font-size:12px;background:#fff4d6;color:#8a5a00;border-radius:8px;padding:2px 6px;margin-left:4px}
 .pde{display:flex;flex-direction:column;gap:12px}.pde label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--navy)}
 .pde input,.pde textarea{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-weight:400;color:#1b2333}
@@ -631,7 +635,8 @@ async function svstView(){const [a,b]=svWeek(SVW),D=t=>{const d=new Date(t+7*36e
  ${S.filter(m=>m.jobs.length).map(m=>`<h3 class="svn3">คุณ${esc(m.n)}</h3>${m.jobs.map(({j,t,ok})=>`<div class="ln"><span class="nm">${esc(j.bike)}<code>${esc(j.id)} · ${esc(j.type)} · ${ok?'เสร็จแล้ว':esc(j.mech!=m.n?'คุณ'+j.mech+' รับช่วงต่อ':j.st)}</code></span><span class="q">${svDur(t)}</span></div>`).join('')}`).join('')}`}
 // ---------- 🛠️ แก้ไขสินค้า (22 ธ.ค. 2569) ----------
 // ค่าที่แก้เก็บที่ Apps Script แท็บ "แก้ไขสินค้า" (ทับ all.json + codemap.json) · หน้าเว็บใช้ ?a=prod · สต๊อกใช้รหัสที่แก้ในรอบซิงก์ถัดไป
-let PDO=null,PDCM=null,PDST=null,PDB='',PDQ='',PDID=null,PDE=null,PDCK={};
+let PDO=null,PDCM=null,PDST=null,PDB='',PDQ='',PDID=null,PDE=null,PDCK={},PDN=false,PDP={};   // PDN = ดูเฉพาะที่ยังไม่มีราคาปลีก · PDP = ราคาที่กรอกแล้วยังไม่บันทึก {id: ค่า}
+const pdNoR=p=>p.brand!='KENDA'&&!(Number(pdV(p,'retail'))>0);
 function cmMerge(cm,A){cm.m=cm.m||{};cm.w=cm.w||{};for(const id in A||{}){const o=A[id];if(o.codes)for(const j in o.codes){const cs=o.codes[j]||[];if(cs.length)cm.m[id+':'+j]=cs;else delete cm.m[id+':'+j]}if(o.w)for(const c in o.w)cm.w[c]=o.w[c]}return cm}
 async function prodView(){$('wrap').innerHTML='<div class="empty">กำลังโหลดสินค้า…</div>';
  try{if(!PHP)PHP=await (await fetch('all.json?t='+Date.now())).json();
@@ -642,14 +647,33 @@ async function prodView(){$('wrap').innerHTML='<div class="empty">กำลั�
 const pdV=(p,f)=>{const o=PDO[p.id]||{};return o[f]!==undefined&&o[f]!==null?o[f]:p[f]};
 function pdImg(p,j){const u=PHL[p.id+':'+(j==null?'m':j)];if(u)return u.url;if(j==null)return p.img||'';const x=(p.vimg||[])[j];if(x===0)return p.img||'';if(x==null)return '';return PHG&&PHG[p.id]?PHG[p.id][x-1]||'':''}
 function pdList(){PDID=null;const brands=[...new Set(PHP.map(p=>p.brand))];
- let L=PHP;if(PDB)L=L.filter(p=>p.brand==PDB);if(PDQ){const q=PDQ.toLowerCase();L=L.filter(p=>(pdV(p,'name')+' '+pdV(p,'sub')+' '+(p.v||[]).map((v,j)=>v[0]+' '+(PDCM.m[p.id+':'+j]||[]).join(' ')).join(' ')).toLowerCase().includes(q))}
+ const NR=PHP.filter(pdNoR).length;let L=PHP;if(PDN)L=L.filter(p=>pdNoR(p)||p.id in PDP);if(PDB)L=L.filter(p=>p.brand==PDB);if(PDQ){const q=PDQ.toLowerCase();L=L.filter(p=>(pdV(p,'name')+' '+pdV(p,'sub')+' '+(p.v||[]).map((v,j)=>v[0]+' '+(PDCM.m[p.id+':'+j]||[]).join(' ')).join(' ')).toLowerCase().includes(q))}
+ const LA=L.filter(pdNoR),LB=L.filter(p=>!pdNoR(p)),HD=LA.length&&LB.length;L=[...LA,...LB];   // ยังไม่มีราคาปลีก = ขึ้นบนสุดเสมอ
  $('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">🛠️ แก้ไขสินค้า</b><span class="upd">ชื่อ · สเปก · รายละเอียด · ราคาปลีก · รหัส Express · รูป</span></div>
  <div class="phbar"><select id="pdb"><option value="">ทุกแบรนด์ (${PHP.length})</option>${brands.map(b=>`<option ${b==PDB?'selected':''}>${esc(b)}</option>`).join('')}</select><input id="pdq" placeholder="ค้นหาชื่อ / สี / รหัส Express" value="${esc(PDQ)}" style="flex:1;min-width:180px"></div>
- <div class="pdl">${L.map(p=>{const vs=p.v||[],nc=vs.filter((v,j)=>(PDCM.m[p.id+':'+j]||[]).length).length,img=pdImg(p);
-  return `<div class="pdr" data-pid="${p.id}">${img?`<img src="${img}" alt="" loading="lazy">`:'<div class="ni"></div>'}<div class="t"><b>${esc(pdV(p,'name'))}${PDO[p.id]?'<span class="ed">แก้แล้ว</span>':''}</b><small>${esc(p.brand)} · #${p.id} · ${vs.length} สี/แบบ · ผูกรหัส ${nc}/${vs.length}${pdV(p,'retail')?' · ฿'+Number(pdV(p,'retail')).toLocaleString():''}</small></div><span style="color:var(--navy)">›</span></div>`}).join('')||'<div class="empty">ไม่พบสินค้า</div>'}</div>`;
+ <div class="chips" style="margin-top:8px"><button data-pdn="" class="${PDN?'':'on'}">สินค้าทั้งหมด</button><button data-pdn="1" class="${PDN?'on':''}">ยังไม่มีราคาปลีก${NR?`<b>${NR}</b>`:''}</button></div>
+ <p class="upd" style="margin:0 0 10px">ใส่ราคาปลีกได้หลายตัว แล้วกดบันทึกครั้งเดียว ยางใน KENDA ไม่นับ เพราะขายเฉพาะร้านค้า</p>
+ <div class="pdl">${L.map((p,ix)=>{const vs=p.v||[],nc=vs.filter((v,j)=>(PDCM.m[p.id+':'+j]||[]).length).length,img=pdImg(p);
+  return `${HD&&(ix==0||ix==LA.length)?`<h3 class="pdh">${ix?`มีราคาปลีกแล้ว ${LB.length} รายการ`:`ยังไม่มีราคาปลีก ${LA.length} รายการ`}</h3>`:""}<div class="pdr" data-pid="${p.id}">${img?`<img src="${img}" alt="" loading="lazy">`:'<div class="ni"></div>'}<div class="t"><b>${esc(pdV(p,'name'))}${PDO[p.id]?'<span class="ed">แก้แล้ว</span>':''}</b><small>${esc(p.brand)} · #${p.id} · ${vs.length} สี/แบบ · ผูกรหัส ${nc}/${vs.length}</small></div><label class="pdp${p.id in PDP?' chg':''}"><small>ราคาปลีก</small><input data-pp="${p.id}" type="number" inputmode="numeric" min="0" placeholder="${p.brand=='KENDA'?'–':'ยังไม่มี'}" value="${esc(p.id in PDP?PDP[p.id]:pdV(p,'retail')||'')}" aria-label="ราคาปลีก ${esc(pdV(p,'name'))}"></label></div>`}).join('')||`<div class="empty">${PDN&&!PDQ&&!PDB?'ทุกสินค้ามีราคาปลีกแล้ว':'ไม่พบสินค้า'}</div>`}</div>
+ <div class="pdbar" id="pdbar" hidden><span id="pdbt"></span><button class="btn o" id="pdbx">ยกเลิก</button><button class="btn" id="pdbs">บันทึกราคา</button></div>`;
+ pdBar();$('pdbx').onclick=()=>{PDP={};pdList()};$('pdbs').onclick=pdSaveP;
+ document.querySelectorAll('[data-pdn]').forEach(b=>b.onclick=()=>{PDN=!!b.dataset.pdn;pdList()});
+ document.querySelectorAll('.pdp').forEach(l=>l.onclick=e=>e.stopPropagation());
+ document.querySelectorAll('[data-pp]').forEach(i=>{const p=PHP.find(x=>x.id==i.dataset.pp);
+  i.oninput=()=>{const v=i.value.trim(),cur=String(pdV(p,'retail')||'');if(v===cur)delete PDP[p.id];else PDP[p.id]=v;i.parentNode.classList.toggle('chg',p.id in PDP);pdBar()};
+  i.onwheel=()=>i.blur();i.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();const A=[...document.querySelectorAll('[data-pp]')],n=A[A.indexOf(i)+1];n?n.focus():i.blur()}}});
  $('pdb').onchange=e=>{PDB=e.target.value;pdList()};
  $('pdq').oninput=e=>{PDQ=e.target.value;clearTimeout(pdList.t);pdList.t=setTimeout(()=>{pdList();const q=$('pdq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},350)};
  document.querySelectorAll('.pdr').forEach(r=>r.onclick=()=>{PDE=null;PDCK={};pdEdit(+r.dataset.pid)})}
+function pdBar(t){const n=Object.keys(PDP).length,b=$('pdbar');if(!b)return;b.hidden=!n&&!t;$('pdbt').textContent=t||`แก้ราคาแล้ว ${n} รายการ ยังไม่บันทึก`;$('pdbx').hidden=$('pdbs').hidden=!n}
+// บันทึกราคาปลีกหลายสินค้าในครั้งเดียว (ใช้ op pedsave เดิม ทีละสินค้า)
+async function pdSaveP(){const ids=Object.keys(PDP);for(const id of ids){const v=PDP[id];if(v!==''&&!(Number(v)>0&&Number(v)<=1000000)){alert('ราคาไม่ถูกต้อง: '+pdV(PHP.find(p=>p.id==id),'name'));return}}
+ const low=ids.filter(id=>PDP[id]!==''&&Number(PDP[id])<10);if(low.length&&!confirm('มีราคาที่ต่ำกว่า 10 บาท '+low.length+' รายการ บันทึกเลยไหม?'))return;
+ $('pdbs').disabled=$('pdbx').disabled=true;let ok=0,bad=[];
+ for(const id of ids){const p=PHP.find(x=>x.id==id),v=PDP[id]===''?'':Math.round(Number(PDP[id]));$('pdbt')&&($('pdbt').textContent=`กำลังบันทึก ${ok+bad.length+1}/${ids.length}…`);
+  try{const r=await api({op:'pedsave',id:+id,pname:pdV(p,'name'),set:{retail:v===''||String(v)===String(p.retail??'')?null:v}});if(!r||!r.ok){if(r&&r.err=='auth')return authFail();if(!(r&&r.msg=='ไม่มีอะไรเปลี่ยน'))throw new Error(r&&r.msg||'')}if(r.prod)PDO[id]=r.prod;delete PDP[id];ok++}
+  catch(e){bad.push(pdV(p,'name'))}}
+ if(!$('pdbar'))return;pdList();pdBar(bad.length?`บันทึกแล้ว ${ok} รายการ ไม่สำเร็จ ${bad.length}: ${bad.slice(0,3).join(', ')} กดบันทึกอีกครั้ง`:`บันทึกแล้ว ${ok} รายการ ขึ้นหน้าเว็บภายในไม่กี่นาที`)}
 function pdEdit(id){const p=PHP.find(x=>x.id==id);if(!p)return pdList();PDID=id;window.scrollTo(0,0);
  if(!PDE)PDE={name:pdV(p,'name'),sub:pdV(p,'sub')||'',desc:pdV(p,'desc')||'',retail:pdV(p,'retail')??'',codes:Object.fromEntries((p.v||[]).map((v,j)=>[j,[...(PDCM.m[id+':'+j]||[])]]))};
  const vs=p.v||[],multi=vs.length>1;
