@@ -268,7 +268,7 @@ function drawDetail(p){const s=SELC[p.id],n=stk(p,s),inCart=CART.filter(c=>c.id=
  const o=spec(p),SP=[['ขนาดล้อ',o.w2||o.w],['เกียร์',o.g],['น้ำหนัก',o.k],['เบรก',o.b],['รับน้ำหนักผู้ขี่',o.l],['รับประกันเฟรม',p.wr||(p.brand?'':'10 ปี ตามเงื่อนไข')]].filter(x=>x[1]);
  $('dBody').innerHTML=`<div class="dl"><div class="gal" id="gal">${imgs.map((u,i)=>`<img src="${u}" alt="${esc(p.name)}" ${i?'loading="lazy"':''} width="960" height="840">`).join('')}</div><div class="dots" id="dots">${imgs.length>1?imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):''}</div></div>
   <div class="dr"><h2 class="dn">${esc(nm(p))}</h2><div class="ds">${esc(String(p.sub||'').replace(/ · /g,', '))}</div><div class="dp">${baht(p.retail)}</div>
-  <div class="lab">สี <b>${esc(p.v[s][0])}</b><span class="st" style="color:var(--${stc=='no'?'mut':stc=='lw'?'low':'ok'})">${st}</span></div>${n&&cityN(p,s,1)?'<p class="note" style="margin:4px 0 0">คันนี้อยู่ที่หน้าร้าน City Bike พระราม 2</p>':''}
+  <div class="lab">สี <b>${esc(p.v[s][0])}</b><span class="st" style="color:var(--${stc=='no'?'mut':stc=='lw'?'low':'ok'})">${st}</span></div>
   <div class="cols">${p.v.map((v,i)=>{const [t,c]=stTxt(stk(p,i));return `<button class="cb ${i==s?'on':''} ${c=='no'?'off':''}" type="button" data-ci="${i}" aria-pressed="${i==s}"><span><img src="${imgOf(p,i)}" alt="" loading="lazy"></span>${esc(v[0])}<small class="${c}">${t}</small></button>`}).join('')}</div>
   <dl class="sp" style="margin-bottom:0">${SP.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
   ${p.desc?`<p class="note" style="white-space:pre-line;color:var(--body)">${esc(p.desc)}</p>`:''}
@@ -398,7 +398,7 @@ async function openMy(swap){if(swap===1){$('shM').classList.add('on');$('shM').s
  b.innerHTML=L.map(o=>{const s=OST[o.st]||[o.st,1];const tot=(Number(o.sum)||0)+(Number(o.ship)||0);
   return `<div class="mo"><div class="h"><span>${esc(o.id)}</span><span>${fmt(tot)}</span></div><div class="s">${o.t?new Date(o.t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):''} · ${esc(s[0])}</div>
    <div class="trk ${s[1]<0?'cx':''}">${[1,2,3].map(k=>`<i class="${s[1]>=k?'on':''}"></i>`).join('')}</div><div class="it">${esc(o.items||'')}</div>${o.st=='ใหม่'&&Number(o.ship)>0?`<p style="margin:12px 0 0"><button type="button" class="btn gh" data-payo="${esc(o.id)}" data-t="${tot}">ดู QR ชำระเงิน / ส่งเข้า LINE</button></p><p class="note">ถ้าโอนแล้ว ไม่ต้องโอนซ้ำ</p>`:''}</div>`}).join('')+'<p class="note">ออเดอร์จะแสดงเฉพาะในเครื่องที่ใช้สั่ง</p>';
- b.querySelectorAll('[data-payo]').forEach(x=>x.onclick=()=>{const id=x.dataset.payo,o=L.find(o=>o.id==id)||{},h=LS.get('navashop_orders',[]).find(o=>o.id==id)||{},d=document.createElement('div');x.parentNode.replaceWith(d);payBox(d,id,+x.dataset.t,h.tot==x.dataset.t&&h.txt?h.txt:[o.items,o.note].filter(Boolean).join('\n\n'))})}
+ b.querySelectorAll('[data-payo]').forEach(x=>x.onclick=()=>{const id=x.dataset.payo,o=L.find(o=>o.id==id)||{},h=LS.get('navashop_orders',[]).find(o=>o.id==id)||{},d=document.createElement('div');x.parentNode.replaceWith(d);payBox(d,id,+x.dataset.t,h.tot==x.dataset.t&&h.txt?h.txt:[o.items,(o.note||'').replace(/^🏬.*\n?/gm,'')].filter(Boolean).join('\n\n'))})}
 $('myb').onclick=()=>openMy();
 
 /* load */

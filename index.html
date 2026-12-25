@@ -342,7 +342,7 @@ function priceBox(p){
  if(!p.retail)return `<div class="price"><div class="w"><small>ราคาส่ง</small><b>${fmt(p.ws)}</b></div></div>`;
  return `<div class="price"><div class="r"><small>ราคาปลีก</small><b>${fmt(p.retail)}</b></div><div class="w"><small>ราคาส่ง</small><b>${fmt(p.ws)}</b></div></div>`}
 function gal(p){return [p.img,...(G[p.id]||[])].filter(Boolean)}
-function curIdx(p){const s=SEL[p.id];return (s!=null&&p.vimg[s]!=null&&(p.vimg[s]==0||G[p.id]))?p.vimg[s]:0}
+function curIdx(p){const s=chipP(p)?selV(p):SEL[p.id];return (s!=null&&p.vimg[s]!=null&&(p.vimg[s]==0||G[p.id]))?p.vimg[s]:0}
 const $=id=>document.getElementById(id), fmt=n=>'฿'+n.toLocaleString('en-US');
 function save0(){try{localStorage.setItem('nava_cart',LASTJ||'{}')}catch(_){}}
 function K(n){return DEALER?n+'_d_'+DEALER.shop:n}
@@ -426,13 +426,19 @@ function kprog(){const n=lines().filter(x=>x.p.brand=='KENDA').reduce((a,x)=>a+x
 function tubesHTML(items){return '<div class="ktab">'+items.map(p=>{const V=p.v.map(([lab,st],i)=>{const k=key(p,i),out=st<=0,pr=unitPrice(p,i);if(ONLY&&out&&!cart[k])return'';
    return `<div class="krow"><span class="kv">${lab}<span class="ks ${out?'out':''}">${out?'หมด':'เหลือ '+st}</span></span><span class="kp">${pr?fmt(pr):'สอบถาม'}</span>${qtyBox(k,true)}</div>`}).join('');return V?`<div class="ksize">${p.name.replace('ยางใน Kenda ','')}</div>${V}`:''}).join('')+'</div>'}
 const OPENV=new Set();
+// สินค้าที่แต่ละสีมีรูปของตัวเอง: เรียงสีเป็นช่องรูปแนวนอน แตะสี = เปลี่ยนรูปใหญ่ + ใช้ปุ่ม − จำนวน + ชุดเดียว (ผู้ใช้สั่ง 25 ธ.ค. 2569 การ์ดยาวเกิน) · ไม่บอกลูกค้าว่าของอยู่หน้าร้าน ดูได้ในหลังร้านเท่านั้น
+const chipP=p=>p.v.length>1&&!p.vp&&!!p.vimg&&p.v.every((_,i)=>p.vimg[i]!=null)&&new Set(p.vimg.slice(0,p.v.length)).size==p.v.length;
+const chipV=p=>{const A=p.v.map((_,i)=>i),B=ONLY?A.filter(i=>p.v[i][1]>0||cart[key(p,i)]):A;return B.length?B:A};
+function selV(p){const A=chipV(p),s=SEL[p.id];if(s!=null&&A.includes(s))return s;const f=A.find(i=>p.v[i][1]>0);return f==null?A[0]:f}
+function chipsHTML(p){const s=selV(p);return `<div class="chs" data-chs="${p.id}" role="group" aria-label="เลือกสี">`+chipV(p).map(i=>{const [lab,st]=p.v[i],n=cart[key(p,i)]||0,u=p.vimg[i]==0?p.img:(G[p.id]||[])[p.vimg[i]-1];return `<button type="button" class="cvb${i==s?' on':''}${st<=0?' no':''}" data-pick="${p.id}:${i}" aria-pressed="${i==s}"><span class="cv-i">${u?`<img src="${u}" alt="" loading="lazy">`:''}${st<=0?'<em>หมด</em>':''}</span><span class="cv-n">${lab}</span>${n?`<b class="cv-q">${n}</b>`:''}</button>`}).join('')+'</div>'}
+function pickHTML(p){const i=selV(p),[lab,st]=p.v[i],t=stTxt(p,st);return chipsHTML(p)+`<div class="var one"><div class="lab"><span class="ln">${lab}<span class="st ${st<=0?'out':t=='เหลือน้อย'?'low':''}">${t}</span></span></div>${qtyBox(key(p,i))}</div>`}
 function cardHTML(p){const gi=curIdx(p),gs=gal(p);
-  const hi=DEALER&&window.ssHist?ssHist(p.id):'',big=p.v.length>6&&!OPENV.has(p.id),hid=big?p.v.filter((v,i)=>v[1]<=0&&!cart[key(p,i)]).length:0;
-  return `<div class="card${BIKE.includes(p.brand)?' bike':''}${inS(p)?'':' out'}">${p.img?`<div class="pic" data-view="${p.id}"><img src="${gs[gi]||p.img}" alt="${p.name}" loading="lazy">${p.ng>1?`<span class="cnt">${p.ng} รูป</span>`:''}</div>`:`<div class="noimg">ยังไม่มีรูป</div>`}<div class="body">
+  const hi=DEALER&&window.ssHist?ssHist(p.id):'',CH=chipP(p),big=!CH&&p.v.length>6&&!OPENV.has(p.id),hid=big?p.v.filter((v,i)=>v[1]<=0&&!cart[key(p,i)]).length:0;
+  return `<div data-card="${p.id}" class="card${BIKE.includes(p.brand)?' bike':''}${inS(p)?'':' out'}">${p.img?`<div class="pic" data-view="${p.id}"><img src="${gs[gi]||p.img}" alt="${p.name}" loading="lazy">${p.ng>1?`<span class="cnt">${p.ng} รูป</span>`:''}</div>`:`<div class="noimg">ยังไม่มีรูป</div>`}<div class="body">
       <div class="name">${p.name}</div><div class="desc">${subT(p)}</div>${p.desc?`<button class="more" data-desc="${p.id}">📄 ดูรายละเอียด</button>`:''}<div class="pbx" data-pb="${p.id}">${promoBox(p)}</div>
-      ${priceBox(p)}${DEALER?`<div class="hist" data-hist="${p.id}">${hi}</div>`:''}`+p.v.map(([lab,st],i)=>{const k=key(p,i),out=st<=0;if((ONLY||hid>2)&&out&&!cart[k])return'';
+      ${priceBox(p)}${DEALER?`<div class="hist" data-hist="${p.id}">${hi}</div>`:''}`+(CH?pickHTML(p):p.v.map(([lab,st],i)=>{const k=key(p,i),out=st<=0;if((ONLY||hid>2)&&out&&!cart[k])return'';
         const hasI=p.vimg[i]!=null&&(p.vimg[i]==0||G[p.id]);const vpr=p.vp?(p.vp[i]?`<span class="vpr">${fmt(p.vp[i])}</span>`:'<span class="vpr ask2">สอบถามราคา</span>'):'';
-        return `<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" loading="lazy" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}<span class="ln">${lab}${vpr}<span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span>${cityOnly(p,i)?'<span class="st ct">ที่หน้าร้าน City Bike</span>':''}</span></div>${qtyBox(k)}</div>`}).join('')+(hid>2&&!ONLY?`<button class="vmore" type="button" data-vm="${p.id}">ดูแบบที่หมดอีก ${hid} แบบ</button>`:'')+'</div></div>'}
+        return `<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" loading="lazy" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}<span class="ln">${lab}${vpr}<span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span></span></div>${qtyBox(k)}</div>`}).join(''))+(hid>2&&!ONLY?`<button class="vmore" type="button" data-vm="${p.id}">ดูแบบที่หมดอีก ${hid} แบบ</button>`:'')+'</div></div>'}
 const NOSINK=['G-PRO ONE','KENDA'];
 const sink=(b,L)=>NOSINK.includes(b)?L:[...L.filter(inS),...L.filter(p=>!inS(p))];
 function secHTML(b,c,items){if(!items.length)return'';const o=items.filter(p=>!inS(p)).length,n=items.length;return `<h2 class="cat">${c}${b=='KENDA'?'':`<small>${n-o?`มีของ ${n-o} รายการ`:''}${o?`${n-o?' ':''}หมด ${o}`:''}</small>`}</h2>`+(b=='KENDA'?tubesHTML(items):`<div class="grid">${sink(b,items).map(cardHTML).join('')}</div>`)}
@@ -462,7 +468,7 @@ function render(){setTimeout(logBrand,0);tabsUI();const W=qWords();let h='';
     for(const c of new Set(BP.map(p=>p.cat)))if(curCat=='ทั้งหมด'||c==curCat)h+=secHTML(curBrand,c,BP.filter(p=>p.cat==c&&(!ONLY||inS(p))))}
   homeStrip();$('main').innerHTML=h||`<p class="found">${ONLY?'หมวดนี้ยังไม่มีสินค้าที่พร้อมส่ง <button id="onx">ดูทั้งหมด</button>':'ไม่พบสินค้า'}</p>`;totals();if(PDI)pdDraw()}
 // เปลี่ยนจำนวน: แก้เฉพาะปุ่ม ยอดรวม และโปรที่เกี่ยวข้อง ไม่วาดทั้งหน้าใหม่ (หน้าไม่กระตุก)
-function afterQty(k){document.querySelectorAll('#main [data-q="'+k+'"],#pdx [data-q="'+k+'"]').forEach(e=>e.outerHTML=qtyBox(k,!!e.dataset.qa));document.querySelectorAll('[data-pb]').forEach(e=>{const p=P.find(x=>x.id==e.dataset.pb),t=p?promoBox(p):'';if(e.innerHTML!=t)e.innerHTML=t});const g=document.querySelector('.kprog');if(g)g.outerHTML=kprog();{const id=k.split(':')[0],t=document.querySelector('.tile[data-tile="'+id+'"]'),p=t&&P.find(x=>x.id==id);if(p)t.outerHTML=tileHTML(p)}tabsUI();totals();if($('sheet').classList.contains('on'))sheet()}
+function afterQty(k){{const [id,i]=k.split(':').map(Number),p=P.find(x=>x.id==id);if(p&&chipP(p)){if(cart[k]&&document.querySelector('#main .qty[data-q="'+k+'"],#pdx .qty[data-q="'+k+'"]'))SEL[id]=i;document.querySelectorAll('[data-chs="'+id+'"]').forEach(e=>e.outerHTML=chipsHTML(p))}}document.querySelectorAll('#main [data-q="'+k+'"],#pdx [data-q="'+k+'"]').forEach(e=>e.outerHTML=qtyBox(k,!!e.dataset.qa));document.querySelectorAll('[data-pb]').forEach(e=>{const p=P.find(x=>x.id==e.dataset.pb),t=p?promoBox(p):'';if(e.innerHTML!=t)e.innerHTML=t});const g=document.querySelector('.kprog');if(g)g.outerHTML=kprog();{const id=k.split(':')[0],t=document.querySelector('.tile[data-tile="'+id+'"]'),p=t&&P.find(x=>x.id==id);if(p)t.outerHTML=tileHTML(p)}tabsUI();totals();if($('sheet').classList.contains('on'))sheet()}
 let TOT=null;
 function toast(t,fn){document.querySelectorAll('.toast').forEach(e=>e.remove());clearTimeout(TOT);const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');const a=document.createElement('span');a.textContent=t;e.appendChild(a);if(fn){const b=document.createElement('button');b.textContent='เลิกทำ';b.onclick=()=>{e.remove();fn()};e.appendChild(b)}document.body.appendChild(e);TOT=setTimeout(()=>e.remove(),fn?7000:3000)}
 function undoCart(t){const old=JSON.stringify(cart);return ()=>{cart=JSON.parse(old);save();render();if($('sheet').classList.contains('on'))sheet()}}
@@ -480,7 +486,7 @@ function sheet(){const {L,s}=totals();
   {const F=freeAll(L);$('sumlab').textContent=F.length?'ยอดสุทธิ':'รวม';if(F.length){const g=L.reduce((a,b)=>a+b.amt,0),c=L.reduce((a,b)=>a+b.n,0);$('list').innerHTML+=`<div class="li" style="font-weight:600;border-bottom:0"><span>รวมสินค้า ${c} ชิ้น</span><span>${fmt(g)}</span></div>`+F.map(x=>`<div class="li" style="color:#b45309;font-weight:600"><span>${frLab(x)}</span><span style="white-space:nowrap">−${fmt(x.pr)}</span></div>`).join('')}}
   $('sum2').textContent=fmt(s);{const rc=$('rcart');if(rc)rc.innerHTML=DEALER?rebCart():''}retUI();upd()}
 function upd(){$('line').href=(DEALER?'https://line.me/R/msg/text/?':'https://line.me/R/oaMessage/@navabike/?')+encodeURIComponent(DEALER?orderText():rText());const ok=$('shop').value.trim()&&lines().length;$('line').style.opacity=ok?1:.5;$('line').dataset.ok=ok?1:''}
-document.addEventListener('click',e=>{const nb=e.target.closest('[data-ntf]');if(nb){ntf(nb.dataset.ntf);return}const pk=e.target.closest('[data-pick]');if(pk){const [id,i]=pk.dataset.pick.split(':').map(Number);SEL[id]=SEL[id]===i?undefined:i;render();return}
+document.addEventListener('click',e=>{const nb=e.target.closest('[data-ntf]');if(nb){ntf(nb.dataset.ntf);return}const pk=e.target.closest('[data-pick]');if(pk){const [id,i]=pk.dataset.pick.split(':').map(Number);const p=P.find(x=>x.id==id);if(p&&chipP(p)){SEL[id]=i;document.querySelectorAll('[data-card="'+id+'"]').forEach(e=>{const f=e.contains(pk),t=document.createElement('div');t.innerHTML=cardHTML(p);const c=t.firstElementChild;e.replaceWith(c);if(f){const b=c.querySelector('.cvb.on');b&&b.focus({preventScroll:true})}});return}SEL[id]=SEL[id]===i?undefined:i;render();return}
   const pv=e.target.closest('[data-view]');if(pv){openV(Number(pv.dataset.view));return}
   const pt=e.target.closest('[data-tile]');if(pt){pdOpen(+pt.dataset.tile);return}const vm=e.target.closest('[data-vm]');if(vm){OPENV.add(+vm.dataset.vm);render();return}
   const hb=e.target.closest('[data-hs]');if(hb){const h=hb.dataset.hs;if(h=='debt')debtOpen();else ssOpen(h);return}
@@ -587,7 +593,7 @@ function payBox(el,id,tot,txt){const msg=lineText(id,tot,txt);
  .catch(()=>{w.innerHTML=`<img src="pay/nava-kbank.jpg" alt="QR พร้อมเพย์ บจก. นาวาไบค์"><p class="note"><b>กรุณาใส่ยอด ${fmt(tot)} เอง</b> ในแอปธนาคาร</p>`})}
 function payOpen(id,tot,txt,fresh){$('paywx').innerHTML=`<h2 class="mh">ชำระเงิน<button class="mx" type="button" aria-label="ปิด">✕ ปิด</button></h2>${fresh?'<div class="note" style="margin:0;font-size:16px">ได้รับออเดอร์แล้ว</div>':'<div class="note" style="margin:0">ถ้าโอนแล้ว ไม่ต้องโอนซ้ำ</div>'}<div class="poid">${id}</div><div>ยอดรวมค่าจัดส่ง <b>${fmt(tot)}</b></div><div id="payb"></div><div class="note">ได้รับยอดแล้ว เราเช็กของ แพ็ก และแจ้งเลขพัสดุหรือเวลานัดส่งให้ทราบ กลับมาดู QR ได้ที่ "ออเดอร์ของฉัน"</div>`;$('payw').classList.add('on');$('paywx').scrollTop=0;payBox($('payb'),id,tot,txt)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-payo]');if(!b)return;const id=b.dataset.payo,tot=+b.dataset.t,o=MYL.find(x=>x.id==id)||myHist().find(x=>x.id==id)||{};let h=myHist().find(x=>x.id==id);if(!h||!h.txt){try{h=JSON.parse(localStorage.getItem('navashop_orders')||'[]').find(x=>x.id==id)}catch(_){}}
- payOpen(id,tot,h&&h.txt&&h.tot==tot?h.txt:[o.items,o.note].filter(Boolean).join('\n\n'))});
+ payOpen(id,tot,h&&h.txt&&h.tot==tot?h.txt:[o.items,(o.note||'').replace(/^🏬.*\n?/gm,'')].filter(Boolean).join('\n\n'))});
 function smsg(t){$('msg').style.color='#e2231a';$('msg').innerHTML=t}
 $('send').onclick=async()=>{if(SENDING)return;const L=lines();if(!L.length){smsg('ยังไม่ได้เลือกสินค้า');return}
  if(d12On()&&!d12Used()&&d12Qty(L)>=D1212.min){await d12Check();if(d12Used()){sheet();smsg(`ร้านใช้สิทธิ์โปร 12.12 DAHON ลด 1,200 บาทไปแล้วในออเดอร์ ${D1212U} (ร้านละ 1 สิทธิ์) · ยอดในหน้านี้อัปเดตแล้ว กดส่งอีกครั้งถ้าต้องการสั่งต่อ`);return}}
@@ -632,7 +638,6 @@ function applyPhotos(){if(!P.length)return 0;let ch=0;const B={};G=Object.assign
 let CITY={};const CBR=['จักรยาน DAHON','BICECO'];   // แบรนด์ที่ขายปลีกจากหน้าร้าน City Bike ได้
 function cityMode(){for(const p of P){if(!p._s)p._s=p.v.map(v=>v[1]);if(!CBR.includes(p.brand))continue;p.v.forEach((v,i)=>{v[1]=Math.max(0,p._s[i]||0)+(DEALER?0:CITY[p.id+':'+i]||0)})}}
 const cityN=(p,i,n)=>DEALER||!CBR.includes(p.brand)||!p._s?0:Math.max(0,n-Math.max(0,p._s[i]||0));   // จำนวนที่ต้องหยิบจากหน้าร้าน
-const cityOnly=(p,i)=>cityN(p,i,1)>0&&p.v[i][1]>0;
 function cityNote(L){const A=L.map(x=>{const n=cityN(x.p,+x.k.split(':')[1],x.n);return n?`${sname(x.p.name)}${x.lab=='มาตรฐาน'?'':` (${x.lab})`} x${n}`:''}).filter(Boolean);return A.length?`🏬 หยิบจากหน้าร้าน City Bike: ${A.join(', ')}`:''}
 function applyStock(o){if(!o||!o.s)return;const B={};for(const p of P){B[p.id]=p;if(!p._s)p._s=p.v.map(v=>v[1])}for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v&&p.v[i])p.v[i][1]=p._s[i]=o.s[k]}CITY=o.c||{};cityMode();if(o.d&&o.d.nava)$('asof').textContent=o.d.nava;render()}
 
@@ -1314,6 +1319,16 @@ header .sub{font-size:13.5px!important;margin:0!important;max-width:none!importa
 #ss .stv{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 6px;font-size:15px}#ss .stv b{font-size:20px;font-weight:600;display:block}#ss .sk input.ssq{width:100%;text-align:left;font-weight:400;min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;font-size:16px;margin:6px 0 2px}#ss .sk details{border-top:0;padding-left:68px}#ss .sk summary{font-weight:400;font-size:15px;color:var(--navy);min-height:42px;padding:8px 0}@media(max-width:480px){#ss .sk details{padding-left:0}}#ss .svb{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(6px + env(safe-area-inset-bottom));margin-top:10px;border-top:1px solid var(--line)}#ss .svb .sv{margin:0}
 #ss .oc{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--muted)}#ss .oc i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 @media(max-width:760px){#ss .sn{margin:4px -16px 0!important;padding:0 4px}#ss .pf{margin:0 -14px -16px;padding-left:14px;padding-right:14px}#ss .pf{flex-wrap:nowrap}#ss .pf div{min-width:0}#ss .plr{grid-template-columns:56px minmax(0,1fr)}#ss .plr>:nth-child(3){grid-column:2;justify-self:start;margin-top:4px}}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;padding-top:10px;border-top:1px solid #eceff3}
+.cvb{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:4px 2px 5px;background:#fff;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--navy);cursor:pointer}
+.cvb .cv-i{position:relative;display:block;width:100%;height:42px}.cvb img{width:100%;height:100%;object-fit:contain;display:block}
+.cvb .cv-n{font-size:13px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.cvb.on{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}.cvb.on .cv-n{font-weight:600}
+.cvb.no img{opacity:.3}.cvb.no .cv-n{color:var(--muted)}.cvb em{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:0 6px;border-radius:6px;background:rgba(255,255,255,.88);white-space:nowrap;font-style:normal;font-size:13px;font-weight:600;color:var(--red)}
+.cvb .cv-q{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--green);color:#fff;font-size:12.5px;line-height:20px;text-align:center}
+.cvb:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
+.card .body>.var.one{border-top:0}
+@media(max-width:640px){#main .body>.chs{grid-column:1/-1;margin:0 12px}}
 </style>
 </body>
 </html>
