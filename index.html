@@ -630,9 +630,9 @@ function applyPhotos(){if(!P.length)return 0;let ch=0;const B={};G=Object.assign
   if(p.vimg[i]!==x+1){p.vimg[i]=x+1;ch=1}p.ng=Math.max(p.ng||1,gal(p).length)}
  return ch}
 // สต๊อกหน้าร้าน City Bike (Express CITY18 คลัง 01) อยู่ใน stock.c · บวกให้เฉพาะลูกค้าปลีก ร้านค้าเห็นและสั่งได้แค่ของนาวาไบค์ (ผู้ใช้สั่ง 25 ธ.ค. 2569)
-let CITY={};
-function cityMode(){for(const p of P){if(!p._s)p._s=p.v.map(v=>v[1]);if(p.brand!='จักรยาน DAHON')continue;p.v.forEach((v,i)=>{v[1]=Math.max(0,p._s[i]||0)+(DEALER?0:CITY[p.id+':'+i]||0)})}}
-const cityN=(p,i,n)=>DEALER||p.brand!='จักรยาน DAHON'||!p._s?0:Math.max(0,n-Math.max(0,p._s[i]||0));   // จำนวนที่ต้องหยิบจากหน้าร้าน
+let CITY={};const CBR=['จักรยาน DAHON','BICECO'];   // แบรนด์ที่ขายปลีกจากหน้าร้าน City Bike ได้
+function cityMode(){for(const p of P){if(!p._s)p._s=p.v.map(v=>v[1]);if(!CBR.includes(p.brand))continue;p.v.forEach((v,i)=>{v[1]=Math.max(0,p._s[i]||0)+(DEALER?0:CITY[p.id+':'+i]||0)})}}
+const cityN=(p,i,n)=>DEALER||!CBR.includes(p.brand)||!p._s?0:Math.max(0,n-Math.max(0,p._s[i]||0));   // จำนวนที่ต้องหยิบจากหน้าร้าน
 const cityOnly=(p,i)=>cityN(p,i,1)>0&&p.v[i][1]>0;
 function cityNote(L){const A=L.map(x=>{const n=cityN(x.p,+x.k.split(':')[1],x.n);return n?`${sname(x.p.name)}${x.lab=='มาตรฐาน'?'':` (${x.lab})`} x${n}`:''}).filter(Boolean);return A.length?`🏬 หยิบจากหน้าร้าน City Bike: ${A.join(', ')}`:''}
 function applyStock(o){if(!o||!o.s)return;const B={};for(const p of P){B[p.id]=p;if(!p._s)p._s=p.v.map(v=>v[1])}for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v&&p.v[i])p.v[i][1]=p._s[i]=o.s[k]}CITY=o.c||{};cityMode();if(o.d&&o.d.nava)$('asof').textContent=o.d.nava;render()}
