@@ -404,11 +404,10 @@ function promoBox(p){if(d12On()&&d12Ok(p)){const n=d12Qty(lines());return `<div 
  const f=Math.floor(n/o.buy)*o.free,need=o.buy-(n%o.buy);
  return `<div class="promo">🎁 โปรโมชั่น ${o.txt}<br><small>${n?`ใส่แล้ว ${n} ชิ้น · ${f?`ได้แถม ${f} ชิ้น · `:''}อีก ${need} ชิ้นได้แถมเพิ่ม 1`:`ซื้อครบ ${o.buy} ชิ้น แถมฟรี ${o.free} ชิ้น`}</small></div>`}
 function promoLines(){const out=[];for(const o of PROMOS){if(!promoOn(o))continue;if(o.cheap)continue;const n=promoQty(o),f=Math.floor(n/o.buy)*o.free;if(f)out.push(`🎁 โปร ${o.name} ซื้อ ${o.buy} แถม ${o.free}: ซื้อ ${n} ชิ้น ได้แถม ${f} ชิ้น (แจ้งรุ่น/สีของแถมในหมายเหตุ)`)}return out}
-// ปุ่มจำนวน: ยังไม่เลือก = ปุ่ม "+ เพิ่ม" ปุ่มเดียว · เลือกแล้ว = − จำนวน + (แตะตัวเลขพิมพ์เองได้) · always = โชว์ − 0 + ตลอด (ยางใน)
+// ปุ่มจำนวน: โชว์ − จำนวน + ตลอด (ผู้ใช้สั่ง 25 ธ.ค. 2569 เลิกใช้ปุ่ม "+ เพิ่ม") (แตะตัวเลขพิมพ์เองได้) · always = โชว์ − 0 + ตลอด (ยางใน)
 let ONLY=false;
 function qtyBox(k,always){const [id,i]=k.split(':').map(Number),p=P.find(x=>x.id==id);if(!p||!p.v[i])return'';const [lab,st]=p.v[i],n=cart[k]||0,out=st<=0,at=`data-q="${k}"${always?' data-qa="1"':''}`;
  if(out&&!n)return `<div class="qx" ${at}>${DEALER?(WAIT.has(k)?'<button class="ntf on" disabled>✓ รอแจ้ง</button>':`<button class="ntf" data-ntf="${k}">🔔 แจ้งเมื่อมีของ</button>`):''}</div>`;
- if(!n&&!always)return `<div class="qx" ${at}><button class="addb" data-k="${k}" data-d="1" aria-label="เพิ่ม ${p.name} ${lab}">+ เพิ่ม</button></div>`;
  return `<div class="qty${n?' has':''}" ${at}><button data-k="${k}" data-d="-1" ${n<=0?'disabled':''} aria-label="ลด">−</button><input data-k="${k}" inputmode="numeric" value="${n}" aria-label="จำนวน ${p.name} ${lab}"><button data-k="${k}" data-d="1" ${n>=st?'disabled':''} aria-label="เพิ่ม">+</button></div>`}
 const BORD=['จักรยาน DAHON','อุปกรณ์ DAHON','RoyalBaby','FIKA','BICECO','G-PRO ONE','ONEGOO','KENDA','ยางนอก','Litepro'];
 // ลูกค้าปลีก: ยางใน KENDA ไม่ขาย · ยางนอกเห็นเฉพาะตัวที่ใส่ราคาปลีกแล้ว (25 ธ.ค. 2569)
@@ -436,8 +435,8 @@ function cardHTML(p){const gi=curIdx(p),gs=gal(p);
         return `<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" loading="lazy" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}<span class="ln">${lab}${vpr}<span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span>${cityOnly(p,i)?'<span class="st ct">ที่หน้าร้าน City Bike</span>':''}</span></div>${qtyBox(k)}</div>`}).join('')+(hid>2&&!ONLY?`<button class="vmore" type="button" data-vm="${p.id}">ดูแบบที่หมดอีก ${hid} แบบ</button>`:'')+'</div></div>'}
 const NOSINK=['G-PRO ONE','KENDA'];
 const sink=(b,L)=>NOSINK.includes(b)?L:[...L.filter(inS),...L.filter(p=>!inS(p))];
-function secHTML(b,c,items){if(!items.length)return'';const o=items.filter(p=>!inS(p)).length,n=items.length;return `<h2 class="cat">${c}${b=='KENDA'?'':`<small>${n-o?`มีของ ${n-o} รายการ`:''}${o?`${n-o?' ':''}หมด ${o}`:''}</small>`}</h2>`+(b=='KENDA'?tubesHTML(items):DEALER?`<div class="grid">${sink(b,items).map(cardHTML).join('')}</div>`:`<div class="tiles">${sink(b,items).map(tileHTML).join('')}</div>`)}
-// ลูกค้าปลีก: การ์ดรูปใหญ่ กดแล้วเลือกสี/จำนวนในหน้าต่าง
+function secHTML(b,c,items){if(!items.length)return'';const o=items.filter(p=>!inS(p)).length,n=items.length;return `<h2 class="cat">${c}${b=='KENDA'?'':`<small>${n-o?`มีของ ${n-o} รายการ`:''}${o?`${n-o?' ':''}หมด ${o}`:''}</small>`}</h2>`+(b=='KENDA'?tubesHTML(items):`<div class="grid">${sink(b,items).map(cardHTML).join('')}</div>`)}
+// (เลิกใช้ในหน้ารายการ 25 ธ.ค. 2569: ผู้ใช้ให้ลูกค้าปลีกเห็นทุกสีบนการ์ดเหมือนร้านค้า)
 const subT=p=>!DEALER&&/^TIRE-/.test(p.sub||'')?'':p.sub||'';   // รหัส Express ไม่ต้องโชว์ลูกค้าปลีก
 function tileHTML(p){const st=p.v.filter(v=>v[1]>0).length,q=p.v.reduce((a,_,i)=>a+(cart[p.id+':'+i]||0),0),one=p.v.length<2,t=st?(one?stTxt(p,p.v[0][1]):`มีของ ${st} จาก ${p.v.length} ${BIKE.includes(p.brand)?'สี':'แบบ'}`):'หมดชั่วคราว';
  return `<button class="tile${st?'':' out'}" type="button" data-tile="${p.id}"><span class="tp">${p.img?`<img src="${gal(p)[curIdx(p)]||p.img}" alt="" loading="lazy">`:'<span class="tn">ยังไม่มีรูป</span>'}</span><span class="nm">${p.name}</span><span class="pr">${p.retail?fmt(p.retail):'สอบถามราคา'}</span><span class="sb">${subT(p)}</span><span class="tx ${st?(t=='เหลือน้อย'?'low':''):'out'}">${t}</span>${q?`<span class="inb">ในตะกร้า ${q}</span>`:''}</button>`}
