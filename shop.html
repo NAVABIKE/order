@@ -177,7 +177,7 @@ body.hc{padding-bottom:78px}
 <section><div class="wrap" id="grid"><div class="load">กำลังโหลดรายการจักรยาน…</div></div></section>
 <section class="how"><div class="wrap">
  <div><h2>สั่งแล้วเกิดอะไรขึ้น</h2><ol><li><span><b>กดยืนยันการสั่งซื้อ</b>ได้เลขออเดอร์ทันที ดูสถานะได้ที่ "ออเดอร์ของฉัน"</span></li><li><span><b>สแกน QR จ่ายเงิน</b>QR ของ บจก. นาวาไบค์ ยอดเงินขึ้นให้เอง แล้วส่งหลักฐานเข้า LINE @navabike</span></li><li><span><b>เช็กรถ แพ็ก แล้วส่ง</b>ได้รับภายใน 2–4 วันทำการหลังชำระเงิน กรุงเทพฯ เลือกส่ง Lalamove ได้</span></li></ol></div>
- <div><h2>ซื้อกับผู้นำเข้าโดยตรง</h2><ul><li><b>DAHON รับประกันเฟรมและตะเกียบ 10 ปี</b><a href="https://www.dahonthailand.com/warranty" target="_blank" rel="noopener">อ่านเงื่อนไขการรับประกัน</a></li><li><b>อยากลองขี่ก่อน</b><a href="https://www.dahonthailand.com/dealers" target="_blank" rel="noopener">หาร้านตัวแทนใกล้บ้าน</a></li><li><b>ยังเลือกรุ่นไม่ถูก</b><a href="https://www.dahonthailand.com/finder" target="_blank" rel="noopener">ให้เราช่วยเลือกรุ่น</a> หรือ <a href="https://line.me/R/ti/p/@navabike" target="_blank" rel="noopener">ถามทาง LINE @navabike</a></li></ul></div>
+ <div><h2>ซื้อกับผู้นำเข้าโดยตรง</h2><ul><li><b>DAHON รับประกันเฟรมและตะเกียบ 10 ปี, BICECO รับประกันเฟรม 5 ปี</b><a href="https://www.dahonthailand.com/warranty" target="_blank" rel="noopener">อ่านเงื่อนไขการรับประกัน DAHON</a></li><li><b>อยากลองขี่ก่อน</b><a href="https://www.dahonthailand.com/dealers" target="_blank" rel="noopener">หาร้านตัวแทนใกล้บ้าน</a></li><li><b>ยังเลือกรุ่นไม่ถูก</b><a href="https://www.dahonthailand.com/finder" target="_blank" rel="noopener">ให้เราช่วยเลือกรุ่น</a> หรือ <a href="https://line.me/R/ti/p/@navabike" target="_blank" rel="noopener">ถามทาง LINE @navabike</a></li></ul></div>
 </div></section>
 </main>
 <footer class="ft"><div class="wrap"><span>บริษัท นาวาไบค์ จำกัด</span><a href="https://www.dahonthailand.com/">dahonthailand.com</a><a href="https://line.me/R/ti/p/@navabike" target="_blank" rel="noopener">LINE @navabike</a><span class="r">© 2026 Nava Bike Co., Ltd.</span></div></footer>
@@ -265,7 +265,7 @@ function drawDetail(p){const s=SELC[p.id],n=stk(p,s),inCart=CART.filter(c=>c.id=
  if(QTY>left)QTY=Math.max(1,left);
  const imgs=[];const seen=new Set();const add=u=>{if(u&&!seen.has(u)){seen.add(u);imgs.push(u)}};add(imgOf(p,s));add(p.img);(G[p.id]||[]).forEach(add);
  const [st,stc]=stTxt(n);
- const o=spec(p),SP=[['ขนาดล้อ',o.w2||o.w],['เกียร์',o.g],['น้ำหนัก',o.k],['เบรก',o.b],['รับน้ำหนักผู้ขี่',o.l],['รับประกันเฟรม',p.brand?'':'10 ปี ตามเงื่อนไข']].filter(x=>x[1]);
+ const o=spec(p),SP=[['ขนาดล้อ',o.w2||o.w],['เกียร์',o.g],['น้ำหนัก',o.k],['เบรก',o.b],['รับน้ำหนักผู้ขี่',o.l],['รับประกันเฟรม',p.wr||(p.brand?'':'10 ปี ตามเงื่อนไข')]].filter(x=>x[1]);
  $('dBody').innerHTML=`<div class="dl"><div class="gal" id="gal">${imgs.map((u,i)=>`<img src="${u}" alt="${esc(p.name)}" ${i?'loading="lazy"':''} width="960" height="840">`).join('')}</div><div class="dots" id="dots">${imgs.length>1?imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):''}</div></div>
   <div class="dr"><h2 class="dn">${esc(nm(p))}</h2><div class="ds">${esc(String(p.sub||'').replace(/ · /g,', '))}</div><div class="dp">${baht(p.retail)}</div>
   <div class="lab">สี <b>${esc(p.v[s][0])}</b><span class="st" style="color:var(--${stc=='no'?'mut':stc=='lw'?'low':'ok'})">${st}</span></div>${n&&cityN(p,s,1)?'<p class="note" style="margin:4px 0 0">คันนี้อยู่ที่หน้าร้าน City Bike พระราม 2</p>':''}
