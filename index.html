@@ -248,6 +248,7 @@ main{max-width:none;margin:0;padding:14px 0}
 @media(min-width:700px){.dmod{align-items:center}.dmod .bx{border-radius:18px}}
 @media(max-width:640px){.body>.more{grid-column:2;margin:2px 12px 0;justify-self:start}}
 /* ลูกค้าปลีก: ที่อยู่ + จ่ายเงิน (25 ธ.ค. 2569) */
+.st.ct{color:var(--muted);font-weight:400;display:block;margin-left:0}
 #sheet [hidden]{display:none!important}@media(max-width:640px){#payw{padding:0;align-items:stretch}#payw .bx{max-width:none!important;border-radius:0;max-height:none;height:100dvh}}
 .fld select{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-size:16px;color:var(--navy);background:#fff;min-height:46px}
 .r2{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}.fld .bad,.fld.bad input,.fld.bad textarea,.fld.bad select{border-color:#e2231a}
@@ -432,7 +433,7 @@ function cardHTML(p){const gi=curIdx(p),gs=gal(p);
       <div class="name">${p.name}</div><div class="desc">${subT(p)}</div>${p.desc?`<button class="more" data-desc="${p.id}">📄 ดูรายละเอียด</button>`:''}<div class="pbx" data-pb="${p.id}">${promoBox(p)}</div>
       ${priceBox(p)}${DEALER?`<div class="hist" data-hist="${p.id}">${hi}</div>`:''}`+p.v.map(([lab,st],i)=>{const k=key(p,i),out=st<=0;if((ONLY||hid>2)&&out&&!cart[k])return'';
         const hasI=p.vimg[i]!=null&&(p.vimg[i]==0||G[p.id]);const vpr=p.vp?(p.vp[i]?`<span class="vpr">${fmt(p.vp[i])}</span>`:'<span class="vpr ask2">สอบถามราคา</span>'):'';
-        return `<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" loading="lazy" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}<span class="ln">${lab}${vpr}<span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span></span></div>${qtyBox(k)}</div>`}).join('')+(hid>2&&!ONLY?`<button class="vmore" type="button" data-vm="${p.id}">ดูแบบที่หมดอีก ${hid} แบบ</button>`:'')+'</div></div>'}
+        return `<div class="var ${SEL[p.id]===i?'sel':''}"><div class="lab ${hasI?'pick':''}" ${hasI?`data-pick="${p.id}:${i}"`:''}>${hasI?`<img class="sw" loading="lazy" src="${p.vimg[i]==0?p.img:G[p.id][p.vimg[i]-1]}" alt="">`:''}<span class="ln">${lab}${vpr}<span class="st ${out?'out':stTxt(p,st)=='เหลือน้อย'?'low':''}">${stTxt(p,st)}</span>${cityOnly(p,i)?'<span class="st ct">ที่หน้าร้าน City Bike</span>':''}</span></div>${qtyBox(k)}</div>`}).join('')+(hid>2&&!ONLY?`<button class="vmore" type="button" data-vm="${p.id}">ดูแบบที่หมดอีก ${hid} แบบ</button>`:'')+'</div></div>'}
 const NOSINK=['G-PRO ONE','KENDA'];
 const sink=(b,L)=>NOSINK.includes(b)?L:[...L.filter(inS),...L.filter(p=>!inS(p))];
 function secHTML(b,c,items){if(!items.length)return'';const o=items.filter(p=>!inS(p)).length,n=items.length;return `<h2 class="cat">${c}${b=='KENDA'?'':`<small>${n-o?`มีของ ${n-o} รายการ`:''}${o?`${n-o?' ':''}หมด ${o}`:''}</small>`}</h2>`+(b=='KENDA'?tubesHTML(items):DEALER?`<div class="grid">${sink(b,items).map(cardHTML).join('')}</div>`:`<div class="tiles">${sink(b,items).map(tileHTML).join('')}</div>`)}
@@ -596,7 +597,7 @@ $('send').onclick=async()=>{if(SENDING)return;const L=lines();if(!L.length){smsg
  if(!DEALER&&!rValid())return;
  if(!DEALER){const s0=JSON.stringify([cart,totals().s]);const b0=$('send');b0.disabled=true;b0.textContent='กำลังเช็กราคาและสต๊อก…';await Promise.race([BOOTQ.catch(()=>{}),new Promise(r=>setTimeout(r,8000))]);b0.disabled=false;if(JSON.stringify([cart,totals().s])!==s0){sheet();smsg('ราคาหรือสต๊อกเพิ่งอัปเดต ตรวจยอดใหม่แล้วกดยืนยันอีกครั้ง');return}if(SENDING)return}
  SENDING=true;const b=$('send');b.disabled=true;b.textContent='กำลังส่งออเดอร์…';$('msg').textContent='';
- const {c,s}=totals(),text=orderText(),RL=DEALER?null:lines(),RP=!!RL&&rPayable(RL),RS=RP?rFee(RL):0,TT=RS==50?s+50:s,RI=RS==50?`\nค่าจัดส่ง ${rSm(RL)} ฿50\nรวมทั้งสิ้น ${fmt(TT)}`:'',full=RL?rText():text,NT=$('note').value.trim(),rnote=RL?(RP?`📦 ${rSm(RL)} · ค่าส่ง ${RS}\n`:'📦 ')+rAddrTxt()+(NT?'\nหมายเหตุ: '+NT:'')+(RP?'\n💳 รอชำระเงิน (โอน/QR)':'\nรอแจ้งราคา'):NT;
+ const {c,s}=totals(),text=orderText(),RL=DEALER?null:lines(),RP=!!RL&&rPayable(RL),RS=RP?rFee(RL):0,TT=RS==50?s+50:s,RI=RS==50?`\nค่าจัดส่ง ${rSm(RL)} ฿50\nรวมทั้งสิ้น ${fmt(TT)}`:'',full=RL?rText():text,NT=$('note').value.trim(),rnote=RL?(RP?`📦 ${rSm(RL)} · ค่าส่ง ${RS}\n`:'📦 ')+rAddrTxt()+(NT?'\nหมายเหตุ: '+NT:'')+(cityNote(RL)?'\n'+cityNote(RL):'')+(RP?'\n💳 รอชำระเงิน (โอน/QR)':'\nรอแจ้งราคา'):NT;
  try{const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'order',replaces:EDIT||undefined,type:DEALER?'ร้านค้า':RS==300?'ปลีกออนไลน์':'ลูกค้าปลีก',ship:RS==300?300:undefined,code:DEALER?DEALER.shop:'',shop,who:w,n:c,t:TT,items:text.split('\n').slice(DEALER?5:4).join('\n')+RI,note:rnote,text:full,data:JSON.stringify(cart),v:DEV,k:myKey()})}).then(x=>x.json());
   if(r&&!r.ok&&r.err=='locked'){smsg(`แก้ไขไม่ได้ เพราะนาวาไบค์เปิดบิลออเดอร์ ${EDIT} ไปแล้ว กรุณาติดต่อทาง LINE`);return}
   if(r&&r.err=='paused'){smsg(r.msg);return}
@@ -628,7 +629,13 @@ function applyPhotos(){if(!P.length)return 0;let ch=0;const B={};G=Object.assign
   let g=G[p.id]||[];if(g===GB[p.id]||!G[p.id])g=G[p.id]=g.slice();let x=g.indexOf(u);if(x<0){g.push(u);x=g.length-1;ch=1}
   if(p.vimg[i]!==x+1){p.vimg[i]=x+1;ch=1}p.ng=Math.max(p.ng||1,gal(p).length)}
  return ch}
-function applyStock(o){if(!o||!o.s)return;const B={};for(const p of P)B[p.id]=p;for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v&&p.v[i])p.v[i][1]=o.s[k]}if(o.d&&o.d.nava)$('asof').textContent=o.d.nava;render()}
+// สต๊อกหน้าร้าน City Bike (Express CITY18 คลัง 01) อยู่ใน stock.c · บวกให้เฉพาะลูกค้าปลีก ร้านค้าเห็นและสั่งได้แค่ของนาวาไบค์ (ผู้ใช้สั่ง 25 ธ.ค. 2569)
+let CITY={};
+function cityMode(){for(const p of P){if(!p._s)p._s=p.v.map(v=>v[1]);if(p.brand!='จักรยาน DAHON')continue;p.v.forEach((v,i)=>{v[1]=Math.max(0,p._s[i]||0)+(DEALER?0:CITY[p.id+':'+i]||0)})}}
+const cityN=(p,i,n)=>DEALER||p.brand!='จักรยาน DAHON'||!p._s?0:Math.max(0,n-Math.max(0,p._s[i]||0));   // จำนวนที่ต้องหยิบจากหน้าร้าน
+const cityOnly=(p,i)=>cityN(p,i,1)>0&&p.v[i][1]>0;
+function cityNote(L){const A=L.map(x=>{const n=cityN(x.p,+x.k.split(':')[1],x.n);return n?`${sname(x.p.name)}${x.lab=='มาตรฐาน'?'':` (${x.lab})`} x${n}`:''}).filter(Boolean);return A.length?`🏬 หยิบจากหน้าร้าน City Bike: ${A.join(', ')}`:''}
+function applyStock(o){if(!o||!o.s)return;const B={};for(const p of P){B[p.id]=p;if(!p._s)p._s=p.v.map(v=>v[1])}for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v&&p.v[i])p.v[i][1]=p._s[i]=o.s[k]}CITY=o.c||{};cityMode();if(o.d&&o.d.nava)$('asof').textContent=o.d.nava;render()}
 
 function openV(id){const p=P.find(x=>x.id==id);const gs=gal(p);const st=curIdx(p);
   $('vtitle').textContent=p.name;$('track').innerHTML=gs.map(s=>`<div class="slide"><img src="${s}" alt=""></div>`).join('');
@@ -675,7 +682,7 @@ function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)O
 function logout(){if(window.ssReset)ssReset();save();DEALER=null;window.DEBT=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
 const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
-function modeUI(){if(DESK){$('line').textContent='📋 คัดลอกออเดอร์ไปส่งทาง LINE';$('copy').style.display='none'}const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DESK?'<b>💻 คุณกำลังสั่งจากคอมพิวเตอร์</b><br>ระบบส่งออเดอร์เข้า LINE ให้อัตโนมัติไม่ได้ ต้องส่งเองตามนี้:<br>1. กดปุ่ม "คัดลอกออเดอร์ไปส่งทาง LINE" ด้านบน<br>2. เปิดโปรแกรม LINE บนคอม (หรือในมือถือ) เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b> (ถ้ายังไม่ได้แอด ให้ค้นหาไอดี @navabike แล้วแอดก่อน)')+'<br>3. กด Ctrl+V (Mac: ⌘+V) เพื่อวางข้อความ แล้วกดส่ง':DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
+function modeUI(){cityMode();if(DESK){$('line').textContent='📋 คัดลอกออเดอร์ไปส่งทาง LINE';$('copy').style.display='none'}const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DESK?'<b>💻 คุณกำลังสั่งจากคอมพิวเตอร์</b><br>ระบบส่งออเดอร์เข้า LINE ให้อัตโนมัติไม่ได้ ต้องส่งเองตามนี้:<br>1. กดปุ่ม "คัดลอกออเดอร์ไปส่งทาง LINE" ด้านบน<br>2. เปิดโปรแกรม LINE บนคอม (หรือในมือถือ) เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b> (ถ้ายังไม่ได้แอด ให้ค้นหาไอดี @navabike แล้วแอดก่อน)')+'<br>3. กด Ctrl+V (Mac: ⌘+V) เพื่อวางข้อความ แล้วกดส่ง':DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
  document.querySelectorAll('.pl').forEach(e=>e.textContent=DEALER?'ราคาส่ง':'ราคาปลีก');
  $('shoplab').textContent=DEALER?'ชื่อร้าน':'ชื่อลูกค้า';$('wholab').textContent=DEALER?'ชื่อผู้สั่ง / เบอร์โทร':'เบอร์โทร / LINE ID *';
  acctUI();setTimeout(promoPop,800);d12Check()}

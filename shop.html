@@ -216,6 +216,7 @@ function myKey(){let k='';try{k=localStorage.getItem('nava_rk')||'';if(!k){k='r'
 function swc(name){const f=[];let s=name;for(const [w,c] of COL){const i=s.indexOf(w);if(i>=0){f.push([i,c]);s=s.slice(0,i)+'#'.repeat(w.length)+s.slice(i+w.length)}}
  f.sort((a,b)=>a[0]-b[0]);const c=f.map(x=>x[1]);const matte=/ด้าน/.test(name);
  if(!c.length)return 'background:#B9BEC2';if(c.length==1)return `background:${c[0]}${matte?';filter:saturate(.75)':''}`;return `background:linear-gradient(135deg,${c[0]} 50%,${c[1]} 50%)`}
+const cityN=(p,i,n)=>p._s?Math.max(0,n-Math.max(0,p._s[i]||0)):0;   // จำนวนที่ต้องหยิบจากหน้าร้าน City Bike (stock.c)
 const stk=(p,i)=>Math.max(0,Number(p.v[i][1])||0);
 const total=p=>p.v.reduce((a,_,i)=>a+stk(p,i),0);
 const stTxt=n=>n<=0?['หมด','no']:n<=2?['เหลือน้อย','lw']:['พร้อมส่ง',''];
@@ -267,7 +268,7 @@ function drawDetail(p){const s=SELC[p.id],n=stk(p,s),inCart=CART.filter(c=>c.id=
  const o=spec(p),SP=[['ขนาดล้อ',o.w2||o.w],['เกียร์',o.g],['น้ำหนัก',o.k],['เบรก',o.b],['รับน้ำหนักผู้ขี่',o.l],['รับประกันเฟรม','10 ปี ตามเงื่อนไข']].filter(x=>x[1]);
  $('dBody').innerHTML=`<div class="dl"><div class="gal" id="gal">${imgs.map((u,i)=>`<img src="${u}" alt="${esc(p.name)}" ${i?'loading="lazy"':''} width="960" height="840">`).join('')}</div><div class="dots" id="dots">${imgs.length>1?imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):''}</div></div>
   <div class="dr"><h2 class="dn">${esc(nm(p))}</h2><div class="ds">${esc(String(p.sub||'').replace(/ · /g,', '))}</div><div class="dp">${baht(p.retail)}</div>
-  <div class="lab">สี <b>${esc(p.v[s][0])}</b><span class="st" style="color:var(--${stc=='no'?'mut':stc=='lw'?'low':'ok'})">${st}</span></div>
+  <div class="lab">สี <b>${esc(p.v[s][0])}</b><span class="st" style="color:var(--${stc=='no'?'mut':stc=='lw'?'low':'ok'})">${st}</span></div>${n&&cityN(p,s,1)?'<p class="note" style="margin:4px 0 0">คันนี้อยู่ที่หน้าร้าน City Bike พระราม 2</p>':''}
   <div class="cols">${p.v.map((v,i)=>{const [t,c]=stTxt(stk(p,i));return `<button class="cb ${i==s?'on':''} ${c=='no'?'off':''}" type="button" data-ci="${i}" aria-pressed="${i==s}"><span><img src="${imgOf(p,i)}" alt="" loading="lazy"></span>${esc(v[0])}<small class="${c}">${t}</small></button>`}).join('')}</div>
   <dl class="sp" style="margin-bottom:0">${SP.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
   ${p.desc?`<p class="note" style="white-space:pre-line;color:var(--body)">${esc(p.desc)}</p>`:''}
@@ -347,7 +348,7 @@ async function place(){if(BUSY||!validate())return;
  const lines=CART.map(c=>{const p=P.find(x=>x.id==c.id);return `${p.name} สี${p.v[c.i][0]} × ${c.q} = ${fmt(c.q*p.retail)}`});
  const sm=SHIPM=='lalamove'?'Lalamove (กทม.)':'ขนส่งเอกชน';
  const addr=`${FORM.name.trim()} ${FORM.tel.trim()}\n${FORM.addr.trim()} จ.${FORM.prov} ${FORM.zip.trim()}`;
- const note=`📦 ${sm} · ค่าส่ง ${SHIP}\n${addr}${FORM.note.trim()?'\nหมายเหตุ: '+FORM.note.trim():''}\n💳 รอชำระเงิน (โอน/QR)`;
+ const note=`📦 ${sm} · ค่าส่ง ${SHIP}\n${addr}${FORM.note.trim()?'\nหมายเหตุ: '+FORM.note.trim():''}${(()=>{const A=CART.map(c=>{const p=P.find(x=>x.id==c.id),n=cityN(p,c.i,c.q);return n?`${p.name} (${p.v[c.i][0]}) x${n}`:''}).filter(Boolean);return A.length?'\n🏬 หยิบจากหน้าร้าน City Bike: '+A.join(', '):''})()}\n💳 รอชำระเงิน (โอน/QR)`;
  const text=`🛒 ออเดอร์ร้านออนไลน์ (ลูกค้าปลีก)\n${lines.join('\n')}\nค่าจักรยาน ${fmt(sub())}\nค่าจัดส่ง ${sm} ${fmt(SHIP)}\nรวมทั้งสิ้น ${fmt(sub()+SHIP)}\n\nส่งถึง: ${addr}${FORM.note.trim()?'\nหมายเหตุ: '+FORM.note.trim():''}`;
  const data=CART.map(c=>{const p=P.find(x=>x.id==c.id);return {id:c.id,i:c.i,q:c.q,n:p.name,c:p.v[c.i][0],p:p.retail}});
  const body={a:'order',type:'ปลีกออนไลน์',code:'',shop:FORM.name.trim(),who:FORM.tel.trim(),n:units(),t:sub(),ship:SHIP,items:lines.join('\n'),note,text,data:JSON.stringify(data),v:'shop',k:myKey()};
@@ -413,7 +414,7 @@ function applyPhotos(){const B={};G=Object.assign({},GB);for(const p of P){B[p.i
   const i=+j;if(!p.v[i])continue;if(!p.img||p.img===u){p.img=u;p.vimg[i]=0;continue}
   const g=G[id]=(G[id]||[]).slice();let x=g.indexOf(u);if(x<0){g.push(u);x=g.length-1}p.vimg[i]=x+1}}
 function applyBoot(b){if(b.prod){PDX=b.prod;applyProd()}if(b.photos){PH=b.photos;applyPhotos()}
- if(b.stock&&b.stock.s){const B={};P.forEach(p=>B[p.id]=p);for(const k in b.stock.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v[i])p.v[i][1]=b.stock.s[k]}}
+ if(b.stock&&b.stock.s){const B={};P.forEach(p=>B[p.id]=p);for(const k in b.stock.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v[i])p.v[i][1]=b.stock.s[k]}const C=b.stock.c||{};for(const p of P){p._s=p._s||[];p.v.forEach((v,i)=>{const k=p.id+':'+i;p._s[i]=k in b.stock.s?b.stock.s[k]:(p._s[i]??v[1]);v[1]=Math.max(0,p._s[i]||0)+(C[k]||0)})}}
  saveCart();grid();redraw();deep()}
 // ลิงก์ตรงถึงรุ่น: shop.html#162 (เลขรหัสสินค้า) หรือ shop.html#HIT-D7
 let DEEP=0;function deep(){if(DEEP||!P.length||!LIVEQ)return;DEEP=1;const h=decodeURIComponent(location.hash.slice(1)).replace(/[-_\s]+/g,' ').trim().toLowerCase();if(!h)return;const p=P.find(x=>String(x.id)==h)||P.find(x=>nm(x).toLowerCase()==h)||P.find(x=>nm(x).toLowerCase().includes(h));if(p)detail(p.id)}
