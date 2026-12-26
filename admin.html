@@ -514,7 +514,7 @@ function bellAll(){return Object.values(BELL.ev).flat().sort((a,b)=>b.t-a.t)}
 function bellBadge(){const b=$('belln');if(!b)return;const seen=bellSeen(),n=bellAll().filter(e=>e.t>seen).length;
  b.hidden=!n;b.textContent=n>99?'99+':n}
 function bellRender(first){const p=$('bellp');if(!p)return;const seen=bellSeen(),L=bellAll().slice(0,60),T=BELL.todo,pick=ME&&ME.role=='pick';
- const todo=[['orders',T.orders,pick?'📋 รอจัดของ':ME&&ME.role=='shop'?'📋 ออเดอร์ปลีกใหม่':'📋 ออเดอร์ใหม่รอเปิดบิล'],['pay',T.pay,'🧾 แจ้งโอนรอตรวจ'],['wait',T.wait,'✅ ของเข้าแล้ว รอแจ้งร้าน']].filter(x=>x[1]);
+ const todo=[['orders',T.orders,pick?'📋 รอจัดของ':ME&&ME.role=='shop'?'📋 ออเดอร์ปลีก รอคีย์ขาย':'📋 ออเดอร์ใหม่รอเปิดบิล'],['pay',T.pay,'🧾 แจ้งโอนรอตรวจ'],['wait',T.wait,'✅ ของเข้าแล้ว รอแจ้งร้าน']].filter(x=>x[1]);
  p.innerHTML=`<div class="bh"><b>🔔 การแจ้งเตือน</b><a id="bellrd">อ่านทั้งหมดแล้ว</a><button class="btn xb" id="bellx">✕ ปิด</button></div>
  ${todo.length?`<div class="todo">${todo.map(([k,n,l])=>`<button data-bk="${k}">${l} <b>${n}</b></button>`).join('')}</div>`:''}
  ${L.length?L.map(e=>`<div class="ev${e.t>seen?' nw':''}" data-bk="${e.k}"><span class="ic">${e.i}</span><span class="tx"><div>${esc(e.h)}</div><span>${esc(e.s||'')}</span></span><span class="tm">${bellAgo(e.t)}</span></div>`).join('')
@@ -1090,7 +1090,7 @@ function tickOrders(){if(!oHold())loadOrders()}
 function ordersView(){OLIM=40;const hq=(location.hash.match(/NB\d{6}-\d+/i)||[])[0];if(hq){Q=hq.toUpperCase();history.replaceState(null,'',location.pathname)}$('wrap').innerHTML=`<div id="osum"></div><div class="chips" id="chips"></div>
  <div class="bar"><input id="q" type="search" placeholder="ค้นหาทุกสถานะ: เลขออเดอร์ / ร้าน / สินค้า" value="${esc(Q)}"><select id="ty" aria-label="ประเภทออเดอร์" style="flex:0 1 150px;min-width:120px"><option value="">ทุกประเภท</option><option>ร้านค้า</option><option>ส่งแทน</option><option>ลูกค้าปลีก</option><option>ปลีกออนไลน์</option></select>
  <button class="btn o" id="rf">🔄 รีเฟรช</button><span class="upd" id="upd"></span></div><div id="list"><div class="empty">กำลังโหลดออเดอร์…</div></div>`;
- let qt;$('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;OLIM=40;clearTimeout(qt);qt=setTimeout(renderOrders,150)};$('ty').onchange=e=>{TY=e.target.value;OLIM=40;renderOrders()};$('rf').onclick=()=>loadOrders(true);if(ME.role=='pick')$('ty').hidden=true;if(ME.role=='shop'){[...$('ty').options].forEach(x=>{if(x.value&&!RETAIL.includes(x.value))x.remove()});if($('ty').selectedIndex<0)$('ty').value=TY=''}   // หน้าร้านเห็นเฉพาะออเดอร์ปลีก (เซิร์ฟเวอร์กรองให้แล้ว) ดูอย่างเดียว
+ let qt;$('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;OLIM=40;clearTimeout(qt);qt=setTimeout(renderOrders,150)};$('ty').onchange=e=>{TY=e.target.value;OLIM=40;renderOrders()};$('rf').onclick=()=>loadOrders(true);if(ME.role=='pick')$('ty').hidden=true;if(ME.role=='shop'){[...$('ty').options].forEach(x=>{if(x.value&&!RETAIL.includes(x.value))x.remove()});if($('ty').selectedIndex<0)$('ty').value=TY=''}   // หน้าร้านเห็นและแก้ได้เฉพาะออเดอร์ปลีก (เซิร์ฟเวอร์กรองให้แล้ว)
 
  if(LAST)renderOrders();loadOrders();clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden)tickOrders()},60000)}
 async function loadOrders(force){try{const r=await get('orders',{days:60},force?0:2e4);if(!r.ok){if(r.err=='auth')return authFail();throw 0}
@@ -1100,24 +1100,26 @@ async function loadOrders(force){try{const r=await get('orders',{days:60},force?
   if(g==OSIG&&$('list')&&!$('list').querySelector('.empty')){oStamp();return}OSIG=g;renderOrders()}
  catch(e){const u=$('upd');if(u)u.textContent='โหลดไม่สำเร็จ จะลองใหม่อัตโนมัติ';const l=$('list');if(l&&!LAST)l.innerHTML='<div class="empty">โหลดออเดอร์ไม่สำเร็จ กด 🔄 รีเฟรช เพื่อลองใหม่</div>'}}
 function oStamp(){const u=$('upd');if(u)u.textContent=LAST?'อัปเดต '+new Date(LAST).toTimeString().slice(0,5):''}
-const oNext=o=>o.st=='ใหม่'?['เปิดบิลแล้ว','🧾 เปิดบิลแล้ว']:o.st=='เปิดบิลแล้ว'?['ส่งของแล้ว','🚚 ส่งของแล้ว']:null;
+// หน้าร้าน (กอล์ฟ, เก้า): ออเดอร์ปลีกเป็นยอดขาย City Bike → คีย์ขายใน Express ของ City Bike เอง · สถานะ "เปิดบิลแล้ว" แสดงเป็น "คีย์ขายแล้ว" (26 ธ.ค. 2569 ผู้ใช้สั่ง)
+const isShop=()=>!!ME&&ME.role=='shop',stL=s=>isShop()&&s=='เปิดบิลแล้ว'?'คีย์ขายแล้ว':s;
+const oNext=o=>isShop()?(o.st=='ใหม่'?['เปิดบิลแล้ว','⌨️ คีย์ขายใน City Bike แล้ว']:null):o.st=='ใหม่'?['เปิดบิลแล้ว','🧾 เปิดบิลแล้ว']:o.st=='เปิดบิลแล้ว'?['ส่งของแล้ว','🚚 ส่งของแล้ว']:null;
 function oActs(o){const n=oNext(o),b=BUSY[o.id]?'disabled':'',id=esc(o.id),op=OMORE==o.id;
- return `<div class="next">${n?`<button class="btn go" data-id="${id}" data-s="${n[0]}" ${b}>${b?'กำลังบันทึก…':n[1]}</button>`:''}<button class="btn o mo" data-om="${id}" aria-expanded="${op}">${op?'ปิด':'เปลี่ยนสถานะ'}</button></div>
- ${op?`<div class="other"><span>เปลี่ยน ${id} เป็น</span>${STS.filter(s=>s!=o.st).map(s=>`<button data-id="${id}" data-s="${s}" class="${s=='ยกเลิก'?'cx':''}" ${b}>${s}</button>`).join('')}</div>`:''}`}
+ return `${isShop()&&(o.st=='เปิดบิลแล้ว'||o.st=='ส่งของแล้ว')?`<div class="shf">${shipAct(o)}</div>`:''}<div class="next">${n?`<button class="btn go" data-id="${id}" data-s="${n[0]}" ${b}>${b?'กำลังบันทึก…':n[1]}</button>`:''}<button class="btn o mo" data-om="${id}" aria-expanded="${op}">${op?'ปิด':'เปลี่ยนสถานะ'}</button></div>
+ ${op?`<div class="other"><span>เปลี่ยน ${id} เป็น</span>${STS.filter(s=>s!=o.st).map(s=>`<button data-id="${id}" data-s="${s}" class="${s=='ยกเลิก'?'cx':''}" ${b}>${stL(s)}</button>`).join('')}</div>`:''}`}
 // แถบสรุป: งานค้าง + ยอดออเดอร์เว็บ (ไม่นับที่ยกเลิก)
 const oAge=t=>{const h=Math.floor((Date.now()-t)/36e5);return h<24?(h<1?'ไม่ถึง 1 ชม.':h+' ชม.'):Math.floor(h/24)+' วัน'};
 function oSum(){const e=$('osum');if(!e)return;const S=(L)=>L.reduce((a,o)=>a+(Number(o.sum)||0),0),N=O.filter(o=>o.st=='ใหม่'),B=O.filter(o=>o.st=='เปิดบิลแล้ว'),ok=O.filter(o=>o.st!='ยกเลิก'&&o.type!='ทดสอบ'),d0=new Date();d0.setHours(0,0,0,0);const T=ok.filter(o=>o.t>=+d0),W=ok.filter(o=>o.t>=+d0-6*864e5),old=N.length?Math.min(...N.map(o=>o.t)):0,oldB=B.length?Math.min(...B.map(o=>o.su||o.t)):0;
- e.innerHTML=`<div class="osum"><button data-os="ใหม่" class="${old&&Date.now()-old>864e5?'w':''}"><span>รอเปิดบิล</span><b>${N.length} ใบ</b><small>${N.length?fmt(S(N))+' รอนานสุด '+oAge(old):'ไม่มีงานค้าง'}</small></button><button data-os="เปิดบิลแล้ว" class="${oldB&&Date.now()-oldB>2*864e5?'w':''}"><span>รอส่งของ</span><b>${B.length} ใบ</b><small>${B.length?fmt(S(B))+' รอนานสุด '+oAge(oldB):'ไม่มีงานค้าง'}</small></button><div><span>ออเดอร์วันนี้</span><b>${fmt(S(T))}</b><small>${T.length} ใบ</small></div><div><span>7 วันล่าสุด</span><b>${fmt(S(W))}</b><small>${W.length} ใบ</small></div></div>`;
+ e.innerHTML=`<div class="osum"><button data-os="ใหม่" class="${old&&Date.now()-old>864e5?'w':''}"><span>${isShop()?'รอคีย์ขาย':'รอเปิดบิล'}</span><b>${N.length} ใบ</b><small>${N.length?fmt(S(N))+' รอนานสุด '+oAge(old):'ไม่มีงานค้าง'}</small></button><button data-os="เปิดบิลแล้ว" class="${oldB&&Date.now()-oldB>2*864e5?'w':''}"><span>รอส่งของ</span><b>${B.length} ใบ</b><small>${B.length?fmt(S(B))+' รอนานสุด '+oAge(oldB):'ไม่มีงานค้าง'}</small></button><div><span>ออเดอร์วันนี้</span><b>${fmt(S(T))}</b><small>${T.length} ใบ</small></div><div><span>7 วันล่าสุด</span><b>${fmt(S(W))}</b><small>${W.length} ใบ</small></div></div>`;
  e.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{FIL=b.dataset.os;OLIM=40;Q='';$('q').value='';renderOrders()})}
 const oBadge=o=>{const c=`badge ${o.type=='ร้านค้า'?'b-shop':o.type=='ส่งแทน'?'b-ds':'b-ret'}`,t=`${o.type=='ส่งแทน'?'📦 ':''}${esc(o.type)}${o.code?' · '+esc(o.code):''}`;return o.code&&canCust()?`<button class="${c} go" data-cug="${esc(o.code)}" title="ดูข้อมูลร้าน ${esc(o.code)}">${t} ›</button>`:`<span class="${c}">${t}</span>`};
 function renderOrders(){if(ME&&ME.role=='pick')return renderPick();const cnt={};STS.forEach(s=>cnt[s]=0);O.forEach(o=>cnt[o.st]=(cnt[o.st]||0)+1);setNB({orders:cnt['ใหม่']});if(!$('list')||TAB!='orders')return;oSum();
  const q=Q.trim().toLowerCase();
- $('chips').innerHTML=[...STS,'ทั้งหมด'].map(s=>`<button data-f="${s}" class="${FIL==s&&!q?'on':''}">${s}${s=='ใหม่'&&cnt[s]?`<b>${cnt[s]}</b>`:(s!='ทั้งหมด'?` (${cnt[s]||0})`:'')}</button>`).join('');
+ $('chips').innerHTML=[...STS,'ทั้งหมด'].map(s=>`<button data-f="${s}" class="${FIL==s&&!q?'on':''}">${stL(s)}${s=='ใหม่'&&cnt[s]?`<b>${cnt[s]}</b>`:(s!='ทั้งหมด'?` (${cnt[s]||0})`:'')}</button>`).join('');
  $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{FIL=b.dataset.f;OLIM=40;if(Q){Q='';$('q').value=''}renderOrders()});oStamp();
- const A=O.filter(o=>(q||FIL=='ทั้งหมด'||o.st==FIL||o.id==BOPEN||o.id==SOPEN||o.id==ANED)&&(!TY||o.type==TY)&&(!q||[o.id,o.code,o.shop,o.who,o.items,o.note,o.anote,o.bz].join(' ').toLowerCase().includes(q))),L=A.slice(0,OLIM);
+ const A=O.filter(o=>(q||FIL=='ทั้งหมด'||o.st==FIL||o.id==BOPEN||o.id==SOPEN||o.id==ANED||o.id==PFORM.id)&&(!TY||o.type==TY)&&(!q||[o.id,o.code,o.shop,o.who,o.items,o.note,o.anote,o.bz].join(' ').toLowerCase().includes(q))),L=A.slice(0,OLIM);
  if(!L.length){$('list').innerHTML=`<div class="empty">${q?'ไม่พบออเดอร์ที่ค้นหา (ค้นได้ย้อนหลัง 60 วัน)':FIL=='ใหม่'?'ไม่มีออเดอร์ใหม่ 👍':'ไม่มีออเดอร์ในหมวดนี้'}</div>`;return}
  $('list').innerHTML=(q?`<p class="found">พบ ${A.length} ออเดอร์ จากทุกสถานะ</p>`:'')+'<div class="grid">'+L.map(o=>{const k=STS.indexOf(o.st);return `<div class="card s${k}">
-  <div class="top"><span><span class="id">${esc(o.id)}</span><span class="stb o${k}">${esc(o.st)}</span></span><span class="t">${tfmt(o.t)}${o.st=='ใหม่'&&Date.now()-o.t>864e5?` <span class="age">รอมา ${oAge(o.t)}</span>`:''}</span></div>
+  <div class="top"><span><span class="id">${esc(o.id)}</span><span class="stb o${k}">${esc(stL(o.st))}</span></span><span class="t">${tfmt(o.t)}${o.st=='ใหม่'&&Date.now()-o.t>864e5?` <span class="age">รอมา ${oAge(o.t)}</span>`:''}</span></div>
   <div class="who">${o.code&&canCust()?`<button data-cug="${esc(o.code)}">${esc(o.shop)}</button>`:esc(o.shop)}${o.who?` · <span style="font-weight:400">${esc(o.who)}</span>`:''}</div>
   <div>${oBadge(o)}</div>
   <div class="sum">${fmt(o.sum)} <span class="t" style="font-weight:400">· ${o.n} ชิ้น</span></div>
@@ -1125,7 +1127,7 @@ function renderOrders(){if(ME&&ME.role=='pick')return renderPick();const cnt={};
   ${anoteHtml(o)}${billHtml(o)}
   <div class="tools">${canShip()?`<button class="tool" data-ship="${esc(o.id)}">🚚 ${o.ship?'แก้ค่าขนส่ง':'ค่าขนส่ง'}</button>`:''}${canNote()&&!o.anote&&ANED!=o.id?`<button class="tool" data-an="${esc(o.id)}">💬 หมายเหตุ</button>`:''}${soBtn(o)}<button class="tool" data-cp="${esc(o.id)}">📋 คัดลอก</button></div>
   ${SOPEN==o.id&&canBill()?soPanel(o):''}
-  ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}${ME.role=='shop'?'':oActs(o)}</div>`}).join('')+'</div>'+(A.length>L.length?`<button class="btn o more" id="omore">แสดงเพิ่ม (เหลืออีก ${A.length-L.length})</button>`:'');
+  ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}${oActs(o)}</div>`}).join('')+'</div>'+(A.length>L.length?`<button class="btn o more" id="omore">แสดงเพิ่ม (เหลืออีก ${A.length-L.length})</button>`:'');
  $('list').querySelectorAll('[data-cug]').forEach(b=>b.onclick=()=>cuGo(b.dataset.cug));
  if($('omore'))$('omore').onclick=()=>{OLIM+=40;renderOrders()};
  $('list').querySelectorAll('[data-om]').forEach(b=>b.onclick=()=>{OMORE=OMORE==b.dataset.om?null:b.dataset.om;renderOrders()});
@@ -1133,6 +1135,9 @@ function renderOrders(){if(ME&&ME.role=='pick')return renderPick();const cnt={};
  $('list').querySelectorAll('[data-ship]').forEach(b=>b.onclick=()=>setShip(b.dataset.ship));
  $('list').querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>billOpen(b.dataset.bill));
  soBind();
+ $('list').querySelectorAll('.shf [data-how]').forEach(b=>b.onclick=()=>{PFORM={id:b.dataset.id,how:b.dataset.how};renderOrders()});
+ $('list').querySelectorAll('.shf [data-go]').forEach(b=>b.onclick=()=>pickSubmit(PFORM.id));
+ $('list').querySelectorAll('.shf [data-cancelform]').forEach(b=>b.onclick=()=>{PFORM={};renderOrders()});
  $('list').querySelectorAll('[data-bck]').forEach(c=>c.onchange=()=>{BSEL[c.dataset.bck]=c.checked});
  $('list').querySelectorAll('[data-bsave]').forEach(b=>b.onclick=()=>billSave(b.dataset.bsave,b));
  $('list').querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>{BOPEN=null;renderOrders()});
@@ -1142,7 +1147,7 @@ function renderOrders(){if(ME&&ME.role=='pick')return renderPick();const cnt={};
  $('list').querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>saveANote(b.dataset.ans,document.querySelector('[data-ant]').value));
  $('list').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const o=O.find(x=>x.id==b.dataset.cp);const t=`ออเดอร์ ${o.id} (${o.type}${o.code?' '+o.code:''})\n${o.shop}${o.who?' · '+o.who:''}\n\n${o.items}${o.ship?`\nค่าขนส่ง ${fmt(o.ship)}\nรวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}`:''}${o.note?'\nหมายเหตุ: '+o.note:''}`;
   try{await navigator.clipboard.writeText(t);b.textContent='✅ คัดลอกแล้ว'}catch(_){b.textContent='✖ คัดลอกไม่ได้'}setTimeout(()=>b.textContent='📋 คัดลอก',1500)})}
-function canShip(){return ME&&(ME.role=='all'||ME.role=='admin')}
+function canShip(){return ME&&['all','admin','shop'].includes(ME.role)}
 // ส่งแทน (Dropship) — ใบปะหน้า 10 ธ.ค. 2569
 function dsHtml(o){const F=o.dsf||[];return `<div class="dsx"><div class="dsh">📦 ส่งแทนลูกค้า${o.ds?` · <b>${esc(o.ds)}</b>`:''}</div>${F.length?F.map((f,i)=>`<button class="lblb" data-lbl="${esc(o.id)}" data-fid="${esc(f.id)}">⬇️ ดาวน์โหลดใบปะหน้า${F.length>1?' '+(i+1):''}</button>`).join(''):'<div class="t" style="color:#b45309">⚠️ ยังไม่มีไฟล์ใบปะหน้า</div>'}</div>`}
 async function getLabel(b,id,fid){const t=b.textContent;b.disabled=true;b.textContent='กำลังดาวน์โหลด…';try{const r=await api({op:'label',id,fid});if(!r.ok)throw new Error(r.msg||'');
@@ -1150,7 +1155,7 @@ async function getLabel(b,id,fid){const t=b.textContent;b.disabled=true;b.textCo
  const a=document.createElement('a');a.href=url;a.download=r.name||('ใบปะหน้า '+id);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);b.textContent='✅ ดาวน์โหลดแล้ว'}catch(e){alert('ดาวน์โหลดใบปะหน้าไม่สำเร็จ '+(e.message||''));b.textContent=t}b.disabled=false}
 // หมายเหตุภายใน (ลูกค้าไม่เห็น) — 10 ธ.ค. 2569
 let ANED=null;
-function canNote(){return ME&&['all','admin','acct'].includes(ME.role)}
+function canNote(){return ME&&['all','admin','acct','shop'].includes(ME.role)}
 function anoteHtml(o){if(ANED==o.id)return `<div class="anote ed"><div class="anh">💬 หมายเหตุภายใน · ลูกค้าไม่เห็น</div><textarea data-ant rows="3" placeholder="เช่น รอโอนก่อนส่ง / ส่งพร้อมรอบรถวันศุกร์">${esc(o.anote||'')}</textarea><div class="anb"><button class="btn" data-ans="${esc(o.id)}">บันทึก</button><button class="btn o" data-anx="1">ยกเลิก</button>${o.anote?'<span class="t">ลบข้อความทั้งหมดแล้วกดบันทึก = ลบหมายเหตุ</span>':''}</div></div>`;
  if(o.anote)return `<div class="anote"><div class="anh">💬 หมายเหตุภายใน${o.anby?` · ${esc(o.anby)}`:''}</div><div class="ant">${esc(o.anote)}</div>${canNote()?`<button class="anedit" data-an="${esc(o.id)}">✏️ แก้</button>`:''}</div>`;
  return ''}
@@ -1161,7 +1166,7 @@ async function setShip(id){const o=O.find(x=>x.id==id);if(!o)return;const v=prom
 async function setSt(id,s,undo){const o=O.find(x=>x.id==id);if(!o||o.st==s||BUSY[id])return;if(s=='ยกเลิก'&&!confirm(`ยกเลิกออเดอร์ ${id} ?`))return;
  const old=o.st,su=o.su;o.st=s;o.su=Date.now();BUSY[id]=1;OMORE=null;const bill=!undo&&s=='เปิดบิลแล้ว'&&canBill()&&!o.bz;if(BOPEN==id)BOPEN=null;if(bill)billOpen(id);else renderOrders();
  let ok=false;try{const r=await api({op:'status',id,st:s});if(!r.ok){if(r.err=='auth')return authFail();throw 0}ok=true}catch(e){const x=O.find(y=>y.id==id)||o;x.st=old;x.su=su;if(BOPEN==id)BOPEN=null;toast(`บันทึกสถานะ ${id} ไม่สำเร็จ ลองใหม่อีกครั้ง`,{err:1})}
- delete BUSY[id];renderOrders();if(ok)undo?toast(`${id} กลับเป็น "${s}" แล้ว`):toast(`${id} → ${s}`,{act:'เลิกทำ',fn:()=>setSt(id,old,1)})}
+ delete BUSY[id];renderOrders();if(ok)undo?toast(`${id} กลับเป็น "${stL(s)}" แล้ว`):toast(`${id} → ${stL(s)}`,{act:'เลิกทำ',fn:()=>setSt(id,old,1)})}
 // ---------- ใบสั่งขาย Express จากออเดอร์ (22 ธ.ค. 2569) — ดู/คัดลอกอย่างเดียว ยังไม่ส่งเข้า Express เอง ----------
 let SOPEN=null,SOD=null,SOP={};const SOVAT={nava:'1 - รวม VAT',wan:'ไม่มี VAT'};
 function soBtn(o){return !canBill()||o.st=='ยกเลิก'?'':`<button class="tool${SOPEN==o.id?' on':''}" data-so="${esc(o.id)}">📝 ${SOPEN==o.id?'ปิดใบสั่งขาย':'ใบสั่งขาย'}</button>`}
@@ -1225,8 +1230,7 @@ function renderPick(){const cnt={'เปิดบิลแล้ว':0,'ส่�
  $('list').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>pickSubmit(PFORM.id));
  $('list').querySelectorAll('[data-cancelform]').forEach(b=>b.onclick=()=>{PFORM={};renderPick()});
 }
-function pickCard(o){const k=STS.indexOf(o.st);const open=PFORM.id==o.id;const isC=PFORM.how=='courier';
- let act='';
+function shipAct(o){const open=PFORM.id==o.id,isC=PFORM.how=='courier';let act='';
  if(o.st=='เปิดบิลแล้ว'&&!open)act=`<div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-how="driver" data-id="${esc(o.id)}">🛵 ขับรถไปส่ง</button><button class="btn o" data-how="courier" data-id="${esc(o.id)}">📮 ส่งขนส่งเอกชน</button></div>`;
  if(o.st=='เปิดบิลแล้ว'&&open)act=`<div style="background:#f4f7fb;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px">
    <b>${isC?'📮 ขนส่งเอกชน':'🛵 ขับรถไปส่ง'}</b>
@@ -1235,6 +1239,8 @@ function pickCard(o){const k=STS.indexOf(o.st);const open=PFORM.id==o.id;const i
    <label>📷 ถ่ายรูปใบปะหน้า (จำเป็น) <input type="file" id="pkp" accept="image/*,application/pdf" capture="environment"></label>`:''}
    <div class="acts" style="display:flex;gap:8px"><button class="btn" data-go="1">✅ ยืนยันส่งของแล้ว</button><button class="btn o" data-cancelform="1">ยกเลิก</button></div></div>`;
  if(o.st=='ส่งของแล้ว')act=`<div class="ok-s">✅ ส่งของแล้ว ${fdate(o.sd)} · ${esc(o.how||'')}${o.trk?' · พัสดุ '+esc(o.trk):''}</div>${/^https:/.test(o.lbl||'')?`<a href="${esc(o.lbl)}" target="_blank" class="upd">📄 ดูใบปะหน้า</a>`:''}`;
+ return act}
+function pickCard(o){const k=STS.indexOf(o.st),act=shipAct(o);
  return `<div class="card s${k}"><div class="top"><span class="id">${esc(o.id)}</span><span class="t">${tfmt(o.t)}</span></div>
   <div><span class="badge ${o.type=='ร้านค้า'?'b-shop':o.type=='ส่งแทน'?'b-ds':'b-ret'}">${esc(o.type)}${o.code?' · '+esc(o.code):''}</span></div>
   <div class="who">${esc(o.shop)}${o.who?` · <span style="font-weight:400">${esc(o.who)}</span>`:''}</div>
