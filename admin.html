@@ -414,14 +414,14 @@ let TAB='';
 const TABS_S={cust:'ข้อมูลร้าน',dst:'รถที่ร้านมี',svc:'เซอร์วิส',svst:'ผลงานช่าง',prod:'สินค้า',photo:'รูปสินค้า',dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง',reg:'ทะเบียนรถ'};
 const TABS={cust:'🏬 ข้อมูลร้านค้า',dst:'🚲 รถ DAHON ที่ร้านมี',svc:'🔧 งานเซอร์วิส',svst:'⏱️ ผลงานช่าง',prod:'🔎 สินค้า & สต๊อก',photo:'📷 รูปสินค้า',dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน',reg:'🎫 ทะเบียนรถ'};
 function myTabs(){const L=baseTabs();if(!ME||!ME.sv)return L;if(ME.role=='tech')return ME.hq?['svc','reqs','svst']:['svc','svst'];const i=L.indexOf('reqs');L.splice(i+1,0,'svc','svst');return L}
-function baseTabs(){const r=ME&&ME.role;return r=='admin'?['cust','dst','orders','pay','reg','pre','stock','act','wait','grow','dash','prod','photo']:r=='all'?['cust','dst','reqs','orders','pay','reg','pre','stock','act','wait','grow','dash','prod','photo']:r=='acct'?['dst','reqs','orders','pay','reg','pre','stock','prod','photo']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs','reg','prod','photo']:r=='shop'?['reqs','reg']:['reqs']}
+function baseTabs(){const r=ME&&ME.role;return r=='admin'?['cust','dst','orders','pay','reg','pre','stock','act','wait','grow','dash','prod','photo']:r=='all'?['cust','dst','reqs','orders','pay','reg','pre','stock','act','wait','grow','dash','prod','photo']:r=='acct'?['dst','reqs','orders','pay','reg','pre','stock','prod','photo']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs',...(r=='shop'?['orders']:[]),'reg','prod','photo']:r=='shop'?['reqs','orders','reg']:['reqs']}
 const NGROUP=[['งานประจำวัน',['orders','prod','pay','reqs','svc','reg']],['ร้านค้า',['dst','cust','pre','wait','grow','act']],['ข้อมูลสต๊อก',['stock']],['รายงาน',['dash','svst']]];
 let NB={};   // ตัวเลขงานค้างบนเมนู
 const tabIc=t=>TABS[t].split(' ')[0],tabNm=t=>TABS[t].slice(TABS[t].indexOf(' ')+1);
 const navBd=t=>`<b class="nbd" data-bd="${t}" ${NB[t]?'':'hidden'}>${NB[t]||''}</b>`;
 const navGroups=()=>{const T=myTabs();return NGROUP.map(([g,L])=>[g,L.filter(t=>T.includes(t))]).filter(x=>x[1].length)};
 function dockTabs(){const L=navGroups().flatMap(x=>x[1]);return L.length<=5?L:L.slice(0,4)}
-function main(){const T=myTabs();if(!T.includes(TAB))TAB=T.includes('orders')?'orders':T[0];const G=navGroups(),D=dockTabs(),mn=T.length>D.length;
+function main(){const T=myTabs();if(!T.includes(TAB))TAB=T.includes('orders')&&ME.role!='shop'?'orders':T[0];const G=navGroups(),D=dockTabs(),mn=T.length>D.length;
  $('app').innerHTML=`<header class="${mn?'hm':''}"><h1><img src="logo-nava.png" alt="Nava Bike"><span class="hb">หลังร้าน</span><span class="ht" id="ht"></span> <span class="me">คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1>${bellSrc().length?'<button id="bell" class="bell" title="การแจ้งเตือน" aria-label="การแจ้งเตือน">🔔<b id="belln" hidden></b></button>':''}<button id="out">ออกจากระบบ</button></header><div id="bellp" class="bellp" hidden></div>
  <div class="shell${T.length>1?'':' solo'}">${T.length>1?`<nav class="side" aria-label="เมนู">${G.map(([g,L])=>`<div class="ng">${g}</div>${L.map(t=>`<button class="nb" data-t="${t}"><span class="te">${tabIc(t)}</span><span class="tx">${tabNm(t)}</span>${navBd(t)}</button>`).join('')}`).join('')}</nav>`:''}<main class="wrap" id="wrap"></main></div>
  ${T.length>1?`<nav class="dock" aria-label="เมนูหลัก">${D.map(t=>`<button data-t="${t}"><span class="te">${tabIc(t)}</span><span>${TABS_S[t]}</span>${navBd(t)}</button>`).join('')}${mn?'<button data-menu><span class="te">☰</span><span>เมนู</span></button>':''}</nav>`:''}`;
@@ -514,7 +514,7 @@ function bellAll(){return Object.values(BELL.ev).flat().sort((a,b)=>b.t-a.t)}
 function bellBadge(){const b=$('belln');if(!b)return;const seen=bellSeen(),n=bellAll().filter(e=>e.t>seen).length;
  b.hidden=!n;b.textContent=n>99?'99+':n}
 function bellRender(first){const p=$('bellp');if(!p)return;const seen=bellSeen(),L=bellAll().slice(0,60),T=BELL.todo,pick=ME&&ME.role=='pick';
- const todo=[['orders',T.orders,pick?'📋 รอจัดของ':'📋 ออเดอร์ใหม่รอเปิดบิล'],['pay',T.pay,'🧾 แจ้งโอนรอตรวจ'],['wait',T.wait,'✅ ของเข้าแล้ว รอแจ้งร้าน']].filter(x=>x[1]);
+ const todo=[['orders',T.orders,pick?'📋 รอจัดของ':ME&&ME.role=='shop'?'📋 ออเดอร์ปลีกใหม่':'📋 ออเดอร์ใหม่รอเปิดบิล'],['pay',T.pay,'🧾 แจ้งโอนรอตรวจ'],['wait',T.wait,'✅ ของเข้าแล้ว รอแจ้งร้าน']].filter(x=>x[1]);
  p.innerHTML=`<div class="bh"><b>🔔 การแจ้งเตือน</b><a id="bellrd">อ่านทั้งหมดแล้ว</a><button class="btn xb" id="bellx">✕ ปิด</button></div>
  ${todo.length?`<div class="todo">${todo.map(([k,n,l])=>`<button data-bk="${k}">${l} <b>${n}</b></button>`).join('')}</div>`:''}
  ${L.length?L.map(e=>`<div class="ev${e.t>seen?' nw':''}" data-bk="${e.k}"><span class="ic">${e.i}</span><span class="tx"><div>${esc(e.h)}</div><span>${esc(e.s||'')}</span></span><span class="tm">${bellAgo(e.t)}</span></div>`).join('')
@@ -1090,7 +1090,8 @@ function tickOrders(){if(!oHold())loadOrders()}
 function ordersView(){OLIM=40;const hq=(location.hash.match(/NB\d{6}-\d+/i)||[])[0];if(hq){Q=hq.toUpperCase();history.replaceState(null,'',location.pathname)}$('wrap').innerHTML=`<div id="osum"></div><div class="chips" id="chips"></div>
  <div class="bar"><input id="q" type="search" placeholder="ค้นหาทุกสถานะ: เลขออเดอร์ / ร้าน / สินค้า" value="${esc(Q)}"><select id="ty" aria-label="ประเภทออเดอร์" style="flex:0 1 150px;min-width:120px"><option value="">ทุกประเภท</option><option>ร้านค้า</option><option>ส่งแทน</option><option>ลูกค้าปลีก</option><option>ปลีกออนไลน์</option></select>
  <button class="btn o" id="rf">🔄 รีเฟรช</button><span class="upd" id="upd"></span></div><div id="list"><div class="empty">กำลังโหลดออเดอร์…</div></div>`;
- let qt;$('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;OLIM=40;clearTimeout(qt);qt=setTimeout(renderOrders,150)};$('ty').onchange=e=>{TY=e.target.value;OLIM=40;renderOrders()};$('rf').onclick=()=>loadOrders(true);if(ME.role=='pick')$('ty').hidden=true;
+ let qt;$('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;OLIM=40;clearTimeout(qt);qt=setTimeout(renderOrders,150)};$('ty').onchange=e=>{TY=e.target.value;OLIM=40;renderOrders()};$('rf').onclick=()=>loadOrders(true);if(ME.role=='pick')$('ty').hidden=true;if(ME.role=='shop'){[...$('ty').options].forEach(x=>{if(x.value&&!RETAIL.includes(x.value))x.remove()});if($('ty').selectedIndex<0)$('ty').value=TY=''}   // หน้าร้านเห็นเฉพาะออเดอร์ปลีก (เซิร์ฟเวอร์กรองให้แล้ว) ดูอย่างเดียว
+
  if(LAST)renderOrders();loadOrders();clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden)tickOrders()},60000)}
 async function loadOrders(force){try{const r=await get('orders',{days:60},force?0:2e4);if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   if(LAST&&oHold())return;
@@ -1124,7 +1125,7 @@ function renderOrders(){if(ME&&ME.role=='pick')return renderPick();const cnt={};
   ${anoteHtml(o)}${billHtml(o)}
   <div class="tools">${canShip()?`<button class="tool" data-ship="${esc(o.id)}">🚚 ${o.ship?'แก้ค่าขนส่ง':'ค่าขนส่ง'}</button>`:''}${canNote()&&!o.anote&&ANED!=o.id?`<button class="tool" data-an="${esc(o.id)}">💬 หมายเหตุ</button>`:''}${soBtn(o)}<button class="tool" data-cp="${esc(o.id)}">📋 คัดลอก</button></div>
   ${SOPEN==o.id&&canBill()?soPanel(o):''}
-  ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}${oActs(o)}</div>`}).join('')+'</div>'+(A.length>L.length?`<button class="btn o more" id="omore">แสดงเพิ่ม (เหลืออีก ${A.length-L.length})</button>`:'');
+  ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}${ME.role=='shop'?'':oActs(o)}</div>`}).join('')+'</div>'+(A.length>L.length?`<button class="btn o more" id="omore">แสดงเพิ่ม (เหลืออีก ${A.length-L.length})</button>`:'');
  $('list').querySelectorAll('[data-cug]').forEach(b=>b.onclick=()=>cuGo(b.dataset.cug));
  if($('omore'))$('omore').onclick=()=>{OLIM+=40;renderOrders()};
  $('list').querySelectorAll('[data-om]').forEach(b=>b.onclick=()=>{OMORE=OMORE==b.dataset.om?null:b.dataset.om;renderOrders()});
