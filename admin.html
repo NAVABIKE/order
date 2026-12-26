@@ -365,11 +365,13 @@ async function api(o){const b=SU?Object.assign({a:'staff',u:SU.u,pin:SU.pin},o):
  finally{if(w){MUT++;WRN--}netBar(-1)}}
 // ดึงข้อมูลชุดเดียวใช้ร่วมกัน: หน้าจอ กระดิ่ง และตัวเลขบนเมนู ไม่ยิงซ้ำ (23 ธ.ค. 2569) · age = ยอมใช้ของที่ดึงมาไม่เกินกี่ ms
 // ถ้ามีการบันทึกคาบเกี่ยวระหว่างดึง จะดึงใหม่ให้ เพื่อไม่ให้สถานะเก่ามาทับของที่เพิ่งกด
+// ออเดอร์ลูกค้าปลีก: หน้าร้าน City Bike จัด แพ็ก ส่งเอง → คนจัดของ (role pick: มึด, เน) ไม่เห็นทั้งรายการ ตัวเลข และกระดิ่ง (26 ธ.ค. 2569 ผู้ใช้สั่ง)
+const RETAIL=['ลูกค้าปลีก','ปลีกออนไลน์'];
 function get(op,args,age){const k=op+JSON.stringify(args||{}),c=RC[k];
  if(c&&c.m==MUT&&!WRN){if(c.p)return c.p;if(age&&Date.now()-c.t<age)return Promise.resolve(c.r)}
  const e=RC[k]={m:MUT,t:0,r:null},ses=SES;
  e.p=(async()=>{for(let i=0;;i++){for(let n=0;WRN&&n<100;n++)await new Promise(r=>setTimeout(r,150));
-  const m=MUT;e.m=m;const r=await api(Object.assign({op},args));if(ses!=SES)throw new Error('old');
+  const m=MUT;e.m=m;const r=await api(Object.assign({op},args));if(op=='orders'&&r&&r.orders&&ME&&ME.role=='pick')r.orders=r.orders.filter(o=>!RETAIL.includes(o.type));if(ses!=SES)throw new Error('old');
   if(MUT!=m&&i<2)continue;e.t=Date.now();e.r=r;e.p=null;return r}})();
  e.p.catch(()=>{if(RC[k]==e)delete RC[k]});return e.p}
 // ล้างข้อมูลทุกอย่างในหน้าเมื่อออกจากระบบ/เปลี่ยนคน
@@ -1088,7 +1090,7 @@ function tickOrders(){if(!oHold())loadOrders()}
 function ordersView(){OLIM=40;const hq=(location.hash.match(/NB\d{6}-\d+/i)||[])[0];if(hq){Q=hq.toUpperCase();history.replaceState(null,'',location.pathname)}$('wrap').innerHTML=`<div id="osum"></div><div class="chips" id="chips"></div>
  <div class="bar"><input id="q" type="search" placeholder="ค้นหาทุกสถานะ: เลขออเดอร์ / ร้าน / สินค้า" value="${esc(Q)}"><select id="ty" aria-label="ประเภทออเดอร์" style="flex:0 1 150px;min-width:120px"><option value="">ทุกประเภท</option><option>ร้านค้า</option><option>ส่งแทน</option><option>ลูกค้าปลีก</option><option>ปลีกออนไลน์</option></select>
  <button class="btn o" id="rf">🔄 รีเฟรช</button><span class="upd" id="upd"></span></div><div id="list"><div class="empty">กำลังโหลดออเดอร์…</div></div>`;
- let qt;$('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;OLIM=40;clearTimeout(qt);qt=setTimeout(renderOrders,150)};$('ty').onchange=e=>{TY=e.target.value;OLIM=40;renderOrders()};$('rf').onclick=()=>loadOrders(true);
+ let qt;$('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;OLIM=40;clearTimeout(qt);qt=setTimeout(renderOrders,150)};$('ty').onchange=e=>{TY=e.target.value;OLIM=40;renderOrders()};$('rf').onclick=()=>loadOrders(true);if(ME.role=='pick')$('ty').hidden=true;
  if(LAST)renderOrders();loadOrders();clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden)tickOrders()},60000)}
 async function loadOrders(force){try{const r=await get('orders',{days:60},force?0:2e4);if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   if(LAST&&oHold())return;
