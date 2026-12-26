@@ -326,6 +326,16 @@ table.ch th{top:56px}
 .cubl>summary{grid-template-columns:minmax(0,1fr) auto}.cubl .in{padding-left:0}.cubl .in td:nth-child(1){overflow-wrap:anywhere}
 .cusr{font-size:14px;color:var(--mut)}
 @media(max-width:760px){.cuo{grid-template-columns:minmax(0,1fr)}.cuk{grid-template-columns:repeat(2,minmax(0,1fr))}.cuk b{font-size:20px}.cub{padding:13px 13px}.cui .in{padding-left:0}.cuc small{font-size:12px}.cuc button:nth-child(odd) small{visibility:hidden}.cur{padding:11px 12px;grid-template-columns:24px minmax(0,1fr) auto}.bar #cuq{flex:1 0 100%}.cup span:last-child{transform:translateX(-80%)}}
+/* ปุ่มปิด / ปุ่มกลับ (26 ธ.ค. 2569): สีกรมท่าทึบเห็นชัด · หัวหน้าต่างติดบนจอ · .xb = ปิด/กลับ · .xq = ปิดที่อยู่คู่กับปุ่มบันทึก */
+.btn.xb,header .btn.xb{background:#1f3f7a;color:#fff;border:1px solid #1f3f7a;min-height:46px;padding:0 18px;font-size:16px;font-weight:700;border-radius:12px;white-space:nowrap;flex:none}.btn.xb:hover{background:#16305f}
+.btn.xq{background:#dbe5f7;color:#1f3f7a;border:1px solid #8fa9d6;font-weight:700}
+.sheet .pn{max-height:94%}
+.svdh{position:sticky;top:-16px;z-index:5;background:#fff;margin:-16px -16px 12px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center;border-radius:18px 18px 0 0}.svdh h3{margin:0;min-width:0}
+.bkb{position:sticky;top:var(--pst,0px);z-index:4;background:var(--bg);padding:8px 0}.bkb .btn.xb{flex:none}
+.mcl{position:sticky;bottom:-16px;z-index:5;background:#fff;margin:14px -16px -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.mcl .btn.xb{width:100%;min-height:54px;font-size:18px}
+.mout.btn{color:#b3140d;border-color:#f3c2bf}
+.bellp .bh .btn.xb{min-height:42px;padding:0 14px;font-size:15px}
+.chead .btn.o{color:#1f3f7a;font-weight:700;font-size:16px;min-height:46px;padding:0 16px;flex:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -415,15 +425,15 @@ function main(){const T=myTabs();if(!T.includes(TAB))TAB=T.includes('orders')?'o
  if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000);if(TAB!='reqs')loadReqs()}}
 function logout(){wipe();loginView()}
 function go(t){if(t=='cust'&&TAB==t&&CUS)return cuBack();if(t!=TAB){window.scrollTo(0,0);document.querySelectorAll('.toast').forEach(e=>e.remove())}TAB=t;show()}
-function menuOpen(){const el=document.createElement('div');el.className='sheet';el.innerHTML=`<div class="pn" role="dialog" aria-label="เมนูทั้งหมด"><div class="svdh"><h3>เมนูทั้งหมด</h3><button class="btn o" data-x>ปิด</button></div>
+function menuOpen(){const el=document.createElement('div');el.className='sheet';el.innerHTML=`<div class="pn" role="dialog" aria-label="เมนูทั้งหมด"><div class="svdh"><h3>เมนูทั้งหมด</h3><button class="btn xb" data-x>✕ ปิด</button></div>
  ${navGroups().map(([g,L])=>`<div class="ng">${g}</div><div class="mgrid">${L.map(t=>`<button data-t="${t}" class="${TAB==t?'on':''}"><span class="te">${tabIc(t)}</span>${tabNm(t)}${navBd(t)}</button>`).join('')}</div>`).join('')}
- <button class="btn o mout" data-out>ออกจากระบบ (คุณ${esc(ME.name)})</button></div>`;
+ <button class="btn o mout" data-out>ออกจากระบบ (คุณ${esc(ME.name)})</button><div class="mcl"><button class="btn xb" data-x>✕ ปิดเมนู</button></div></div>`;
  document.body.appendChild(el);el.onclick=e=>{if(e.target==el||e.target.closest('[data-x]'))return el.remove();if(e.target.closest('[data-out]'))return logout();const b=e.target.closest('[data-t]');if(b){el.remove();go(b.dataset.t)}}}
 // อัปเดตตัวเลขงานค้างบนเมนู + ชื่อแท็บเบราว์เซอร์
 function setNB(o){Object.assign(NB,o);document.querySelectorAll('[data-bd]').forEach(b=>{const n=NB[b.dataset.bd]||0;b.hidden=!n;b.textContent=n>99?'99+':n});
  const T=ME?myTabs():[],n=['orders','pay','reqs'].reduce((a,t)=>a+(T.includes(t)?NB[t]||0:0),0);document.title=(n?`(${n}) `:'')+'หลังร้าน นาวาไบค์'}
 function show(){const D=dockTabs();document.querySelectorAll('.side [data-t],.dock [data-t]').forEach(b=>{const on=b.dataset.t==(TAB=='photo'?'prod':TAB);b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
- const m=document.querySelector('[data-menu]');if(m)m.classList.toggle('on',!D.includes(TAB=='photo'?'prod':TAB));$('ht').textContent=tabNm(TAB);
+ const m=document.querySelector('[data-menu]');if(m)m.classList.toggle('on',!D.includes(TAB=='photo'?'prod':TAB));$('ht').textContent=tabNm(TAB);{const hd=document.querySelector('header');if(hd)$('wrap').style.setProperty('--pst',hd.offsetHeight+'px')}
  TAB=='cust'?custView():TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():TAB=='photo'?photoView():TAB=='prod'?prodView():TAB=='svc'?svcView():TAB=='svst'?svstView():TAB=='reg'?regView():reqsView()}
 // กลับมาเปิดหน้านี้อีกครั้ง (เช่น สลับแอปในมือถือ) → ดึงข้อมูลใหม่ทันที ไม่ต้องรอรอบ 1 นาที
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!ME)return;bellLoad();if(myTabs().includes('reqs'))loadReqs();if(TAB=='orders')tickOrders();if(TAB=='svc')svLoad(1)});
@@ -447,11 +457,11 @@ function regRender(){const el=$('rgli');if(!el||!RGD)return;const c=RGD.cnt||{},
   ${r.log.length>1?`<details class="hist"><summary>ประวัติ ${r.log.length} ครั้ง</summary><ol>${r.log.map(e=>`<li>${esc(e.a)} โดย <b>${esc(e.by)}</b> ${tfmt(e.t)}</li>`).join('')}</ol></details>`:''}</div>`).join('')}</div>${RGD.rows.length>=300?'<p class="upd">แสดง 300 รายการล่าสุด ค้นหาเพื่อดูรายการเก่ากว่านี้</p>':''}`:`<div class="empty">${q?'ไม่พบรถที่ค้นหา':RGF=='รอตรวจ'?'ไม่มีรายการรอตรวจ':'ยังไม่มีรายการ'}</div>`;
  el.querySelectorAll('[data-rgs]').forEach(b=>b.onclick=()=>regSet(b));el.querySelectorAll('[data-rge]').forEach(b=>b.onclick=()=>regForm(RGD.rows.find(r=>r.id==b.dataset.rge)));
  el.querySelectorAll('[data-rgd]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rgd;if(!confirm('ลบ '+id+' ถาวร ทั้งข้อมูลลูกค้าและรูป กู้คืนไม่ได้ ลบเลยไหม?'))return;b.disabled=true;try{const r=await rgApi({op:'del',id});if(!r.ok)throw r;toast('ลบ '+id+' แล้ว');regLoad()}catch(e){toast(e&&e.msg||'ลบไม่สำเร็จ ลองใหม่',{err:1});b.disabled=false}});
- el.querySelectorAll('[data-rgp]').forEach(b=>b.onclick=async()=>{const r=RGD.rows.find(x=>x.id==b.dataset.rgp);b.disabled=true;b.textContent='กำลังโหลดรูป…';try{const f=await rgApi({op:'photo',id:r.id},1);if(!(f instanceof Blob))throw 0;const u=URL.createObjectURL(f),e=document.createElement('div');e.className='sheet zoom';e.innerHTML=`<div class="zb"><img src="${u}" alt="รูปเลขเฟรม"><p style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em">${esc(r.fn)}<small>${esc(r.model)}</small></p><button class="btn o" style="margin-top:10px;width:100%">ปิด</button></div>`;document.body.appendChild(e);e.onclick=()=>{e.remove();URL.revokeObjectURL(u)}}catch(_){toast('โหลดรูปไม่สำเร็จ ลองใหม่',{err:1})}b.disabled=false;b.textContent='ดูรูปเลขเฟรม'})}
+ el.querySelectorAll('[data-rgp]').forEach(b=>b.onclick=async()=>{const r=RGD.rows.find(x=>x.id==b.dataset.rgp);b.disabled=true;b.textContent='กำลังโหลดรูป…';try{const f=await rgApi({op:'photo',id:r.id},1);if(!(f instanceof Blob))throw 0;const u=URL.createObjectURL(f),e=document.createElement('div');e.className='sheet zoom';e.innerHTML=`<div class="zb"><img src="${u}" alt="รูปเลขเฟรม"><p style="font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em">${esc(r.fn)}<small>${esc(r.model)}</small></p><button class="btn xb" style="margin-top:10px;width:100%">✕ ปิด</button></div>`;document.body.appendChild(e);e.onclick=()=>{e.remove();URL.revokeObjectURL(u)}}catch(_){toast('โหลดรูปไม่สำเร็จ ลองใหม่',{err:1})}b.disabled=false;b.textContent='ดูรูปเลขเฟรม'})}
 async function regSet(b){const st=b.dataset.st,id=b.dataset.rgs;let note='';if(st=='ยกเลิก'){note=prompt('ยกเลิก '+id+' เพราะอะไร (ลูกค้าจะเปิดทะเบียนนี้ไม่ได้ และเลขเฟรมจะลงใหม่ได้)','');if(note===null)return}
  b.disabled=true;try{const r=await rgApi({op:'set',id,st,note});if(!r.ok)throw r;toast(id+' → '+(RGN[st]||st));regLoad()}catch(e){toast(e&&e.msg||'บันทึกไม่สำเร็จ ลองใหม่',{err:1});b.disabled=false}}
 async function regForm(r){const J=u=>fetch(u).then(x=>x.json()).catch(()=>[]);if(!RGP||!RGP.length)[RGP,RGS]=await Promise.all([J('/shop.json'),J('/warranty-shops.json')]);const V=k=>esc(r?r[k]||'':'');
- const el=svSheet(`<div class="svdh"><h3>${r?'แก้ไข '+esc(r.id):'ลงทะเบียนให้ลูกค้า'}</h3><button class="btn o" data-x>ปิด</button></div><div class="svf">
+ const el=svSheet(`<div class="svdh"><h3>${r?'แก้ไข '+esc(r.id):'ลงทะเบียนให้ลูกค้า'}</h3><button class="btn xb" data-x>✕ ปิด</button></div><div class="svf">
  <label class="w">เลขเฟรม<input class="svin" data-k="fn" value="${V('fn')}" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" style="text-transform:uppercase"></label>
  <label>รุ่น<input class="svin" data-k="model" value="${V('model')}" list="rgml" autocomplete="off" placeholder="พิมพ์เพื่อค้นหา"></label><label>สี<input class="svin" data-k="color" value="${V('color')}" list="rgcl" autocomplete="off"></label>
  <label>วันที่ซื้อ<input class="svin" type="date" data-k="bd" value="${r?V('bd'):new Date(Date.now()+7*36e5).toISOString().slice(0,10)}"></label><label>ร้านที่ซื้อ<input class="svin" data-k="shop" value="${V('shop')}" list="rgsl" autocomplete="off"></label>
@@ -500,12 +510,12 @@ function bellBadge(){const b=$('belln');if(!b)return;const seen=bellSeen(),n=bel
  b.hidden=!n;b.textContent=n>99?'99+':n}
 function bellRender(first){const p=$('bellp');if(!p)return;const seen=bellSeen(),L=bellAll().slice(0,60),T=BELL.todo,pick=ME&&ME.role=='pick';
  const todo=[['orders',T.orders,pick?'📋 รอจัดของ':'📋 ออเดอร์ใหม่รอเปิดบิล'],['pay',T.pay,'🧾 แจ้งโอนรอตรวจ'],['wait',T.wait,'✅ ของเข้าแล้ว รอแจ้งร้าน']].filter(x=>x[1]);
- p.innerHTML=`<div class="bh"><b>🔔 การแจ้งเตือน</b><a id="bellrd">อ่านทั้งหมดแล้ว</a></div>
+ p.innerHTML=`<div class="bh"><b>🔔 การแจ้งเตือน</b><a id="bellrd">อ่านทั้งหมดแล้ว</a><button class="btn xb" id="bellx">✕ ปิด</button></div>
  ${todo.length?`<div class="todo">${todo.map(([k,n,l])=>`<button data-bk="${k}">${l} <b>${n}</b></button>`).join('')}</div>`:''}
  ${L.length?L.map(e=>`<div class="ev${e.t>seen?' nw':''}" data-bk="${e.k}"><span class="ic">${e.i}</span><span class="tx"><div>${esc(e.h)}</div><span>${esc(e.s||'')}</span></span><span class="tm">${bellAgo(e.t)}</span></div>`).join('')
   :`<div class="empty" style="padding:24px">${first&&!Object.keys(BELL.ev).length?'กำลังโหลด…':'ไม่มีความเคลื่อนไหวใน 7 วันที่ผ่านมา'}</div>`}`;
  p.querySelectorAll('[data-bk]').forEach(x=>x.onclick=()=>{bellClose();go(x.dataset.bk)});
- $('bellrd').onclick=e=>{e.stopPropagation();bellMark();bellBadge();bellRender()}}
+ $('bellrd').onclick=e=>{e.stopPropagation();bellMark();bellBadge();bellRender()};$('bellx').onclick=e=>{e.stopPropagation();bellClose()}}
 
 // ---------- แจ้งเมื่อของเข้า · ตะกร้าค้าง · ร้านที่เงียบไป (12 ธ.ค. 2569) ----------
 let WD=null,GD=null,GDAYS=30;
@@ -627,19 +637,19 @@ async function svDo(id,a,b){const j=SVJ.find(x=>x.id==id);if(!j)return;
  if(a=='back'&&!confirm('ย้อนกลับไปขั้นก่อนหน้า?'))return;
  return svSend({id,act:a},b)}
 function svSheet(html,id){const el=document.createElement('div');el.className='sheet';if(id)el.id=id;el.innerHTML=`<div class="pn svpn">${html}</div>`;document.body.appendChild(el);el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>el.remove());return el}
-function svAsk(h,d,opts,ph,fn){let v=opts?opts[0]:'';const el=svSheet(`<h3>${esc(h)}</h3><p class="upd">${esc(d)}</p>${opts?`<div class="svopt">${opts.map((o,i)=>`<button data-o="${o}" class="${i?'':'on'}">${o}</button>`).join('')}</div>`:''}<textarea class="svin" rows="3" placeholder="${esc(ph)}"></textarea><div class="acts"><button class="btn o" data-x>ปิด</button><button class="btn" data-ok>ยืนยัน</button></div>`);
+function svAsk(h,d,opts,ph,fn){let v=opts?opts[0]:'';const el=svSheet(`<h3>${esc(h)}</h3><p class="upd">${esc(d)}</p>${opts?`<div class="svopt">${opts.map((o,i)=>`<button data-o="${o}" class="${i?'':'on'}">${o}</button>`).join('')}</div>`:''}<textarea class="svin" rows="3" placeholder="${esc(ph)}"></textarea><div class="acts"><button class="btn xq" data-x>✕ ปิด</button><button class="btn" data-ok>ยืนยัน</button></div>`);
  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{v=b.dataset.o;el.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('on',x==b))});
  el.querySelector('[data-ok]').onclick=async e=>{e.target.disabled=true;const r=await fn(v,el.querySelector('textarea').value.trim());if(r){el.remove();if($('svd'))svOpen(r.id)}else e.target.disabled=false}}
 // ---- รับรถ / แก้ข้อมูล ----
 function svForm(j){let ty=j?j.type:'',F=[];const cid=Date.now().toString(36)+Math.random().toString(36).slice(2,10),V=k=>esc(j?j[k]||'':'');
- const el=svSheet(`<h3>${j?'แก้ข้อมูล '+esc(j.id):'รับรถเข้าร้าน'}</h3>
+ const el=svSheet(`<div class="svdh"><h3>${j?'แก้ข้อมูล '+esc(j.id):'รับรถเข้าร้าน'}</h3><button class="btn xb" data-x>✕ ปิด</button></div>
  <div class="svf"><span class="svlb">ประเภทงาน</span><div class="svopt" id="svty">${SVT.map(t=>`<button data-o="${t}" class="${ty==t?'on':''}">${t}</button>`).join('')}</div>
  <label>ชื่อลูกค้า<input class="svin" id="svna" value="${V('name')}" autocomplete="off"></label><label>เบอร์โทร<input class="svin" id="svte" type="tel" value="${V('tel')}" autocomplete="off"></label>
  <label class="w">รถ (ยี่ห้อ รุ่น สี)<input class="svin" id="svbi" value="${V('bike')}" placeholder="เช่น DAHON K3 Plus สีดำ" autocomplete="off"></label>
  <label class="w">อาการ / งานที่ลูกค้าขอ (ลูกค้าเห็น)<textarea class="svin" id="svwa" rows="3">${V('want')}</textarea></label>
  <label>นัดรับรถ<input class="svin" id="svdu" type="date" value="${V('due')}"></label><label>หมายเหตุภายใน (ลูกค้าไม่เห็น)<input class="svin" id="svno" value="${V('note')}" autocomplete="off"></label>
  ${j?'':`<div class="w"><span class="svlb">รูปรถตอนรับเข้า</span><div class="svph" id="svpv"></div><input type="file" id="svfi" accept="image/*" multiple hidden></div>`}</div>
- <div class="err" id="sver"></div><div class="acts"><button class="btn o" data-x>ปิด</button><button class="btn" id="svgo">${j?'บันทึก':'รับรถเข้าร้าน'}</button></div>`);
+ <div class="err" id="sver"></div><div class="acts"><button class="btn xq" data-x>✕ ปิด</button><button class="btn" id="svgo">${j?'บันทึก':'รับรถเข้าร้าน'}</button></div>`);
  const q=s=>el.querySelector(s);el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ty=b.dataset.o;el.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('on',x==b))});
  const pv=()=>{q('#svpv').innerHTML=F.map((d,i)=>`<span class="p"><img src="${d}" alt=""><button data-r="${i}" aria-label="ลบรูป">×</button></span>`).join('')+'<button class="add" id="svad">📷<small>ถ่าย / เลือกรูป</small></button>';q('#svad').onclick=()=>q('#svfi').click();q('#svpv').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{F.splice(+b.dataset.r,1);pv()})};
  if(!j){pv();q('#svfi').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs){if(F.length>=10)break;try{F.push(await phResize(f))}catch(_){alert('เปิดรูปนี้ไม่ได้: '+f.name)}}pv()}}
@@ -651,11 +661,11 @@ function svForm(j){let ty=j?j.type:'',F=[];const cid=Date.now().toString(36)+Mat
    let jb=r.job,bad=0;for(let i=0;i<F.length;i++){b.textContent=`กำลังส่งรูป ${i+1}/${F.length}…`;try{const p=await api({op:'svphoto',id:jb.id,data:F[i]});if(p.ok)jb=p.job;else bad++}catch(_){bad++}}
    svPut(jb);el.remove();svDone(jb,bad)}
   catch(x){q('#sver').textContent=x instanceof TypeError||x instanceof SyntaxError?'เชื่อมต่อไม่ได้ กดบันทึกอีกครั้ง (ไม่สร้างใบซ้ำ)':x.message;b.disabled=false;b.textContent='รับรถเข้าร้าน'}}}
-function svDone(j,bad){const el=svSheet(`<h3>✅ รับรถแล้ว ${esc(j.id)}</h3><p>ส่งลิงก์นี้ให้คุณ${esc(j.name)} เพื่อดูสถานะรถและค่าใช้จ่าย</p>${bad?`<p class="err">ส่งรูปไม่สำเร็จ ${bad} รูป เพิ่มใหม่ได้ในรายละเอียดงาน</p>`:''}<pre class="svpre">${esc(svMsg(j))}</pre><div class="acts"><button class="btn o" data-x>ปิด</button><button class="btn navy" data-c>📋 คัดลอกข้อความ</button><a class="btn svln" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(svMsg(j))}">ส่งทาง LINE</a></div>`);el.querySelector('[data-c]').onclick=e=>cpText(e.target,svMsg(j))}
+function svDone(j,bad){const el=svSheet(`<h3>✅ รับรถแล้ว ${esc(j.id)}</h3><p>ส่งลิงก์นี้ให้คุณ${esc(j.name)} เพื่อดูสถานะรถและค่าใช้จ่าย</p>${bad?`<p class="err">ส่งรูปไม่สำเร็จ ${bad} รูป เพิ่มใหม่ได้ในรายละเอียดงาน</p>`:''}<pre class="svpre">${esc(svMsg(j))}</pre><div class="acts"><button class="btn xq" data-x>✕ ปิด</button><button class="btn navy" data-c>📋 คัดลอกข้อความ</button><a class="btn svln" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(svMsg(j))}">ส่งทาง LINE</a></div>`);el.querySelector('[data-c]').onclick=e=>cpText(e.target,svMsg(j))}
 // ---- รายละเอียด ----
 const SVL={new:'รับรถเข้า',claim:'รับดูแล',start:'เริ่มทำ',hold:'พักงาน',done:'ทำเสร็จ ส่งตรวจ',qcok:'ตรวจผ่าน',qcfail:'ตรวจไม่ผ่าน',out:'ส่งมอบรถ',back:'ย้อนขั้นตอน',cancel:'ยกเลิก',parts:'แก้รายการอะไหล่',edit:'แก้ข้อมูล',time:'แก้เวลา'};
 function svOpen(id){const old=$('svd');if(old)old.remove();const j=SVJ.find(x=>x.id==id);if(!j)return;const shut=['ส่งมอบแล้ว','ยกเลิก'].includes(j.st),tot=svSum(j)+(j.labor||0);
- const el=svSheet(`<div class="svdh"><h3>${esc(j.bike)}</h3><button class="btn o" data-x>ปิด</button></div>
+ const el=svSheet(`<div class="svdh"><h3>${esc(j.bike)}</h3><button class="btn xb" data-x>✕ ปิด</button></div>
  <div class="svm"><span class="svs ${SVK[j.st]}">${SVI[j.st]} ${j.st}${j.st=='พักงาน'&&j.hold&&j.hold.why!='พักงาน'?' · '+esc(j.hold.why):''}</span><span class="svy ${SVC[j.type]}">${esc(j.type)}</span><span>${esc(j.id)}</span></div>
  <p style="margin:8px 0">คุณ${esc(j.name)}${j.tel?` · <a href="tel:${esc(j.tel.replace(/[^\d+]/g,''))}">${esc(j.tel)}</a>`:''}${j.due?` · นัดรับ ${svDue(j.due)}`:''}</p>${j.want?`<div class="svwn">${esc(j.want)}</div>`:''}${j.note?`<div class="note" style="margin-top:6px;background:#fff7e6;border-radius:8px;padding:6px 8px">หมายเหตุภายใน: ${esc(j.note)}</div>`:''}
  <div class="acts" style="margin-top:10px">${svActs(j)}</div>
@@ -672,10 +682,10 @@ function svOpen(id){const old=$('svd');if(old)old.remove();const j=SVJ.find(x=>x
 async function svProds(){if(SVP)return SVP;const [a,o]=await Promise.all([fetch('all.json').then(r=>r.json()),fetch(API+'?a=prod').then(r=>r.json()).catch(()=>({}))]);
  return SVP=a.filter(p=>!/^จักรยาน/.test(p.brand)&&p.brand!='FIKA'&&p.brand!='BICECO').map(p=>{const x=o[p.id]||{};return{n:x.name||p.name,b:p.brand,p:Number(x.retail||p.retail)||0,s:(x.name||p.name)+' '+p.brand+' '+(p.cat||'')+' '+(p.sub||'')}})}
 function svParts(j){const P=(j.parts||[]).map(x=>({...x}));let labor=j.labor||0;
- const el=svSheet(`<h3>อะไหล่และราคา · ${esc(j.bike)}</h3><p class="upd">บันทึกแล้วลูกค้าเห็นทันที · ไม่ตัดสต๊อกใน Express</p><div id="svpl"></div>
+ const el=svSheet(`<div class="svdh"><h3>อะไหล่และราคา · ${esc(j.bike)}</h3><button class="btn xb" id="svpx2">✕ ปิด</button></div><p class="upd">บันทึกแล้วลูกค้าเห็นทันที · ไม่ตัดสต๊อกใน Express</p><div id="svpl"></div>
  <input class="svin" id="svps" placeholder="🔍 ค้นหาอะไหล่จากเว็บ หรือพิมพ์ชื่อเอง" autocomplete="off"><div class="res" id="svpr" hidden></div>
  <label class="svlab">ค่าบริการ (บาท)<input class="svin" id="svla" type="number" inputmode="decimal" min="0" value="${labor||''}" placeholder="0"></label>
- <div class="ln svtt"><span class="nm">รวม</span><span class="q" id="svpt"></span></div><div class="acts"><button class="btn o" id="svpx">ปิด</button><button class="btn" id="svpg">บันทึก</button></div>`);
+ <div class="ln svtt"><span class="nm">รวม</span><span class="q" id="svpt"></span></div><div class="acts"><button class="btn xq" id="svpx">✕ ปิด</button><button class="btn" id="svpg">บันทึก</button></div>`);
  const q=s=>el.querySelector(s),tot=()=>{q('#svpt').textContent=svB(P.reduce((a,x)=>a+x.q*x.p,0)+labor)};
  const draw=()=>{q('#svpl').innerHTML=P.map((x,i)=>`<div class="svpi"><input class="svin n" data-i="${i}" data-k="n" value="${esc(x.n)}" aria-label="ชื่ออะไหล่"><input class="svin" type="number" inputmode="numeric" min="1" data-i="${i}" data-k="q" value="${x.q}" aria-label="จำนวน"><span>×</span><input class="svin" type="number" inputmode="decimal" min="0" data-i="${i}" data-k="p" value="${x.p||''}" placeholder="ราคา" aria-label="ราคาต่อชิ้น"><button data-d="${i}" aria-label="ลบ">×</button></div>`).join('')||'<p class="upd">ยังไม่มีรายการ</p>';
   q('#svpl').querySelectorAll('input').forEach(n=>n.oninput=()=>{const k=n.dataset.k;P[+n.dataset.i][k]=k=='n'?n.value:Math.max(0,Number(n.value)||0);tot()});q('#svpl').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{P.splice(+b.dataset.d,1);draw()});tot()};
@@ -684,7 +694,7 @@ function svParts(j){const P=(j.parts||[]).map(x=>({...x}));let labor=j.labor||0;
   b.innerHTML=`<div class="ri"><span class="nm">เพิ่ม "${esc(s)}"<code>พิมพ์เอง ใส่ราคาเอง</code></span><button data-n="-1">＋</button></div>`+(SVP?'':'<div class="ri"><span class="nm upd">กำลังโหลดรายการสินค้า…</span></div>')+L.map((p,i)=>`<div class="ri"><span class="nm">${esc(p.n)}<code>${esc(p.b)}</code></span><span class="sq">${p.p?svB(p.p):'ไม่มีราคาปลีก'}</span><button data-n="${i}">＋</button></div>`).join('');
   b.querySelectorAll('button').forEach(n=>n.onclick=()=>{const p=L[+n.dataset.n];add(p?{n:p.n,q:1,p:p.p}:{n:s,q:1,p:0})})};
  q('#svps').oninput=find;q('#svps').onfocus=()=>{if(!SVP)svProds().then(()=>{if(el.isConnected)find()}).catch(()=>{SVP=[];find()})};
- q('#svla').oninput=e=>{labor=Math.max(0,Number(e.target.value)||0);tot()};q('#svpx').onclick=()=>{el.remove();svOpen(j.id)};
+ q('#svla').oninput=e=>{labor=Math.max(0,Number(e.target.value)||0);tot()};q('#svpx').onclick=q('#svpx2').onclick=()=>{el.remove();svOpen(j.id)};
  q('#svpg').onclick=async e=>{const L=P.filter(x=>x.n.trim());if(L.some(x=>!x.q))return alert('ใส่จำนวนอย่างน้อย 1');const z=L.filter(x=>!x.p).length;if(z&&!confirm(`มี ${z} รายการยังไม่ใส่ราคา ลูกค้าจะเห็นว่า รอราคา บันทึกเลยไหม?`))return;
   if(q('#svps').value.trim()&&!confirm('ยังมีชื่ออะไหล่ในช่องค้นหาที่ไม่ได้กด ＋ บันทึกโดยไม่รวมรายการนี้ไหม?'))return;const r=await svSend({id:j.id,act:'parts',parts:L,labor,rev:j.prev||0},e.target);if(r){el.remove();svOpen(j.id)}};draw()}
 // ---- ผลงานช่างรายสัปดาห์ (จันทร์–อาทิตย์) ----
@@ -781,7 +791,7 @@ function pdEdit(id){const p=PHP.find(x=>x.id==id);if(!p)return pdList();PDID=id;
   <div class="chips">${cs.map((c,i)=>{const ck=PDCK[c];return `<span class="chip">${esc(c)}${ck?` <span class="i">${ck.co?esc((ck.co=='wan'?'หวานรถพับ':'นาวาไบค์')+' · '+(ck.q||0)+' ชิ้น · '+(ck.name||'')):'❗ ไม่พบใน Express'}</span>`:''}<button data-rm="${j}:${i}" title="เอาออก">×</button></span>`}).join('')||'<span class="base">ยังไม่ผูกรหัส Express (สต๊อกไม่อัปเดตอัตโนมัติ)</span>'}</div>
   <div class="addc"><input data-add="${j}" placeholder="เพิ่มรหัส Express เช่น DH26-K9-BK"><button class="btn o" data-addb="${j}" style="padding:6px 12px">+ ผูกรหัส</button></div></div></div>`};
  const bs=(f,lab)=>p[f]!=null&&String(pdV(p,f)??'')!==String(p[f]??'')?`<span class="base">เดิม: ${esc(f=='retail'?'฿'+Number(p[f]).toLocaleString():p[f])}</span>`:'';
- $('wrap').innerHTML=`<div class="bar"><button class="btn o" id="pdback">‹ กลับ</button><b style="font-size:16px">#${p.id} · ${esc(p.brand)}</b><span class="upd">${esc(p.cat||'')}</span></div>
+ $('wrap').innerHTML=`<div class="bar bkb"><button class="btn xb" id="pdback">← กลับ</button><b style="font-size:16px">#${p.id} · ${esc(p.brand)}</b><span class="upd">${esc(p.cat||'')}</span></div>
  <div class="pde">
   ${multi?`<div class="pdv"><div class="im">${pdImg(p)?`<img src="${pdImg(p)}" alt="">`:'<span class="none">ยังไม่มีรูป</span>'}</div><div class="bd"><b>รูปหลักของสินค้า</b><span class="base">รูปแรกที่ลูกค้าเห็นบนการ์ดสินค้า</span><div><button class="btn o" data-up="${p.id}:m" style="padding:5px 10px;font-size:13px">📷 ${pdImg(p)?'เปลี่ยนรูป':'เพิ่มรูป'}</button></div></div></div>`:''}
   <label>ชื่อสินค้า<input id="pdn" value="${esc(PDE.name)}" maxlength="120">${bs('name')}</label>
@@ -946,7 +956,7 @@ function renderAct(){const el=$('alist');if(!el)return;const q=AQ.trim().toLower
   return `<div class="card" data-shop="${esc(s.w)}" style="cursor:pointer;border-left-color:${s.orders?'var(--green)':'var(--navy)'}"><b style="font-size:17px">${esc(s.w)}</b>
   <span class="upd">ล่าสุด ${fmtT(s.last)}</span><span>เข้ามา ${s.visits.size||1} ครั้ง · ${s.n} การกระทำ${s.orders?` · <b style="color:var(--green)">ส่งออเดอร์ ${s.orders}</b>`:''}</span>${br?`<span class="upd">ดู: ${br}</span>`:''}</div>`}).join('')+'</div>';
  el.querySelectorAll('[data-shop]').forEach(c=>c.onclick=()=>{ASHOP=c.dataset.shop;renderAct();window.scrollTo(0,0)})}
-function renderShop(el,rows){let h=`<div class="bar"><button class="btn o" id="aback">← ทุกร้าน</button><b style="font-size:18px">${esc(ASHOP)}</b></div>`,day='';
+function renderShop(el,rows){let h=`<div class="bar bkb"><button class="btn xb" id="aback">← ทุกร้าน</button><b style="font-size:18px">${esc(ASHOP)}</b></div>`,day='';
  if(!rows.length)h+='<div class="empty">ไม่มีรายการในช่วงนี้</div>';
  rows.forEach(x=>{const d=fmtD(x.t);if(d!=day){day=d;h+=`<h3 style="margin:14px 0 6px;color:var(--navy)">${d}</h3>`}
   h+=`<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="min-width:48px;color:var(--mut)">${new Date(x.t).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}</span><span>${AICON[x.a]||'•'} <b>${esc(x.a)}</b> ${esc(x.d)} <small style="color:var(--mut)">${esc(x.dev)}</small></span></div>`});
@@ -982,7 +992,7 @@ function cuList(){const el=$('culi');if(!el||!CUL||CUS)return;const q=CUQ.trim()
  el.querySelectorAll('[data-cu]').forEach(b=>b.onclick=()=>{CUY=scrollY;CUS=b.dataset.cu;CUD=null;CUR2=null;CUT='sum';CUI={k:'all',by:'amt',q:'',n:30};CUBN=20;scrollTo(0,0);cuShop()})}
 function cuBack(){CUS='';CUD=null;custView();scrollTo(0,CUY)}
 // ---- หน้าของร้านเดียว ----
-function cuShop(){$('wrap').innerHTML=`<div class="cuh"><button class="btn o" id="cubk">← ทุกร้าน</button><div><h2>${esc(CUS)} <span id="cunm" style="font-weight:400;font-size:17px">${esc(CUN[cuK(CUS)]||'')}</span></h2><small id="cusb"></small></div></div>
+function cuShop(){$('wrap').innerHTML=`<div class="cuh bkb"><button class="btn xb" id="cubk">← ทุกร้าน</button><div><h2>${esc(CUS)} <span id="cunm" style="font-weight:400;font-size:17px">${esc(CUN[cuK(CUS)]||'')}</span></h2><small id="cusb"></small></div></div>
  <div class="pseg" id="cutb">${[['sum','ภาพรวม'],['it','สินค้าที่ซื้อ'],['bl','บิล']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${CUT==k}">${l}</button>`).join('')}</div><div id="cubd"><div class="empty">กำลังโหลด…</div></div>`;
  $('cubk').onclick=cuBack;$('cutb').querySelectorAll('button').forEach(b=>b.onclick=()=>{CUT=b.dataset.k;$('cutb').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));cuDraw()});
  if(CUD)cuDraw();cuOpen()}
@@ -1143,7 +1153,7 @@ function billPanel(o){if(!BSUG)return '<div class="bilp">กำลังหา�
  return `<div class="bilp"><div class="t" style="margin-bottom:6px">บิล Express ของร้าน ${esc(o.code||o.shop)} ที่เปิดช่วงวันสั่ง · เลือกบิลของออเดอร์นี้ (ได้หลายใบถ้าแยกบริษัท)${BSUG.upd?' · ข้อมูล '+esc(String(BSUG.upd).replace('อัปเดต ','')):''}</div>
   ${C.length?C.map(c=>{const k=c.src+':'+c.doc;return `<label class="bc${c.used?' used':''}"><input type="checkbox" data-bck="${k}" ${BSEL[k]?'checked':''} ${c.used?'disabled':''}> <b>${esc(c.doc)}</b> ${BCO[c.src]} · ${bDt(c.dt)} · ${fmt(c.net)} · ${c.n} รายการ${c.ov?` · <span class="up">ตรงกับออเดอร์ ${c.ov} รายการ</span>`:''}${c.used?` · <span class="dn">ผูกกับ ${esc(c.used)} แล้ว</span>`:''}</label>`}).join('')
    :'<div class="empty" style="padding:10px">ยังไม่พบบิลของร้านนี้ในข้อมูล Express · ข้อมูลอัปเดตทุกชั่วโมง ระบบจะจับคู่ให้เองเมื่อเจอบิลที่ตรงกับออเดอร์</div>'}
-  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-bsave="${esc(o.id)}" style="padding:6px 12px">บันทึก</button><button class="btn o" data-bx="1" style="padding:6px 12px">ปิด</button></div></div>`}
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-bsave="${esc(o.id)}" style="padding:6px 12px">บันทึก</button><button class="btn xq" data-bx="1" style="padding:6px 12px">✕ ปิด</button></div></div>`}
 async function billOpen(id){if(BOPEN==id){BOPEN=null;renderOrders();return}BOPEN=id;BSUG=null;BSEL={};renderOrders();
  try{for(let n=0;BUSY[id]&&n<100;n++)await new Promise(r=>setTimeout(r,150));if(BOPEN!=id)return;const r=await api({op:'billsug',id});if(!r.ok)throw new Error(r.msg||'');BSUG=r;(r.z||'').split(/\s+/).filter(Boolean).forEach(k=>BSEL[k]=1)}catch(e){BSUG={err:'โหลดไม่สำเร็จ '+(e.message||'')}}if(BOPEN==id)renderOrders()}
 async function billSave(id,b){b.disabled=true;b.textContent='กำลังบันทึก…';const docs=Object.keys(BSEL).filter(k=>BSEL[k]);
@@ -1266,7 +1276,7 @@ function picOf0(x){if(!PICS)return{u:'',load:1};const k=x.k||PICS.M[x.c];if(!k)r
 const catOf=x=>x.c&&CAT&&CAT[x.co]?(CAT[x.co].items||[]).find(y=>y[0]==x.c):null;
 const enOf=x=>{const e=x.en||(catOf(x)||[])[1]||'';return e&&e!=nmOf(x)?e:''};
 function thumb(x){const p=picOf(x);return p.u?`<button type="button" class="rth" data-zoom="${esc(p.u)}" data-zn="${esc(nmOf(x))}" data-zc="${esc(x.c||'')}" data-za="${p.ap?1:''}" aria-label="ดูรูปใหญ่"><img loading="lazy" src="${esc(p.u)}" alt="">${p.ap?'<i>ดูสีจากชื่อ</i>':''}</button>`:`<span class="rth" style="cursor:default;font-size:12px;text-align:center">${p.load?'…':'ไม่มีรูป'}</span>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-zoom]');if(!b)return;e.preventDefault();e.stopPropagation();const el=document.createElement('div');el.className='sheet zoom';el.innerHTML=`<div class="zb"><img src="${esc(b.dataset.zoom)}" alt=""><p>${esc(b.dataset.zn)}<small>${esc(b.dataset.zc)}</small>${b.dataset.za?'<small style="color:#8a5a00">รูปนี้เป็นรูปรุ่น สีในรูปอาจไม่ตรง ให้ดูสีจากชื่อและรหัส</small>':''}</p><button class="btn o" style="margin-top:10px;width:100%">ปิด</button></div>`;document.body.appendChild(el);el.onclick=()=>el.remove()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-zoom]');if(!b)return;e.preventDefault();e.stopPropagation();const el=document.createElement('div');el.className='sheet zoom';el.innerHTML=`<div class="zb"><img src="${esc(b.dataset.zoom)}" alt=""><p>${esc(b.dataset.zn)}<small>${esc(b.dataset.zc)}</small>${b.dataset.za?'<small style="color:#8a5a00">รูปนี้เป็นรูปรุ่น สีในรูปอาจไม่ตรง ให้ดูสีจากชื่อและรหัส</small>':''}</p><button class="btn xb" style="margin-top:10px;width:100%">✕ ปิด</button></div>`;document.body.appendChild(el);el.onclick=()=>el.remove()},true);
 // จำสิ่งที่คนจัดทำไว้ในเครื่อง แยกตามตัวสินค้า (ไม่ใช่ลำดับ) → หน้าร้านแก้ใบ รายการที่ไม่เปลี่ยนยังติ๊กอยู่ รายการที่เปลี่ยนจำนวนต้องติ๊กใหม่
 function lkeys(q){const n={};return q.items.map(x=>{const k=[x.co,x.c,x.n,x.q].join('|');n[k]=(n[k]||0)+1;return k+'#'+n[k]})}
 function pkGet(q){try{const s=JSON.parse(localStorage.getItem('cb_pk2_'+q.id)||'null');if(s)return s;const o=JSON.parse(localStorage.getItem('cb_pick_'+q.id)||'[]'),K=lkeys(q),r={};if(!q.ed)o.forEach(i=>{if(K[i])r[K[i]]={p:1}});return r}catch(_){return{}}}
@@ -1471,7 +1481,7 @@ function drawFoot(){const C=DRAFT.items,n=C.reduce((a,x)=>a+x.q,0);
  $('cview').disabled=!C.length&&!!(ITEMS&&ITEMS.length)}
 
 function review(){const el=document.createElement('div');el.className='sheet';el.id='rev';el.style.zIndex=40;
- el.innerHTML=`<div class="pn"><div style="display:flex;justify-content:space-between;align-items:center"><h3>${EDIT?'แก้ไขรายการ':'รายการที่จะสั่ง'}</h3><button class="btn o" id="rx">← เลือกเพิ่ม</button></div>
+ el.innerHTML=`<div class="pn"><div class="svdh"><h3>${EDIT?'แก้ไขรายการ':'รายการที่จะสั่ง'}</h3><button class="btn xb" id="rx">← เลือกเพิ่ม</button></div>
   <div class="cartl" id="ccart"></div>
   <details style="margin:8px 0"><summary class="upd" style="cursor:pointer">➕ เพิ่มของที่ไม่มีในรายการ</summary>
    <div class="bar" style="margin-top:6px"><input id="fn" placeholder="ชื่อสินค้า"><select id="fco" style="flex:0 0 130px"><option value="nava">นาวาไบค์</option><option value="wan">หวานรถพับ</option></select>
