@@ -334,6 +334,8 @@ table.ch th{top:56px}
 .svdh{position:sticky;top:-16px;z-index:5;background:#fff;margin:-16px -16px 12px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center;border-radius:18px 18px 0 0}.svdh h3{margin:0;min-width:0}
 .bkb{position:sticky;top:var(--pst,0px);z-index:4;background:var(--bg);padding:8px 0}.bkb .btn.xb{flex:none}
 .mcl{position:sticky;bottom:-16px;z-index:5;background:#fff;margin:14px -16px -16px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.mcl .btn.xb{width:100%;min-height:54px;font-size:18px}
+/* กดชื่อร้านในการ์ดออเดอร์ → ข้อมูลร้านค้า */
+button.badge.go{border:1px solid #a9c1f5;font:inherit;font-size:14px;font-weight:600;min-height:36px;padding:3px 12px;border-radius:9px;cursor:pointer;text-align:left}button.badge.go:hover{border-color:currentColor;text-decoration:underline}button.badge.b-ds.go{border-color:#f0c27a}.card .who button{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.card .who button:hover{text-decoration:underline}
 .mout.btn{color:#b3140d;border-color:#f3c2bf}
 .bellp .bh .btn.xb{min-height:42px;padding:0 14px;font-size:15px}
 .chead .btn.o{color:#1f3f7a;font-weight:700;font-size:16px;min-height:46px;padding:0 16px;flex:none;white-space:nowrap}
@@ -371,7 +373,7 @@ function get(op,args,age){const k=op+JSON.stringify(args||{}),c=RC[k];
   if(MUT!=m&&i<2)continue;e.t=Date.now();e.r=r;e.p=null;return r}})();
  e.p.catch(()=>{if(RC[k]==e)delete RC[k]});return e.p}
 // ล้างข้อมูลทุกอย่างในหน้าเมื่อออกจากระบบ/เปลี่ยนคน
-function wipe(){SES++;RC={};NB={};O=[];LAST=0;OSIG='';BUSY={};ANED=BOPEN=SOPEN=OMORE=null;PFORM={};R=[];RLAST=0;RSIG='';RF='';SEEN=null;REPICK={};RBUSY={};EDIT=null;PICP=null;CATT=0;WIT={};WITT=0;PAYD=null;PSIG='';WD=null;GD=null;AR=[];ARK='';SVJ=[];SVLAST=0;RGD=null;RGQ='';SVSEEN=null;SVF='';DSHR=DSH=null;CUL=CUD=CUR2=null;CUN={};CUS=CUQ='';DSL=DSS=null;DSQ='';DSF='m';PD=null;PHL={};CAT=null;DRAFT=null;
+function wipe(){SES++;RC={};NB={};O=[];LAST=0;OSIG='';BUSY={};ANED=BOPEN=SOPEN=OMORE=null;PFORM={};R=[];RLAST=0;RSIG='';RF='';SEEN=null;REPICK={};RBUSY={};EDIT=null;PICP=null;CATT=0;WIT={};WITT=0;PAYD=null;PSIG='';WD=null;GD=null;AR=[];ARK='';SVJ=[];SVLAST=0;RGD=null;RGQ='';SVSEEN=null;SVF='';DSHR=DSH=null;CUL=CUD=CUR2=null;CUN={};CUS=CUQ='';CUFROM=null;DSL=DSS=null;DSQ='';DSF='m';PD=null;PHL={};CAT=null;DRAFT=null;
  [TIMER,RTIMER,BTIMER,SVTM].forEach(clearInterval);try{['nava_staff','nava_me'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('nava_admin')}catch(_){}
  document.querySelectorAll('.sheet,.cfull,.toast').forEach(e=>e.remove());document.title='หลังร้าน นาวาไบค์';SU=null;PW=null;ME=null}
 // ข้อความแจ้งผลด้านล่างจอ · act = ปุ่ม เช่น "เลิกทำ"
@@ -425,7 +427,7 @@ function main(){const T=myTabs();if(!T.includes(TAB))TAB=T.includes('orders')?'o
  show();bellInit();
  if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000);if(TAB!='reqs')loadReqs()}}
 function logout(){wipe();loginView()}
-function go(t){if(t=='cust'&&TAB==t&&CUS)return cuBack();if(t!=TAB){window.scrollTo(0,0);document.querySelectorAll('.toast').forEach(e=>e.remove())}TAB=t;show()}
+function go(t){CUFROM=null;if(t=='cust'&&TAB==t&&CUS)return cuBack();if(t!=TAB){window.scrollTo(0,0);document.querySelectorAll('.toast').forEach(e=>e.remove())}TAB=t;show()}
 function menuOpen(){const el=document.createElement('div');el.className='sheet';el.innerHTML=`<div class="pn" role="dialog" aria-label="เมนูทั้งหมด"><div class="svdh"><h3>เมนูทั้งหมด</h3><button class="btn xb" data-x>✕ ปิด</button></div>
  ${navGroups().map(([g,L])=>`<div class="ng">${g}</div><div class="mgrid">${L.map(t=>`<button data-t="${t}" class="${TAB==t?'on':''}"><span class="te">${tabIc(t)}</span>${tabNm(t)}${navBd(t)}</button>`).join('')}</div>`).join('')}
  <button class="btn o mout" data-out>ออกจากระบบ (คุณ${esc(ME.name)})</button><div class="mcl"><button class="btn xb" data-x>✕ ปิดเมนู</button></div></div>`;
@@ -1003,7 +1005,7 @@ async function dsWSave(w,msg,old){if(DSWB)return;DSWB=1;try{const r=await api({o
 // ---------- 🏬 ข้อมูลร้านค้า (25 ธ.ค. 2569) ----------
 // เลือกร้าน → เห็นยอดซื้อ / สินค้าที่ซื้อ / rebate / บิลค้าง / บิลย้อนหลัง ของร้านนั้น · อ่านอย่างเดียว · เฉพาะผู้บริหาร + แอดมิน (worker op custs, cust)
 // ตัวเลขชุดเดียวกับหน้า "ร้านของฉัน" ที่ดีลเลอร์เห็น (รวม VAT) · cuCalc คิดแบบเดียวกับ calc() ใน index.html ถ้าแก้กติกาต้องแก้ทั้งสองที่
-let CUL=null,CUN={},CUQ='',CUP='s12',CUO='hi',CUS='',CUD=null,CUR2=null,CUT='sum',CUI={k:'all',by:'amt',q:'',n:30},CUBN=20,CUY=0;
+let CUL=null,CUN={},CUQ='',CUP='s12',CUO='hi',CUS='',CUD=null,CUR2=null,CUT='sum',CUI={k:'all',by:'amt',q:'',n:30},CUBN=20,CUY=0,CUFROM=null;   // CUFROM = เปิดร้านนี้มาจากการ์ดออเดอร์ (จำตำแหน่งไว้กลับไปที่เดิม)
 const CUPN={mtd:'เดือนนี้',ytd:'ปีนี้',s12:'12 เดือนล่าสุด'},CUCO={nava:'นาวาไบค์',wan:'หวานรถพับ',ccnv:'CCNV'},cuK=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const cuMs=s=>Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8)),cuDt=s=>s?`${+s.slice(6)} ${TH[+s.slice(4,6)-1]} ${String(+s.slice(0,4)+543).slice(2)}`:'—',cuNow=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10).replace(/-/g,''),cuAgo=s=>Math.max(0,Math.round((cuMs(cuNow())-cuMs(s))/864e5)),cuAg=s=>{const d=cuAgo(s);return d<1?'วันนี้':d<60?d+' วันก่อน':Math.round(d/30)+' เดือนก่อน'};
 const cuN=v=>Math.round(v).toLocaleString('en-US'),cuF=v=>(v<0?'−':'')+'฿'+cuN(Math.abs(v)),cuPc=(v,b)=>{const x=Math.abs(v-b)/b*100;return `<span class="${v>=b?'up':'dn'}">${v>=b?'▲ +':'▼ −'}${x<10&&x>0?x.toFixed(1):cuN(x)}%</span>`},cuCmp=(v,b,l)=>b>0?`${l} ${cuF(b)} ${cuPc(v,b)}`:`${l} ไม่มียอด`;
@@ -1028,9 +1030,11 @@ function cuList(){const el=$('culi');if(!el||!CUL||CUS)return;const q=CUQ.trim()
  const mx=Math.max(0,...CUL.map(o=>o[CUP])),t=on.reduce((s,o)=>s+o[CUP],0),at=CUL.reduce((m,o)=>o.at>m?o.at:m,'');
  el.innerHTML=(on.length||no.length?`<p class="found">${on.length} ร้าน ${CUPN[CUP]}รวม <b style="color:var(--navy)">${cuF(t)}</b> (รวม VAT)${at?` ข้อมูลถึง ${cuDt(at)}`:''}</p>`:'<div class="empty">ไม่พบร้านที่ค้นหา</div>')+(on.length?`<div class="cul">${on.map((o,i)=>cuRow(o,i+1,mx)).join('')}</div>`:'')+(no.length?`<details class="cuz" ${q||!on.length?'open':''}><summary>ร้านที่ยังไม่มียอดซื้อ ${no.length} ร้าน</summary><div class="cul">${no.map(o=>cuRow(o,'',0)).join('')}</div></details>`:'');
  el.querySelectorAll('[data-cu]').forEach(b=>b.onclick=()=>{CUY=scrollY;CUS=b.dataset.cu;CUD=null;CUR2=null;CUT='sum';CUI={k:'all',by:'amt',q:'',n:30};CUBN=20;scrollTo(0,0);cuShop()})}
-function cuBack(){CUS='';CUD=null;custView();scrollTo(0,CUY)}
+const canCust=()=>myTabs().includes('cust');
+function cuGo(s){CUFROM={y:scrollY,l:OLIM};CUS=s;CUD=null;CUR2=null;CUT='sum';CUI={k:'all',by:'amt',q:'',n:30};CUBN=20;document.querySelectorAll('.toast').forEach(e=>e.remove());TAB='cust';scrollTo(0,0);show()}
+function cuBack(){if(CUFROM){const f=CUFROM;CUFROM=null;CUS='';CUD=null;TAB='orders';show();if(f.l>OLIM){OLIM=f.l;renderOrders()}scrollTo(0,f.y);return}CUS='';CUD=null;custView();scrollTo(0,CUY)}
 // ---- หน้าของร้านเดียว ----
-function cuShop(){$('wrap').innerHTML=`<div class="cuh bkb"><button class="btn xb" id="cubk">← ทุกร้าน</button><div><h2>${esc(CUS)} <span id="cunm" style="font-weight:400;font-size:17px">${esc(CUN[cuK(CUS)]||'')}</span></h2><small id="cusb"></small></div></div>
+function cuShop(){$('wrap').innerHTML=`<div class="cuh bkb"><button class="btn xb" id="cubk">${CUFROM?'← กลับไปออเดอร์':'← ทุกร้าน'}</button><div><h2>${esc(CUS)} <span id="cunm" style="font-weight:400;font-size:17px">${esc(CUN[cuK(CUS)]||'')}</span></h2><small id="cusb"></small></div></div>
  <div class="pseg" id="cutb">${[['sum','ภาพรวม'],['it','สินค้าที่ซื้อ'],['bl','บิล']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${CUT==k}">${l}</button>`).join('')}</div><div id="cubd"><div class="empty">กำลังโหลด…</div></div>`;
  $('cubk').onclick=cuBack;$('cutb').querySelectorAll('button').forEach(b=>b.onclick=()=>{CUT=b.dataset.k;$('cutb').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));cuDraw()});
  if(CUD)cuDraw();cuOpen()}
@@ -1102,6 +1106,7 @@ const oAge=t=>{const h=Math.floor((Date.now()-t)/36e5);return h<24?(h<1?'ไม�
 function oSum(){const e=$('osum');if(!e)return;const S=(L)=>L.reduce((a,o)=>a+(Number(o.sum)||0),0),N=O.filter(o=>o.st=='ใหม่'),B=O.filter(o=>o.st=='เปิดบิลแล้ว'),ok=O.filter(o=>o.st!='ยกเลิก'&&o.type!='ทดสอบ'),d0=new Date();d0.setHours(0,0,0,0);const T=ok.filter(o=>o.t>=+d0),W=ok.filter(o=>o.t>=+d0-6*864e5),old=N.length?Math.min(...N.map(o=>o.t)):0,oldB=B.length?Math.min(...B.map(o=>o.su||o.t)):0;
  e.innerHTML=`<div class="osum"><button data-os="ใหม่" class="${old&&Date.now()-old>864e5?'w':''}"><span>รอเปิดบิล</span><b>${N.length} ใบ</b><small>${N.length?fmt(S(N))+' รอนานสุด '+oAge(old):'ไม่มีงานค้าง'}</small></button><button data-os="เปิดบิลแล้ว" class="${oldB&&Date.now()-oldB>2*864e5?'w':''}"><span>รอส่งของ</span><b>${B.length} ใบ</b><small>${B.length?fmt(S(B))+' รอนานสุด '+oAge(oldB):'ไม่มีงานค้าง'}</small></button><div><span>ออเดอร์วันนี้</span><b>${fmt(S(T))}</b><small>${T.length} ใบ</small></div><div><span>7 วันล่าสุด</span><b>${fmt(S(W))}</b><small>${W.length} ใบ</small></div></div>`;
  e.querySelectorAll('[data-os]').forEach(b=>b.onclick=()=>{FIL=b.dataset.os;OLIM=40;Q='';$('q').value='';renderOrders()})}
+const oBadge=o=>{const c=`badge ${o.type=='ร้านค้า'?'b-shop':o.type=='ส่งแทน'?'b-ds':'b-ret'}`,t=`${o.type=='ส่งแทน'?'📦 ':''}${esc(o.type)}${o.code?' · '+esc(o.code):''}`;return o.code&&canCust()?`<button class="${c} go" data-cug="${esc(o.code)}" title="ดูข้อมูลร้าน ${esc(o.code)}">${t} ›</button>`:`<span class="${c}">${t}</span>`};
 function renderOrders(){if(ME&&ME.role=='pick')return renderPick();const cnt={};STS.forEach(s=>cnt[s]=0);O.forEach(o=>cnt[o.st]=(cnt[o.st]||0)+1);setNB({orders:cnt['ใหม่']});if(!$('list')||TAB!='orders')return;oSum();
  const q=Q.trim().toLowerCase();
  $('chips').innerHTML=[...STS,'ทั้งหมด'].map(s=>`<button data-f="${s}" class="${FIL==s&&!q?'on':''}">${s}${s=='ใหม่'&&cnt[s]?`<b>${cnt[s]}</b>`:(s!='ทั้งหมด'?` (${cnt[s]||0})`:'')}</button>`).join('');
@@ -1110,14 +1115,15 @@ function renderOrders(){if(ME&&ME.role=='pick')return renderPick();const cnt={};
  if(!L.length){$('list').innerHTML=`<div class="empty">${q?'ไม่พบออเดอร์ที่ค้นหา (ค้นได้ย้อนหลัง 60 วัน)':FIL=='ใหม่'?'ไม่มีออเดอร์ใหม่ 👍':'ไม่มีออเดอร์ในหมวดนี้'}</div>`;return}
  $('list').innerHTML=(q?`<p class="found">พบ ${A.length} ออเดอร์ จากทุกสถานะ</p>`:'')+'<div class="grid">'+L.map(o=>{const k=STS.indexOf(o.st);return `<div class="card s${k}">
   <div class="top"><span><span class="id">${esc(o.id)}</span><span class="stb o${k}">${esc(o.st)}</span></span><span class="t">${tfmt(o.t)}${o.st=='ใหม่'&&Date.now()-o.t>864e5?` <span class="age">รอมา ${oAge(o.t)}</span>`:''}</span></div>
-  <div class="who">${esc(o.shop)}${o.who?` · <span style="font-weight:400">${esc(o.who)}</span>`:''}</div>
-  <div><span class="badge ${o.type=='ร้านค้า'?'b-shop':o.type=='ส่งแทน'?'b-ds':'b-ret'}">${o.type=='ส่งแทน'?'📦 ':''}${esc(o.type)}${o.code?' · '+esc(o.code):''}</span></div>
+  <div class="who">${o.code&&canCust()?`<button data-cug="${esc(o.code)}">${esc(o.shop)}</button>`:esc(o.shop)}${o.who?` · <span style="font-weight:400">${esc(o.who)}</span>`:''}</div>
+  <div>${oBadge(o)}</div>
   <div class="sum">${fmt(o.sum)} <span class="t" style="font-weight:400">· ${o.n} ชิ้น</span></div>
   ${o.type=='ส่งแทน'||o.ds?dsHtml(o):''}<pre>${esc(o.items)}</pre>${o.ship?`<div class="ship">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}
   ${anoteHtml(o)}${billHtml(o)}
   <div class="tools">${canShip()?`<button class="tool" data-ship="${esc(o.id)}">🚚 ${o.ship?'แก้ค่าขนส่ง':'ค่าขนส่ง'}</button>`:''}${canNote()&&!o.anote&&ANED!=o.id?`<button class="tool" data-an="${esc(o.id)}">💬 หมายเหตุ</button>`:''}${soBtn(o)}<button class="tool" data-cp="${esc(o.id)}">📋 คัดลอก</button></div>
   ${SOPEN==o.id&&canBill()?soPanel(o):''}
   ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}${oActs(o)}</div>`}).join('')+'</div>'+(A.length>L.length?`<button class="btn o more" id="omore">แสดงเพิ่ม (เหลืออีก ${A.length-L.length})</button>`:'');
+ $('list').querySelectorAll('[data-cug]').forEach(b=>b.onclick=()=>cuGo(b.dataset.cug));
  if($('omore'))$('omore').onclick=()=>{OLIM+=40;renderOrders()};
  $('list').querySelectorAll('[data-om]').forEach(b=>b.onclick=()=>{OMORE=OMORE==b.dataset.om?null:b.dataset.om;renderOrders()});
  $('list').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSt(b.dataset.id,b.dataset.s));
