@@ -1154,7 +1154,7 @@ function csv(kind){const q2=v=>'"'+String(v??'').replace(/"/g,'""')+'"';let A=[]
  const b=new Blob(['\ufeff'+A.map(r=>r.map(q2).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nm+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);logv('ดาวน์โหลดไฟล์',nm)}
 function draw(){
  q('ssnm').textContent=DEALER.shop;const TN=TABN.filter(t=>t[0]!='dst'||dstOK()),TH=()=>{q('sstn').innerHTML=TN.map(t=>`<button role="tab" data-st="${t[0]}" aria-selected="${t[0]==TAB}">${t[1]}</button>`).join('')};if(TAB=='dst'){q('ssas').textContent='ให้นาวาไบค์ช่วยส่งลูกค้าไปที่ร้าน';TH();dstDraw();return}
- const S=SD.d,T=TD=SD.at;q('ssas').textContent=`ยอดซื้อจากนาวาไบค์และหวานรถพับ รวม VAT ข้อมูลถึง ${dt(T)}`;
+ const S=SD.d,T=TD=SD.at;q('ssas').textContent='ยอดซื้อจากนาวาไบค์และหวานรถพับ รวม VAT'+(T?' ข้อมูลถึง '+dt(T):'');
  const M=q('ssm');TH();
  if(!S||!S.m||!Object.keys(S.m).length){M.innerHTML='<section class="full"><p class="em">ยังไม่มีข้อมูลการซื้อของร้านนี้ใน 12 เดือนที่ผ่านมา</p></section>'+paySec();return}
  R=calc(S,T,REV);
