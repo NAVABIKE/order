@@ -18,3 +18,11 @@
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
+/manifest-admin.json
+  Cache-Control: no-cache
+/icon-admin-180.png
+  Cache-Control: public, max-age=86400
+/icon-admin-192.png
+  Cache-Control: public, max-age=86400
+/icon-admin-512.png
+  Cache-Control: public, max-age=86400

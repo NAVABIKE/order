@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="หลังร้าน นาวาไบค์">
-<meta name="application-name" content="หลังร้าน นาวาไบค์">
+<link rel="manifest" href="/manifest-admin.json">
+<link rel="apple-touch-icon" href="/icon-admin-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-admin-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NAVA HQ">
+<meta name="application-name" content="NAVA HQ">
 <script>/* รูปที่โหลดพลาด (เช่นช่วงเว็บกำลังอัปเดต) ให้ลองโหลดใหม่เองหนึ่งครั้ง */
 document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&!i.dataset.again&&/(^|\/)(img|pre)\/|logo-/.test(i.getAttribute('src')||'')){i.dataset.again=1;i.src=i.src.split('?')[0]+'?r='+Math.floor(Date.now()/864e5)}},true)</script>
-<title>หลังร้าน · นาวาไบค์</title>
+<title>NAVA HQ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0b2a5b;--green:#008c45;--red:#e2231a;--line:#e3e7ee;--mut:#5a6270;--bg:#f4f6fa}
@@ -375,9 +378,9 @@ function get(op,args,age){const k=op+JSON.stringify(args||{}),c=RC[k];
   if(MUT!=m&&i<2)continue;e.t=Date.now();e.r=r;e.p=null;return r}})();
  e.p.catch(()=>{if(RC[k]==e)delete RC[k]});return e.p}
 // ล้างข้อมูลทุกอย่างในหน้าเมื่อออกจากระบบ/เปลี่ยนคน
-function wipe(){SES++;RC={};NB={};O=[];LAST=0;OSIG='';BUSY={};ANED=BOPEN=SOPEN=OMORE=null;PFORM={};R=[];RLAST=0;RSIG='';RF='';SEEN=null;REPICK={};RBUSY={};EDIT=null;PICP=null;CATT=0;WIT={};WITT=0;PAYD=null;PSIG='';WD=null;GD=null;AR=[];ARK='';SVJ=[];SVLAST=0;RGD=null;RGQ='';SVSEEN=null;SVF='';DSHR=DSH=null;CUL=CUD=CUR2=null;CUN={};CUS=CUQ='';CUFROM=null;DSL=DSS=null;DSQ='';DSF='m';PD=null;PHL={};CAT=null;DRAFT=null;
+function wipe(){if(window.ntOut)ntOut();SES++;RC={};NB={};O=[];LAST=0;OSIG='';BUSY={};ANED=BOPEN=SOPEN=OMORE=null;PFORM={};R=[];RLAST=0;RSIG='';RF='';SEEN=null;REPICK={};RBUSY={};EDIT=null;PICP=null;CATT=0;WIT={};WITT=0;PAYD=null;PSIG='';WD=null;GD=null;AR=[];ARK='';SVJ=[];SVLAST=0;RGD=null;RGQ='';SVSEEN=null;SVF='';DSHR=DSH=null;CUL=CUD=CUR2=null;CUN={};CUS=CUQ='';CUFROM=null;DSL=DSS=null;DSQ='';DSF='m';PD=null;PHL={};CAT=null;DRAFT=null;
  [TIMER,RTIMER,BTIMER,SVTM].forEach(clearInterval);try{['nava_staff','nava_me'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('nava_admin')}catch(_){}
- document.querySelectorAll('.sheet,.cfull,.toast').forEach(e=>e.remove());document.title='หลังร้าน นาวาไบค์';SU=null;PW=null;ME=null}
+ document.querySelectorAll('.sheet,.cfull,.toast').forEach(e=>e.remove());document.title='NAVA HQ';SU=null;PW=null;ME=null}
 // ข้อความแจ้งผลด้านล่างจอ · act = ปุ่ม เช่น "เลิกทำ"
 function toast(msg,o={}){document.querySelectorAll('.toast').forEach(e=>e.remove());const el=document.createElement('div');el.className='toast'+(o.err?' er':'');el.setAttribute('role',o.err?'alert':'status');
  const t=document.createElement('span');t.textContent=msg;el.appendChild(t);if(o.act){const b=document.createElement('button');b.textContent=o.act;b.onclick=()=>{el.remove();o.fn()};el.appendChild(b)}
@@ -388,7 +391,7 @@ let ACTX=null;function beep(){try{ACTX=ACTX||new (window.AudioContext||window.we
 
 // ---------- login ----------
 let STAFF=null,PICK='';
-function loginView(msg){$('app').innerHTML=`<div class="login" style="max-width:440px"><h2>🔒 หลังร้าน นาวาไบค์</h2><div class="upd">เลือกชื่อของคุณ แล้วใส่ PIN</div>
+function loginView(msg){$('app').innerHTML=`<div class="login" style="max-width:440px"><h2>🔒 NAVA HQ</h2><div class="upd">หลังร้านนาวาไบค์ · เลือกชื่อของคุณ แล้วใส่ PIN</div>
  <div class="who-row" id="who"><span class="upd">กำลังโหลดรายชื่อ…</span></div>
  <input id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off"><div class="err" id="lerr">${esc(msg||'')}</div>
  <button class="btn" id="sgo" style="width:100%">เข้าสู่ระบบ</button>
@@ -401,7 +404,7 @@ function loginView(msg){$('app').innerHTML=`<div class="login" style="max-width:
   try{const r=await api({op:'login'});if(r.ok){ME=r.me;try{localStorage.setItem('nava_staff',JSON.stringify(SU));localStorage.setItem('nava_me',JSON.stringify(ME))}catch(_){}beep();main()}else{SU=null;$('lerr').style.color='';$('lerr').textContent='PIN ไม่ถูกต้อง';$('sgo').disabled=false}}
   catch(e){SU=null;$('lerr').style.color='';$('lerr').textContent='เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';$('sgo').disabled=false}};
  $('sgo').onclick=go;$('pin').onkeydown=e=>{if(e.key=='Enter')go()};$('old').onclick=e=>{e.preventDefault();oldLogin(msg)}}
-function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลังร้าน นาวาไบค์</h2><div class="upd">รหัสผ่านแอดมินเดิม (ดูออเดอร์เว็บ และอัปโหลดสต๊อก)</div>
+function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 NAVA HQ</h2><div class="upd">หลังร้านนาวาไบค์ · รหัสผ่านแอดมินเดิม (ดูออเดอร์เว็บ และอัปโหลดสต๊อก)</div>
  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password"><div class="err" id="lerr">${esc(msg||'')}</div><button class="btn" id="lgo" style="width:100%">เข้าสู่ระบบ</button><div style="margin-top:14px;text-align:center"><a href="#" id="back" class="upd">← เข้าด้วยชื่อ + PIN</a></div></div>`;
  $('back').onclick=e=>{e.preventDefault();loginView()};
  const go=async()=>{const v=$('pw').value;if(!v)return;$('lgo').disabled=true;$('lerr').style.color='#5a6270';$('lerr').textContent='กำลังตรวจสอบ…';PW=v;
@@ -411,22 +414,22 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 หลั
 
 // ---------- shell ----------
 let TAB='';
-const TABS_S={cust:'ข้อมูลร้าน',dst:'รถที่ร้านมี',svc:'เซอร์วิส',svst:'ผลงานช่าง',prod:'สินค้า',photo:'รูปสินค้า',dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง',reg:'ทะเบียนรถ'};
-const TABS={cust:'🏬 ข้อมูลร้านค้า',dst:'🚲 รถ DAHON ที่ร้านมี',svc:'🔧 งานเซอร์วิส',svst:'⏱️ ผลงานช่าง',prod:'🔎 สินค้า & สต๊อก',photo:'📷 รูปสินค้า',dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน',reg:'🎫 ทะเบียนรถ'};
+const TABS_S={cust:'ข้อมูลร้าน',dst:'รถที่ร้านมี',svc:'เซอร์วิส',svst:'ผลงานช่าง',prod:'สินค้า',photo:'รูปสินค้า',dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง',reg:'ทะเบียนรถ',app:'แอปร้านค้า'};
+const TABS={cust:'🏬 ข้อมูลร้านค้า',dst:'🚲 รถ DAHON ที่ร้านมี',svc:'🔧 งานเซอร์วิส',svst:'⏱️ ผลงานช่าง',prod:'🔎 สินค้า & สต๊อก',photo:'📷 รูปสินค้า',dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน',reg:'🎫 ทะเบียนรถ',app:'📲 แอปร้านค้า'};
 function myTabs(){const L=baseTabs();if(!ME||!ME.sv)return L;if(ME.role=='tech')return ME.hq?['svc','reqs','svst']:['svc','svst'];const i=L.indexOf('reqs');L.splice(i+1,0,'svc','svst');return L}
-function baseTabs(){const r=ME&&ME.role;return r=='admin'?['cust','dst','orders','pay','reg','pre','stock','act','wait','grow','dash','prod','photo']:r=='all'?['cust','dst','reqs','orders','pay','reg','pre','stock','act','wait','grow','dash','prod','photo']:r=='acct'?['dst','reqs','orders','pay','reg','pre','stock','prod','photo']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs',...(r=='shop'?['orders']:[]),'reg','prod','photo']:r=='shop'?['reqs','orders','reg']:['reqs']}
-const NGROUP=[['งานประจำวัน',['orders','prod','pay','reqs','svc','reg']],['ร้านค้า',['dst','cust','pre','wait','grow','act']],['ข้อมูลสต๊อก',['stock']],['รายงาน',['dash','svst']]];
+function baseTabs(){const r=ME&&ME.role;return r=='admin'?['cust','dst','orders','pay','reg','pre','stock','act','wait','grow','app','dash','prod','photo']:r=='all'?['cust','dst','reqs','orders','pay','reg','pre','stock','act','wait','grow','app','dash','prod','photo']:r=='acct'?['dst','reqs','orders','pay','reg','pre','stock','prod','photo']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs',...(r=='shop'?['orders']:[]),'reg','prod','photo']:r=='shop'?['reqs','orders','reg']:['reqs']}
+const NGROUP=[['งานประจำวัน',['orders','prod','pay','reqs','svc','reg']],['ร้านค้า',['dst','cust','pre','wait','grow','app','act']],['ข้อมูลสต๊อก',['stock']],['รายงาน',['dash','svst']]];
 let NB={};   // ตัวเลขงานค้างบนเมนู
 const tabIc=t=>TABS[t].split(' ')[0],tabNm=t=>TABS[t].slice(TABS[t].indexOf(' ')+1);
 const navBd=t=>`<b class="nbd" data-bd="${t}" ${NB[t]?'':'hidden'}>${NB[t]||''}</b>`;
 const navGroups=()=>{const T=myTabs();return NGROUP.map(([g,L])=>[g,L.filter(t=>T.includes(t))]).filter(x=>x[1].length)};
 function dockTabs(){const L=navGroups().flatMap(x=>x[1]);return L.length<=5?L:L.slice(0,4)}
-function main(){const T=myTabs();if(!T.includes(TAB))TAB=T.includes('orders')&&ME.role!='shop'?'orders':T[0];const G=navGroups(),D=dockTabs(),mn=T.length>D.length;
- $('app').innerHTML=`<header class="${mn?'hm':''}"><h1><img src="logo-nava.png" alt="Nava Bike"><span class="hb">หลังร้าน</span><span class="ht" id="ht"></span> <span class="me">คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1>${bellSrc().length?'<button id="bell" class="bell" title="การแจ้งเตือน" aria-label="การแจ้งเตือน">🔔<b id="belln" hidden></b></button>':''}<button id="out">ออกจากระบบ</button></header><div id="bellp" class="bellp" hidden></div>
+function main(){const T=myTabs();{const h=location.hash,t=/^#NB\d{6}-\d+/i.test(h)?'orders':(h.match(/^#(pay|reqs|pre)$/)||[])[1];if(t&&T.includes(t)){TAB=t;if(t!='orders')history.replaceState(null,'',location.pathname)}}if(!T.includes(TAB))TAB=T.includes('orders')&&ME.role!='shop'?'orders':T[0];const G=navGroups(),D=dockTabs(),mn=T.length>D.length;
+ $('app').innerHTML=`<header class="${mn?'hm':''}"><h1><img src="logo-nava.png" alt="Nava Bike"><span class="hb">NAVA HQ</span><span class="ht" id="ht"></span> <span class="me">คุณ${esc(ME.name)} (${esc(ROLE_T[ME.role]||'แอดมิน')})</span></h1>${bellSrc().length||ME.hq?'<button id="bell" class="bell" title="การแจ้งเตือน" aria-label="การแจ้งเตือน">🔔<b id="belln" hidden></b></button>':''}<button id="out">ออกจากระบบ</button></header><div id="bellp" class="bellp" hidden></div>
  <div class="shell${T.length>1?'':' solo'}">${T.length>1?`<nav class="side" aria-label="เมนู">${G.map(([g,L])=>`<div class="ng">${g}</div>${L.map(t=>`<button class="nb" data-t="${t}"><span class="te">${tabIc(t)}</span><span class="tx">${tabNm(t)}</span>${navBd(t)}</button>`).join('')}`).join('')}</nav>`:''}<main class="wrap" id="wrap"></main></div>
  ${T.length>1?`<nav class="dock" aria-label="เมนูหลัก">${D.map(t=>`<button data-t="${t}"><span class="te">${tabIc(t)}</span><span>${TABS_S[t]}</span>${navBd(t)}</button>`).join('')}${mn?'<button data-menu><span class="te">☰</span><span>เมนู</span></button>':''}</nav>`:''}`;
  $('out').onclick=logout;document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));const m=document.querySelector('[data-menu]');if(m)m.onclick=menuOpen;
- show();bellInit();
+ show();bellInit();if(window.ntInit)ntInit();
  if(T.includes('reqs')){clearInterval(RTIMER);RTIMER=setInterval(()=>{if(!document.hidden)loadReqs()},60000);if(TAB!='reqs')loadReqs()}}
 function logout(){wipe();loginView()}
 function go(t){CUFROM=null;if(t=='cust'&&TAB==t&&CUS)return cuBack();if(t!=TAB){window.scrollTo(0,0);document.querySelectorAll('.toast').forEach(e=>e.remove())}TAB=t;show()}
@@ -436,10 +439,10 @@ function menuOpen(){const el=document.createElement('div');el.className='sheet';
  document.body.appendChild(el);el.onclick=e=>{if(e.target==el||e.target.closest('[data-x]'))return el.remove();if(e.target.closest('[data-out]'))return logout();const b=e.target.closest('[data-t]');if(b){el.remove();go(b.dataset.t)}}}
 // อัปเดตตัวเลขงานค้างบนเมนู + ชื่อแท็บเบราว์เซอร์
 function setNB(o){Object.assign(NB,o);document.querySelectorAll('[data-bd]').forEach(b=>{const n=NB[b.dataset.bd]||0;b.hidden=!n;b.textContent=n>99?'99+':n});
- const T=ME?myTabs():[],n=['orders','pay','reqs'].reduce((a,t)=>a+(T.includes(t)?NB[t]||0:0),0);document.title=(n?`(${n}) `:'')+'หลังร้าน นาวาไบค์'}
+ const T=ME?myTabs():[],n=['orders','pay','reqs'].reduce((a,t)=>a+(T.includes(t)?NB[t]||0:0),0);document.title=(n?`(${n}) `:'')+'NAVA HQ'}
 function show(){const D=dockTabs();document.querySelectorAll('.side [data-t],.dock [data-t]').forEach(b=>{const on=b.dataset.t==(TAB=='photo'?'prod':TAB);b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
  const m=document.querySelector('[data-menu]');if(m)m.classList.toggle('on',!D.includes(TAB=='photo'?'prod':TAB));$('ht').textContent=tabNm(TAB);{const hd=document.querySelector('header');if(hd)$('wrap').style.setProperty('--pst',hd.offsetHeight+'px')}
- TAB=='cust'?custView():TAB=='dst'?dstView():TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():TAB=='photo'?photoView():TAB=='prod'?prodView():TAB=='svc'?svcView():TAB=='svst'?svstView():TAB=='reg'?regView():reqsView()}
+ TAB=='cust'?custView():TAB=='dst'?dstView():TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():TAB=='photo'?photoView():TAB=='prod'?prodView():TAB=='svc'?svcView():TAB=='svst'?svstView():TAB=='reg'?regView():TAB=='app'?appView():reqsView()}
 // กลับมาเปิดหน้านี้อีกครั้ง (เช่น สลับแอปในมือถือ) → ดึงข้อมูลใหม่ทันที ไม่ต้องรอรอบ 1 นาที
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!ME)return;bellLoad();if(myTabs().includes('reqs'))loadReqs();if(TAB=='orders')tickOrders();if(TAB=='svc')svLoad(1)});
 
@@ -516,6 +519,7 @@ function bellBadge(){const b=$('belln');if(!b)return;const seen=bellSeen(),n=bel
 function bellRender(first){const p=$('bellp');if(!p)return;const seen=bellSeen(),L=bellAll().slice(0,60),T=BELL.todo,pick=ME&&ME.role=='pick';
  const todo=[['orders',T.orders,pick?'📋 รอจัดของ':ME&&ME.role=='shop'?'📋 ออเดอร์ปลีก รอคีย์ขาย':'📋 ออเดอร์ใหม่รอเปิดบิล'],['pay',T.pay,'🧾 แจ้งโอนรอตรวจ'],['wait',T.wait,'✅ ของเข้าแล้ว รอแจ้งร้าน']].filter(x=>x[1]);
  p.innerHTML=`<div class="bh"><b>🔔 การแจ้งเตือน</b><a id="bellrd">อ่านทั้งหมดแล้ว</a><button class="btn xb" id="bellx">✕ ปิด</button></div>
+ ${window.ntRow?ntRow():''}
  ${todo.length?`<div class="todo">${todo.map(([k,n,l])=>`<button data-bk="${k}">${l} <b>${n}</b></button>`).join('')}</div>`:''}
  ${L.length?L.map(e=>`<div class="ev${e.t>seen?' nw':''}" data-bk="${e.k}"><span class="ic">${e.i}</span><span class="tx"><div>${esc(e.h)}</div><span>${esc(e.s||'')}</span></span><span class="tm">${bellAgo(e.t)}</span></div>`).join('')
   :`<div class="empty" style="padding:24px">${first&&!Object.keys(BELL.ev).length?'กำลังโหลด…':'ไม่มีความเคลื่อนไหวใน 7 วันที่ผ่านมา'}</div>`}`;
@@ -892,6 +896,30 @@ function gRender(){const el=$('glist');if(!el||!GD)return;const now=Date.now(),D
   cpText(b,`สวัสดีครับ ร้าน ${c.s}\nเห็นว่ายังมีสินค้าค้างในตะกร้าอยู่ ${c.n} ชิ้น (ยอด ${fmt(c.sum)}) ครับ\nถ้าพร้อมสั่ง กดส่งออเดอร์ในเว็บได้เลยครับ\n${shopLink(GD,c.s)}\nมีอะไรสอบถามทักมาได้ครับ`)});
  el.querySelectorAll('[data-gq]').forEach(b=>b.onclick=()=>{const s=Q[+b.dataset.gq];
   cpText(b,`สวัสดีครับ ร้าน ${s.s}\nช่วงนี้มีสินค้าเข้าใหม่และโปรโมชั่นครับ ดูราคาส่งได้ที่ลิงก์ของร้านเลยครับ\n${shopLink(GD,s.s)}\nต้องการอะไรเพิ่มทักมาได้เลยครับ`)})}
+
+// ---------- 📲 แอปร้านค้า: ร้านไหนติดตั้งแอป / เปิดแจ้งเตือนแล้ว (27 ธ.ค. 2569) · เซิร์ฟเวอร์ functions/api/push.js ----------
+let APD=null,APF='no';
+function appView(){$('wrap').innerHTML=`<div class="bar"><b style="font-size:17px">📲 แอปร้านค้า</b><button class="btn o" id="apr">🔄 รีเฟรช</button></div><div id="apl"><div class="empty">กำลังโหลด…</div></div>`;$('apr').onclick=apLoad;if(APD)apRender();apLoad()}
+async function apLoad(){netBar(1);try{const r=await fetch('/api/push',{method:'POST',body:JSON.stringify(Object.assign({a:'list'},SU?{u:SU.u,pin:SU.pin}:{pw:PW}))}).then(r=>r.json());if(!r.ok)throw 0;APD=r.L;apRender()}
+ catch(_){$('apl')&&($('apl').innerHTML='<div class="empty">โหลดไม่สำเร็จ ลองกดรีเฟรช</div>')}finally{netBar(-1)}}
+function apRender(){const el=$('apl');if(!el||!APD)return;const has=APD.filter(x=>x.d.length),no=APD.filter(x=>!x.d.length),nt=has.filter(x=>x.d.some(d=>d.nt)),off=has.filter(x=>!x.d.some(d=>d.nt));
+ const F={no:['ยังไม่ติดตั้ง',no],off:['ติดตั้งแล้ว ยังไม่เปิดแจ้งเตือน',off],on:['เปิดแจ้งเตือนแล้ว',nt]},L=F[APF][1].slice().sort((a,b)=>a.d.length?b.d[0].t-a.d[0].t:a.s.localeCompare(b.s,'th'));
+ el.innerHTML=`<div class="upd" style="margin:10px 0">ติดตั้งแล้ว ${has.length} จาก ${APD.length} ร้าน · เปิดแจ้งเตือน ${nt.length} ร้าน<br>นับเมื่อร้านเปิดจากไอคอนบนมือถือและใส่รหัสร้านแล้ว · ร้านที่ลบไอคอนไปแล้วจะยังนับอยู่ ดูจากวันที่เปิดล่าสุด</div>
+ <div class="chips">${Object.keys(F).map(k=>`<button data-apf="${k}" class="${APF==k?'on':''}">${F[k][0]} ${F[k][1].length}</button>`).join('')}</div>`+
+ (L.length?'<div class="grid">'+L.map((x,i)=>`<div class="card"${x.d.length?' style="border-left-color:var(--green)"':''}><b style="font-size:17px">ร้าน ${esc(x.s)}</b>${x.d.map(d=>`<span class="upd">${esc(d.os)} · เปิดล่าสุด ${fmtT(d.t)} · ${d.nt?'🔔 เปิดแจ้งเตือน':'ยังไม่เปิดแจ้งเตือน'}</span>`).join('')}${APF=='on'?'':`<div class="bar" style="margin:6px 0 0"><button class="btn" data-apc="${i}">📋 คัดลอกข้อความ LINE</button></div>`}</div>`).join('')+'</div>':'<div class="empty">ไม่มีร้านในกลุ่มนี้</div>');
+ el.querySelectorAll('[data-apf]').forEach(b=>b.onclick=()=>{APF=b.dataset.apf;apRender()});
+ el.querySelectorAll('[data-apc]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.apc];cpText(b,APF=='no'?
+`สวัสดีครับ ร้าน ${x.s}
+เว็บสั่งของนาวาไบค์เพิ่มเป็นแอปบนหน้าจอมือถือได้แล้วครับ
+
+📱 iPhone: เปิด https://order.navabike.com ใน Safari → กดปุ่มแชร์ → เพิ่มไปยังหน้าจอโฮม
+🤖 Android: เปิดลิงก์เดียวกันใน Chrome → กดเมนู ⋮ → ติดตั้งแอป หรือ เพิ่มลงในหน้าจอหลัก
+
+เปิดจากไอคอน แล้วใส่รหัสร้าน ${x.code} ครั้งแรกครั้งเดียว
+จากนั้นกด "เปิดแจ้งเตือน" จะได้รับแจ้งเมื่อของที่รอเข้า เปิดบิล และส่งของครับ`:
+`สวัสดีครับ ร้าน ${x.s}
+แอปนาวาไบค์ส่งแจ้งเตือนได้แล้วครับ เปิดแอปจากไอคอน → ออเดอร์ของฉัน → กด "เปิด" ตรงแจ้งเตือนเครื่องนี้
+จะได้รับแจ้งเมื่อของที่รอเข้า เปิดบิล และส่งของครับ`)})}
 
 // ---------- จองรถล็อตใหม่ (10 ธ.ค. 2569) ----------
 let PD=null,PA={},PTAB='item';
@@ -1892,6 +1920,40 @@ function dashRender(){const el=$('dsh');if(!el||!DSH)return;const D=DSH,K=dashCa
  const tip=$('dtip')||Object.assign(document.body.appendChild(document.createElement('div')),{id:'dtip',className:'dtip',hidden:true});
  el.querySelectorAll('[data-tip]').forEach(n=>{n.onpointermove=ev=>{tip.textContent=n.dataset.tip;tip.hidden=false;tip.style.left=Math.min(ev.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(ev.clientY-38)+'px'};n.onpointerleave=()=>{tip.hidden=true}});
 }
+</script>
+<style>.ntr{background:var(--bg);border-radius:12px;margin:8px 12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:8px}.ntr .l{display:flex;align-items:center;gap:8px;justify-content:space-between}.ntr label{display:flex;align-items:center;gap:8px;min-height:36px}.ntr input{width:20px;height:20px;flex:none}</style>
+<script>
+/* แจ้งเตือนเด้งของหลังร้าน (27 ธ.ค. 2569) · เซิร์ฟเวอร์ functions/api/push.js · เลือกเรื่องที่รับได้ในกระดิ่ง · ใช้ชื่อ+PIN (รหัสแอดมินเดิมรับไม่ได้) */
+(function(){
+const PAPI='/api/push',PUBK='BKqKgbEMWlB-iJUVJvquIfujZ9XnLm41b4Z4EVvmZ-s4B2n_a1FRoEPidKP120U78zmNide5k9dB4G_4vWKKe80',LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}return null};
+const can=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const dev=()=>{let d=LS('nava_sdev');if(!/^[a-f0-9]{32}$/.test(d||'')){d=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');LS('nava_sdev',d)}return d};
+const post=o=>fetch(PAPI,{method:'POST',body:JSON.stringify(Object.assign({dev:dev()},o)),keepalive:true}).then(r=>r.json());
+const key=()=>Uint8Array.from(atob(PUBK.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const subNow=async mk=>{const r=await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()||(mk?await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key()}):null)};
+const no=()=>ME.role=='tech'&&!ME.hq;   // ช่างที่ไม่มีสิทธิ์ขอจัดของ ไม่มีเรื่องให้แจ้ง
+let ON=false,T=[],BUSY=false;const offK=()=>'nava_snt_'+(SU?SU.u:'');
+const call=async o=>{const me=SU,r=await post(Object.assign({a:'aseen',u:me.u,pin:me.pin},o));if(SU!==me)throw new Error('old');if(!r.ok)throw new Error('no');ON=r.on;T=r.T;return r};
+const redraw=()=>{const e=document.querySelector('.ntr');if(e)e.outerHTML=ntRow()};
+if('serviceWorker' in navigator&&!/^(localhost|127\.)/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+window.ntRow=()=>{if(!SU||!ME||no())return'';
+ if(!can())return /iPhone|iPad/.test(navigator.userAgent)&&!app?'<div class="ntr">🔔 อยากให้เด้งแจ้งเตือนบน iPhone: เปิดหน้านี้ใน Safari → กดปุ่มแชร์ → เพิ่มไปยังหน้าจอโฮม แล้วเปิดจากไอคอน</div>':'';
+ if(Notification.permission=='denied')return '<div class="ntr">🔔 แจ้งเตือนเครื่องนี้ถูกปิดไว้ เปิดได้ที่ ตั้งค่าเครื่อง → การแจ้งเตือน → NAVA HQ</div>';
+ return `<div class="ntr"><div class="l"><span>🔔 แจ้งเตือนเครื่องนี้: <b>${ON?'เปิดอยู่':'ปิดอยู่'}</b></span><button class="btn${ON?' o':''}" data-nt="${ON?'off':'on'}">${ON?'ปิด':'เปิด'}</button></div>${ON?T.map(([k,n,v])=>`<label><input type="checkbox" data-ntk="${k}" ${v?'checked':''}>${n}</label>`).join(''):''}</div>`};
+async function turnOn(){if(BUSY||!SU||!can())return;BUSY=true;
+ try{const p=await Notification.requestPermission();if(p=='granted'){const s=await subNow(true);await call({sub:s.toJSON(),hi:1});LS(offK(),null);toast('เปิดแจ้งเตือนแล้ว เลือกเรื่องที่จะรับได้ในกระดิ่ง')}else if(p=='denied')toast('เครื่องนี้ไม่อนุญาตแจ้งเตือน เปิดได้ที่ตั้งค่าเครื่อง',{err:1})}catch(_){toast('เปิดแจ้งเตือนไม่สำเร็จ ลองใหม่อีกครั้ง',{err:1})}
+ BUSY=false;redraw()}
+window.ntInit=async()=>{ON=false;T=[];if(!SU||!ME||no()||!can())return;
+ if(Notification.permission=='granted'&&LS(offK())!='off'){try{const s=await subNow(app);if(s)await call({sub:s.toJSON()})}catch(_){}return redraw()}
+ if(app&&Notification.permission=='default'&&Date.now()-(+LS('nava_snt_l')||0)>7*864e5){LS('nava_snt_l',String(Date.now()));toast('รับแจ้งเตือนงานใหม่บนเครื่องนี้ไหม',{act:'เปิด',fn:turnOn,ms:15000})}};
+const drop=o=>post(o).then(r=>{if(!r.ok)throw 0}).catch(()=>subNow(false).then(s=>s&&s.unsubscribe()).catch(()=>{}));
+window.ntOut=()=>{if(!SU||!can())return;const was=ON;ON=false;T=[];if(was||Notification.permission=='granted')drop({a:'aout'})};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nt]');if(!b)return;e.stopPropagation();
+ if(b.dataset.nt=='on')turnOn();else{ON=false;LS(offK(),'off');drop({a:'aseen',u:SU.u,pin:SU.pin,off:1});redraw()}},true);
+document.addEventListener('change',e=>{const c=e.target;if(!c.dataset||!c.dataset.ntk)return;const o=T;T=T.map(x=>x[0]==c.dataset.ntk?[x[0],x[1],c.checked?1:0]:x);call({tp:T.filter(x=>x[2]).map(x=>x[0]).join()}).catch(()=>{T=o;toast('บันทึกไม่สำเร็จ ลองใหม่',{err:1})}).then(redraw)});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const u=String(e.data&&e.data.go||'');if(!ME||!/^\/admin/.test(u))return;if(e.ports[0])e.ports[0].postMessage(1);const h=u.split('#')[1]||'';
+ if(/^NB/i.test(h)&&myTabs().includes('orders')){history.replaceState(null,'','#'+h);go('orders')}else if(['pay','reqs','pre'].includes(h)&&myTabs().includes(h))go(h)});
+})();
 </script>
 </body>
 </html>

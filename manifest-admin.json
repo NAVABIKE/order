@@ -1,0 +1,25 @@
+{
+ "id": "/admin",
+ "name": "NAVA HQ",
+ "short_name": "NAVA HQ",
+ "lang": "th",
+ "start_url": "/admin",
+ "scope": "/admin",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "icons": [
+  {
+   "src": "/icon-admin-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-admin-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
