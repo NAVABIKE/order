@@ -46,7 +46,7 @@ async function push(env, d, m, T = 'dev') {      // T = ตาราง: dev ร
   return false;
 }
 // ---- เรื่องที่ร้านเลือกรับได้ (27 ธ.ค. 2569) · เปิดให้ทุกเรื่อง ร้านปิดเองทีละเรื่องต่อเครื่อง · dev.no = เรื่องที่ปิดไว้ ----
-const DTOP = { wait: 'ของที่รอเข้าแล้ว', bill: 'เปิดบิลแล้ว', ship: 'ส่งของแล้ว (มีเลขพัสดุ)', lot: 'เปิดจองรถ DAHON ล็อตใหม่' };
+const DTOP = { wait: 'ของที่รอเข้าแล้ว', bill: 'เปิดบิลแล้ว', ship: 'ส่งของแล้ว (มีเลขพัสดุ)', lot: 'เปิดจองรถ DAHON ล็อตใหม่', msg: 'ข้อความจากนาวาไบค์' };
 const wants = (d, k) => !String(d.no || '').split(',').includes(k);
 const dtops = (shop, no) => Object.keys(DTOP).filter(k => k !== 'lot' || !NO_PRE[norm(shop)]).map(k => [k, DTOP[k], wants({ no }, k) ? 1 : 0]);
 // ---- ทุก 1 นาที 8:00–20:00: หาเรื่องที่ต้องแจ้ง ----
@@ -72,6 +72,9 @@ export async function tick(env, now = Date.now(), max = 20) {
     else if (now - Number(a.v) >= 6e5) { const e = new Date(end + 7 * 36e5), M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
       for (const d of D) if (!NO_PRE[norm(S[d.k].s)] && wants(d, 'lot')) Q.push({ d, id: `l|${d.id}|${lot.id}`, m: { t: 'เปิดจองรถ DAHON ล็อตใหม่', b: `${lot.name} · จองได้ถึง ${e.getUTCDate()} ${M[e.getUTCMonth()]} ${e.toISOString().slice(11, 16)} น.`, u: '/?go=pre', g: 'l' + lot.id } }); }
   }
+  // ข้อความที่ผู้บริหารส่งถึงร้าน (ภายใน 24 ชม.)
+  for (const x of (await env.PDB.prepare('SELECT m.id,m.t,m.ti,o.k,o.b FROM msg m JOIN mto o ON o.id=m.id WHERE m.t>? AND o.rd IS NULL').bind(now - 864e5).all()).results)
+    for (const d of D) if (d.k === x.k && x.t > d.subt && wants(d, 'msg')) Q.push({ d, id: `m|${d.id}|${x.id}`, m: { t: x.ti, b: x.b.slice(0, 220), u: '/?go=msg', g: 'm' + x.id } });
   return send(env, Q, now, max);
 }
 async function send(env, Q, now, max, T) {
@@ -145,6 +148,27 @@ async function api(env, o, ip) {
     for (const k in S) if (!['ADMIN', 'NAVABIKE'].includes(norm(S[k].s)) && S[k].code !== 'ADMIN') L.push({ s: S[k].s, code: S[k].code, d: D.filter(d => d.k === k).map(({ k, ...d }) => d) });
     return { ok: true, L };
   }
+  // ---- ข้อความถึงร้าน (27 ธ.ค. 2569): msgs / msend / mdel = ผู้บริหาร (ชื่อ + PIN) · mine / read = ร้านด้วยคีย์ร้าน ----
+  if (o.a === 'msgs' || o.a === 'msend' || o.a === 'mdel') {
+    const me = await auth(env, o, ip); if (!me) return { ok: false, err: 'auth' }; if (me.role !== 'all') return { ok: false, msg: 'เฉพาะผู้บริหาร' };
+    if (o.a === 'mdel') { await env.PDB.batch([env.PDB.prepare('DELETE FROM mto WHERE id=?').bind(String(o.id)), env.PDB.prepare('DELETE FROM msg WHERE id=?').bind(String(o.id))]); return { ok: true }; }
+    if (o.a === 'msend') {
+      const mid = String(o.id || ''), ti = String(o.ti || '').trim(), I = Array.isArray(o.to) ? o.to : []; if (!/^[a-f0-9]{16}$/.test(mid) || !ti || ti.length > 60 || !I.length || I.length > 100) return { ok: false, msg: 'ข้อมูลไม่ครบ' };
+      if (await env.PDB.prepare('SELECT id FROM msg WHERE id=?').bind(mid).first()) return { ok: true, dup: true };      // กดซ้ำ / เน็ตสะดุด ไม่ส่งซ้ำ
+      const S = await shops(env), by = {}; for (const k in S) by[norm(S[k].s) || S[k].s] = [k, S[k].s];
+      const L = [], seen = {}; for (const x of I) { const h = by[norm(x.s) || x.s], b = String(x.b || '').trim(); if (!h || !b || b.length > 600 || /[{}]/.test(b)) return { ok: false, msg: 'ตรวจข้อความของร้าน ' + String(x.s).slice(0, 40) }; if (!seen[h[0]]) { seen[h[0]] = 1; L.push([h[0], h[1], b]); } }
+      await env.PDB.batch([env.PDB.prepare('INSERT INTO msg(id,t,u,ti) VALUES(?,?,?,?)').bind(mid, now, me.u, ti), ...L.map(x => env.PDB.prepare('INSERT INTO mto(id,k,s,b) VALUES(?,?,?,?)').bind(mid, ...x))]);
+      return { ok: true, n: L.length };
+    }
+    const M = (await env.PDB.prepare('SELECT * FROM msg ORDER BY t DESC LIMIT 30').all()).results, T = (await env.PDB.prepare('SELECT id,s,b,rd FROM mto WHERE id IN (SELECT id FROM msg ORDER BY t DESC LIMIT 30)').all()).results;
+    return { ok: true, M: M.map(m => ({ ...m, to: T.filter(x => x.id === m.id).map(({ id, ...x }) => x) })) };
+  }
+  if (o.a === 'mine' || o.a === 'read') {
+    if (await used(env, 's' + ip) >= 120) return { ok: false, err: 'busy' }; await hit(env, 's' + ip, 600);
+    const k = String(o.k || ''); if (!(await shops(env))[k]) return { ok: false, err: 'auth' };
+    if (o.a === 'read') { await env.PDB.prepare('UPDATE mto SET rd=? WHERE k=? AND rd IS NULL AND id=?').bind(now, k, String(o.id)).run(); return { ok: true }; }
+    return { ok: true, M: (await env.PDB.prepare('SELECT m.id,m.t,m.ti,o.b,o.rd FROM mto o JOIN msg m ON m.id=o.id WHERE o.k=? AND m.t>? ORDER BY m.t DESC LIMIT 20').bind(k, now - 90 * 864e5).all()).results };
+  }
   const id = String(o.dev || ''); if (!/^[a-f0-9]{32}$/.test(id)) return { ok: false };
   if (o.a === 'aout') { await env.PDB.prepare('DELETE FROM sdev WHERE id=?').bind(id).run(); return { ok: true }; }
   if (o.a === 'aseen') {      // เครื่องของพนักงาน · tp = เรื่องที่เลือกรับ
@@ -176,7 +200,7 @@ async function api(env, o, ip) {
 export async function onRequest({ request: req, env }) {
   if (req.method !== 'POST') return J({ ok: true, app: 'push' });
   try {
-    const t = await req.text(); if (t.length > 5000) return J({ ok: false }, 413); const o = JSON.parse(t);
+    const t = await req.text(); if (t.length > 1e5) return J({ ok: false }, 413); const o = JSON.parse(t);
     if (o.a === 'tick') {
       if (!env.TICK || o.key !== env.TICK) return J({ ok: false }, 403);
       const R = await Promise.allSettled([tick(env), tickStaff(env)]); R.forEach(x => x.reason && console.log('tick', x.reason.stack || String(x.reason)));

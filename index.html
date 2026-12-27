@@ -270,6 +270,7 @@ main{max-width:none;margin:0;padding:14px 0}
     <div class="acct" id="acct"></div>
   </div>
 </header>
+<div id="msbn" hidden></div>
 <div id="ntbn" hidden></div>
 <div id="prebn"><div class="in" id="prebn_in"><div><b id="prebn_t">📅 เปิดจองรถ DAHON ล็อตใหม่</b><br><span id="prebn_s"></span></div><span class="go" id="prebn_go">จองเลย →</span></div></div>
 <div class="layout">
@@ -543,7 +544,7 @@ function moRender(L,note){MOA=[L,note];const ALL=L;if(!ALL.some(o=>o.st==MOF))MO
  const esc=x=>String(x??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  let h=`<h2 class="mh">ออเดอร์ของฉัน<button class="mx" type="button" aria-label="ปิด">✕ ปิด</button></h2><div class="note" style="margin:0">${DEALER?'ร้าน '+DEALER.shop+' · ':''}ออเดอร์ที่ส่งผ่านเว็บ ย้อนหลัง 30 รายการล่าสุด</div>`;
  if(note)h+=`<div class="note" style="color:#a14a05">${note}</div>`;
- if(window.ntRow)h+=ntRow();
+ if(window.msRow)h+=msRow();if(window.ntRow)h+=ntRow();
  {const F=[['ใหม่','รอเปิดบิล'],['เปิดบิลแล้ว','รอส่งของ'],['ส่งของแล้ว','ส่งแล้ว'],['ยกเลิก','ยกเลิก']].map(f=>[...f,ALL.filter(o=>o.st==f[0]).length]).filter(f=>f[2]);if(F.length>1)h+=`<div class="mof"><button type="button" data-mof="" aria-pressed="${!MOF}">ทั้งหมด ${ALL.length}</button>${F.map(f=>`<button type="button" data-mof="${f[0]}" aria-pressed="${MOF==f[0]}">${f[1]} ${f[2]}</button>`).join('')}</div>`}
  if(!L.length)h+='<div class="note" style="text-align:center;padding:24px 0">ยังไม่มีออเดอร์ที่ส่งผ่านเว็บ</div>';
  h+=L.map(o=>{const st=OST[o.st]||null,k=st?st[1]:-1;return `<div class="it"><div class="h"><span class="id">${esc(o.id)}</span><span class="d">${dt(o.t)}</span></div>
@@ -1341,6 +1342,7 @@ button.mx:hover,.px:hover,.dmod .x:hover,#ss .sx:hover,#pre #pre_x:hover,.btn.xb
 @media(min-width:1000px){.panel{max-height:none}.ph2{top:-20px;margin:-20px -24px 8px;padding:12px 24px}}
 </style>
 <style>
+#msbn{max-width:1200px;margin:10px auto;padding:0 16px}#msbn .in{background:#fff;border:1px solid var(--line);border-left:5px solid #1f3f7a;border-radius:12px;padding:12px 14px}#msbn .in p,.msi p{margin:4px 0 0;white-space:pre-line;font-size:15px;overflow-wrap:anywhere}#msbn .bt{display:flex;gap:8px;margin-top:10px}#msbn button{min-height:44px;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;border:1.5px solid #1f3f7a;background:#1f3f7a;color:#fff}#msbn button.q{background:#fff;color:#1f3f7a}.msi{border-bottom:1px solid var(--line);padding:12px 0}.msi small{color:var(--muted)}
 #ntbn{max-width:1200px;margin:10px auto;padding:0 16px}#ntbn .in{background:#fff;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:12px 14px}
 #ntbn .bt,.ntr{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}#ntbn button,.ntr button{min-height:44px;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;border:1.5px solid var(--green);background:var(--green);color:#fff}
 #ntbn button.q,.ntr button.q{background:#fff;color:var(--muted);border-color:var(--line)}.ntr{justify-content:space-between;background:#f1f3f8;border-radius:12px;padding:8px 12px;font-size:14px}.ntr span{flex:1;min-width:150px}.ntk{flex-basis:100%}.ntk label{display:flex;align-items:center;gap:10px;min-height:42px;font-size:15px}.ntk input{width:21px;height:21px;flex:none;accent-color:var(--green)}
@@ -1364,10 +1366,20 @@ function redraw(){const b=$('ntbn');const ask=can()&&!ON&&Notification.permissio
  if(ask&&!b.firstChild)b.innerHTML='<div class="in"><b>🔔 รับแจ้งเตือนบนมือถือเครื่องนี้</b><div class="note" style="margin:2px 0 0">ของที่รอเข้าแล้ว · เปิดบิล · ส่งของ'+(DEALER.shop=='SOM'?'':' · เปิดจองรถล็อตใหม่')+'</div><div class="bt"><button type="button" data-nt="on">เปิดแจ้งเตือน</button><button type="button" class="q" data-nt="later">ไว้ทีหลัง</button></div><div class="note" data-ntm role="status" style="margin:6px 0 0;color:#a14a05"></div></div>';
  const w=document.querySelector('.ntr');if(w)w.outerHTML=ntRow()}
 window.ntRow=()=>!can()?'':`<div class="ntr"><span>🔔 แจ้งเตือนเครื่องนี้: <b>${ON?'เปิดอยู่':'ปิดอยู่'}</b>${!ON&&Notification.permission=='denied'?'<br>เปิดได้ที่ ตั้งค่าเครื่อง → การแจ้งเตือน → นาวาไบค์':''}</span>${ON?'<button type="button" class="q" data-nt="off">ปิด</button>':Notification.permission=='denied'?'':'<button type="button" data-nt="on">เปิด</button>'}${ON&&T.length?`<div class="ntk">${T.map(([k,n,v])=>`<label><input type="checkbox" data-ntk="${k}" ${v?'checked':''}>${n}</label>`).join('')}</div>`:''}</div>`;
-window.ntInit=async()=>{if(!ISAPP||!DEALER||!DEALER.ck||/^(localhost|127\.)/.test(location.hostname)&&!window.NTTEST)return;ON=false;const me=DEALER;
+/* ข้อความจากนาวาไบค์: ร้านเห็นทั้งในแอปและเว็บปกติเมื่อใส่รหัสร้าน (27 ธ.ค. 2569) */
+let MS=[];const hx=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const msD=t=>new Date(t).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const msRead=id=>{const m=MS.find(x=>x.id==id);if(!m||m.rd)return;m.rd=Date.now();post({a:'read',k:DEALER.ck,id}).catch(()=>{})};
+function msDraw(){const b=$('msbn'),U=DEALER?MS.filter(m=>!m.rd):[],m=U[0];b.hidden=!m;b.innerHTML=m?`<div class="in"><b>💬 ${hx(m.ti)}</b><p>${hx(m.b)}</p><div class="bt"><button type="button" data-ms="${m.id}">รับทราบ</button>${U.length>1?`<button type="button" class="q" data-ms="all">ดูทั้งหมด ${U.length} ข้อความ</button>`:''}</div></div>`:''}
+async function msLoad(){const me=DEALER;if(!me||!me.ck)return;try{const r=await post({a:'mine',k:me.ck});if(DEALER===me&&r.ok){MS=r.M;msDraw();return true}}catch(_){}}
+window.msRow=()=>DEALER&&MS.length?`<div class="ntr"><span>💬 ข้อความจากนาวาไบค์ ${MS.length} ข้อความ</span><button type="button" data-ms="all">เปิดดู</button></div>`:'';
+window.msOpen=async()=>{if(!MS.length)await msLoad();$('mox').innerHTML='<h2 class="mh">ข้อความจากนาวาไบค์<button class="mx" type="button" aria-label="ปิด">✕ ปิด</button></h2>'+(MS.length?MS.map(m=>`<div class="msi"><b>${m.rd?'':'🔵 '}${hx(m.ti)}</b><p>${hx(m.b)}</p><small>${msD(m.t)}</small></div>`).join(''):'<div class="note">ยังไม่มีข้อความ</div>')+'<button class="btn xb w" id="moc" style="margin-top:14px">✕ ปิด</button>';$('mo').classList.add('on');MS.forEach(m=>msRead(m.id));msDraw()};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ms]');if(!b)return;if(b.dataset.ms=='all')msOpen();else{msRead(b.dataset.ms);msDraw()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DEALER)msLoad()});
+window.ntInit=async()=>{if(!/^(localhost|127\.)/.test(location.hostname)||window.NTTEST){MS=[];msLoad()}if(!ISAPP||!DEALER||!DEALER.ck||/^(localhost|127\.)/.test(location.hostname)&&!window.NTTEST)return;ON=false;const me=DEALER;
  try{let s=null;if(can()&&Notification.permission=='granted'&&LS('nava_nt')!='off')s=await subNow(true).catch(()=>null);if(DEALER!==me)return;const r=await seen(s);if(DEALER===me){ON=!!(s&&r.ok);T=r.T||[]}}catch(_){}
  redraw()};
-window.ntOut=()=>{if(!ISAPP||!DEALER)return;ON=false;$('ntbn').hidden=true;drop('out')};
+window.ntOut=()=>{MS=[];$('msbn').hidden=true;if(!ISAPP||!DEALER)return;ON=false;$('ntbn').hidden=true;drop('out')};
 async function turnOn(b){if(BUSY||!can())return;BUSY=true;const t=b.textContent;b.textContent='กำลังเปิด…';let m='';
  try{const p=await Notification.requestPermission();if(p!='granted')m=p=='denied'?'เครื่องนี้ไม่อนุญาตแจ้งเตือน เปิดได้ที่ ตั้งค่าเครื่อง → การแจ้งเตือน → นาวาไบค์':'';else{LS('nava_nt',null);const s=await subNow(true),r=await seen(s,1);if(r.ok){ON=true;T=r.T||[];logv('เปิดแจ้งเตือนแอป','')}else m='เปิดไม่สำเร็จ ลองใหม่อีกครั้ง'}}catch(_){m='เปิดไม่สำเร็จ ลองใหม่อีกครั้ง'}
  BUSY=false;b.textContent=t;redraw();if(m){const e=document.querySelector('[data-ntm]');if(e&&!$('ntbn').hidden)e.textContent=m;else alert(m)}}
@@ -1378,7 +1390,7 @@ document.addEventListener('change',e=>{const c=e.target,k=c.dataset&&c.dataset.n
  post({a:'seen',k:me.ck,os:OS(),no:T.filter(x=>!x[2]).map(x=>x[0]).join()}).then(r=>{if(!r.ok)throw 0}).catch(()=>{if(DEALER===me){T=o;redraw();alert('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง')}})});
 /* กดแจ้งเตือนแล้วไปหน้าที่เกี่ยวข้อง */
 window.ntGo=q=>{const p=new URLSearchParams(q),g=p.get('go');if(!g)return;if(location.search)history.replaceState(null,'',location.pathname);if(!DEALER)return;
- if(g=='ord')openMy();if(g=='item'&&p.get('q')){$('q').value=p.get('q');render();window.scrollTo(0,0)}
+ if(g=='msg')msOpen();if(g=='ord')openMy();if(g=='item'&&p.get('q')){$('q').value=p.get('q');render();window.scrollTo(0,0)}
  if(g=='pre'){let n=0;const t=setInterval(()=>{if(window.PRE){clearInterval(t);preOpen()}else if(++n>20)clearInterval(t)},400)}};
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(!ISAPP||!DEALER||!e.data||!e.data.go||/^\/admin/.test(e.data.go))return;if(e.ports[0])e.ports[0].postMessage(1);const u=String(e.data.go);ntGo(u.slice(u.indexOf('?')+1))});
 })();
