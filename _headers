@@ -12,3 +12,9 @@
   Cache-Control: public, max-age=86400
 /icon-192.png
   Cache-Control: public, max-age=86400
+/icon-512.png
+  Cache-Control: public, max-age=86400
+/manifest.json
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
