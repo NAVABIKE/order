@@ -685,6 +685,8 @@ let DJ=null;
 /* เปิดจากไอคอนบนหน้าจอ (แอป) = จำรหัสร้านไว้ในเครื่องจนกว่าจะกดออกจากระบบ · เปิดลิงก์ปกติในเบราว์เซอร์ = ราคาปลีกเหมือนเดิม */
 const ISAPP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 function appCode(v){if(!ISAPP)return null;try{if(v===undefined)return localStorage.getItem('nava_app_code');v?localStorage.setItem('nava_app_code',v):localStorage.removeItem('nava_app_code')}catch(_){}return null}
+// ร้านสาธิตของทีม (demo.js): ต้องโหลดตัวจำลองได้ก่อนจึงเข้าได้ ไม่งั้นคำขอจะไปถึงระบบจริง
+const demoJS=()=>window.DEMO?true:new Promise(ok=>{const e=document.createElement('script');e.src='demo.js';e.onload=()=>ok(!!window.DEMO);e.onerror=()=>{e.remove();ok(false)};document.head.appendChild(e)});
 async function unlock(code){code=normc(code);if(!code)return false;
  try{DJ=DJ||await fetch('dealer.json',{cache:'no-store'}).then(r=>r.json());
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
@@ -692,8 +694,9 @@ async function unlock(code){code=normc(code);if(!code)return false;
   for(const e of DJ.keys){let o;try{o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.iv)},kek,ub(e.ct))))}catch(_){continue}
    const dk=await crypto.subtle.importKey('raw',ub(o.k),'AES-GCM',false,['decrypt']);
    const B=o.d?DJ.alt[o.d]:DJ.data;PRIV=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(B.iv)},dk,ub(B.ct))));
-   DEALER={shop:o.s,x:o.x||[],r:o.r||null,ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{sessionStorage.setItem('nava_code',code)}catch(_){}appCode(code);
-   applyPriv();loadWait();return true}
+   if(o.demo&&!await demoJS()){PRIV=null;DJ=null;return false}
+   DEALER={demo:o.demo?1:0,shop:o.s,x:o.x||[],r:o.r||null,ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{sessionStorage.setItem('nava_code',code)}catch(_){}appCode(code);
+   applyPriv();if(DEALER.demo)DEMO.start();loadWait();return true}
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
 function logout(){if(window.ntOut)ntOut();if(window.ssReset)ssReset();save();DEALER=null;window.DEBT=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}appCode('');load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
@@ -938,7 +941,7 @@ function dRender(){if(DSTEP=='list')dFix();const el=$('dbx'),G=DEBT.co[DSRC]||{b
   const L=dSel(),t=L.reduce((a,b)=>a+b.bal,0);
   h+=`<div class="ft"><div>เลือก ${L.length} บิล รวม</div><div class="tot">${dB(t)}</div><button class="btn g" id="dpay" style="width:100%;margin-top:6px" ${L.length&&t>0?'':'disabled'}>ชำระเงินบิลที่เลือก →</button><button class="btn" id="dbc" style="width:100%;margin-top:6px;background:#dbe5f7;color:#1f3f7a;border:1px solid #8fa9d6">✕ ปิด</button></div>`;
   h+=dHist()}
- else{const L=dSel(),t=L.reduce((a,b)=>a+b.bal,0),W=DSRC=='wan'?wanPay():null,P=W?{}:(G.pay||{});
+ else{const L=dSel(),t=L.reduce((a,b)=>a+b.bal,0),W=DSRC=='wan'&&!DEALER.demo?wanPay():null,P=W?{}:(G.pay||{});
   h+=`<div style="margin-top:8px"><button class="btn xb" id="dback">← กลับไปเลือกบิล</button></div><div style="margin-top:8px">ชำระ ${L.length} บิล: <span style="font-size:13px;color:#5a6270">${L.map(b=>dE(b.doc)).join(', ')}</span></div>
   <div class="tot">${dB(t)} <button class="cpb" data-dcp="${t.toFixed(2)}">คัดลอกยอด</button></div>`;
   if(P.acc)h+=`<div class="acc">โอนเข้าบัญชี <b>${dE(P.name||DCO[DSRC])}</b><br>${dE(P.bank)}<br><span class="no">${dE(P.acc)}</span><button class="cpb" data-dcp="${dE(P.acc.replace(/[^0-9]/g,''))}">คัดลอกเลขบัญชี</button>${P.note?`<br><span style="font-size:13px">${dE(P.note)}</span>`:''}</div>`;
