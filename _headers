@@ -26,3 +26,13 @@
   Cache-Control: public, max-age=86400
 /icon-admin-512.png
   Cache-Control: public, max-age=86400
+/icon-dahon-180.png
+  Cache-Control: public, max-age=86400
+/icon-dahon-192.png
+  Cache-Control: public, max-age=86400
+/icon-dahon-512.png
+  Cache-Control: public, max-age=86400
+/icon-dahon-mask-192.png
+  Cache-Control: public, max-age=86400
+/icon-dahon-mask-512.png
+  Cache-Control: public, max-age=86400
