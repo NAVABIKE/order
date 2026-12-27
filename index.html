@@ -539,16 +539,22 @@ function billBox(b,esc){const CO={nava:'นาวาไบค์',wan:'หวา
  return `<div class="bbx${miss.length?' warn':''}"><div class="bh">🧾 ของที่เปิดบิลจริง · ${D.map(d=>`${esc(d.doc)} (${CO[d.src]||d.src}) ฿${n2(d.net)}`).join(' + ')}</div>
  <div style="margin-bottom:4px">${miss.length?`⚠️ มี ${miss.length} รายการที่ไม่ได้ส่งหรือได้ไม่ครบ (ของอาจหมดตอนจัดของ) · ยอดที่ต้องชำระตามบิลจริง`:'✅ ได้ของครบตามที่สั่ง'}</div>
  <table>${rows}${ex?`<tr><td colspan="3" style="font-weight:600;padding-top:6px">รายการเพิ่มในบิล</td></tr>${ex}`:''}</table></div>`}
+// บิล Express ที่สั่งทาง LINE / โทร ไม่ผ่านเว็บ (27 ธ.ค. 2569) — เซิร์ฟเวอร์ส่งมาเฉพาะของร้านตัวเอง
+function xbCard(o,esc,day){const CO={nava:'นาวาไบค์',wan:'หวานรถพับ',ccnv:'CCNV'},n2=x=>Number(x).toLocaleString('th-TH',{maximumFractionDigits:2}),b=o.xb,n=b.it.reduce((a,x)=>a+(Number(x[1])||0),0);
+ return `<div class="it"><div class="h"><span class="id">บิล ${esc(b.doc)}</span><span class="d">${day}</span></div>
+  <div>${n?n2(n)+' ชิ้น · ':''}<b>฿${n2(b.net)}</b> · ${CO[b.src]||esc(b.src)}</div><span class="st sx">${b.may?`เปิดบิลแล้ว · อาจเป็นของออเดอร์ ${esc(b.may)}`:'สั่งนอกเว็บ · เปิดบิลแล้ว'}</span>
+  ${b.it.length?`<details><summary>ดูรายการในบิล</summary><div class="bbx"><table>${b.it.map(x=>`<tr><td>${esc(x[0])}</td><td class="n">x${n2(x[1])}</td><td class="n">฿${n2(x[2])}</td></tr>`).join('')}</table></div></details>`:''}</div>`}
+const xbList=B=>(Array.isArray(B)?B:[]).map(b=>({id:b.doc,t:new Date(+b.dt.slice(0,4),+b.dt.slice(4,6)-1,+b.dt.slice(6,8),12).getTime(),st:b.may?'บิล':'นอกเว็บ',xb:b}));
 let MOF='',MOA=[[],''];
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mof]');if(b){MOF=b.dataset.mof;moRender(...MOA)}});
 function moRender(L,note){MOA=[L,note];const ALL=L;if(!ALL.some(o=>o.st==MOF))MOF='';if(MOF)L=L.filter(o=>o.st==MOF);const TH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];const dt=ms=>{const d=new Date(ms);return `${d.getDate()} ${TH[d.getMonth()]} ${d.getFullYear()+543} · ${d.toTimeString().slice(0,5)}`};
  const esc=x=>String(x??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
- let h=`<h2 class="mh">ออเดอร์ของฉัน<button class="mx" type="button" aria-label="ปิด">✕ ปิด</button></h2><div class="note" style="margin:0">${DEALER?'ร้าน '+DEALER.shop+' · ':''}ออเดอร์ที่ส่งผ่านเว็บ ย้อนหลัง 30 รายการล่าสุด</div>`;
+ let h=`<h2 class="mh">ออเดอร์ของฉัน<button class="mx" type="button" aria-label="ปิด">✕ ปิด</button></h2><div class="note" style="margin:0">${DEALER?'ร้าน '+DEALER.shop+' · ':''}${ALL.some(o=>o.xb)?'ออเดอร์จากเว็บ 30 รายการล่าสุด และบิลที่สั่งทาง LINE หรือโทร ย้อนหลัง 90 วัน':'ออเดอร์ที่ส่งผ่านเว็บ ย้อนหลัง 30 รายการล่าสุด'}</div>`;
  if(note)h+=`<div class="note" style="color:#a14a05">${note}</div>`;
  if(window.msRow)h+=msRow();if(window.ntRow)h+=ntRow();
- {const F=[['ใหม่','รอเปิดบิล'],['เปิดบิลแล้ว','รอส่งของ'],['ส่งของแล้ว','ส่งแล้ว'],['ยกเลิก','ยกเลิก']].map(f=>[...f,ALL.filter(o=>o.st==f[0]).length]).filter(f=>f[2]);if(F.length>1)h+=`<div class="mof"><button type="button" data-mof="" aria-pressed="${!MOF}">ทั้งหมด ${ALL.length}</button>${F.map(f=>`<button type="button" data-mof="${f[0]}" aria-pressed="${MOF==f[0]}">${f[1]} ${f[2]}</button>`).join('')}</div>`}
+ {const F=[['ใหม่','รอเปิดบิล'],['เปิดบิลแล้ว','รอส่งของ'],['ส่งของแล้ว','ส่งแล้ว'],['ยกเลิก','ยกเลิก'],['นอกเว็บ','สั่งนอกเว็บ']].map(f=>[...f,ALL.filter(o=>o.st==f[0]).length]).filter(f=>f[2]);if(F.length>1)h+=`<div class="mof"><button type="button" data-mof="" aria-pressed="${!MOF}">ทั้งหมด ${ALL.length}</button>${F.map(f=>`<button type="button" data-mof="${f[0]}" aria-pressed="${MOF==f[0]}">${f[1]} ${f[2]}</button>`).join('')}</div>`}
  if(!L.length)h+='<div class="note" style="text-align:center;padding:24px 0">ยังไม่มีออเดอร์ที่ส่งผ่านเว็บ</div>';
- h+=L.map(o=>{const st=OST[o.st]||null,k=st?st[1]:-1;return `<div class="it"><div class="h"><span class="id">${esc(o.id)}</span><span class="d">${dt(o.t)}</span></div>
+ h+=L.map(o=>{if(o.xb)return xbCard(o,esc,dt(o.t).split(' · ')[0]);const st=OST[o.st]||null,k=st?st[1]:-1;return `<div class="it"><div class="h"><span class="id">${esc(o.id)}</span><span class="d">${dt(o.t)}</span></div>
   <div>${o.n||''} ชิ้น · <b>${fmt(o.s??o.sum??0)}</b></div>${o.ship?`<div style="font-size:14px">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}
   ${st?`<span class="st s${k}">${!DEALER&&rPay(o)&&k==0?'ได้รับออเดอร์แล้ว · รอชำระเงิน':st[0]}</span>${k<3?`<div class="steps"><span class="on">ได้รับออเดอร์</span><span class="${k>=1?'on':''}">เปิดบิล</span><span class="${k>=2?'on':''}">ส่งของ</span></div>`:''}`:'<span class="st s3">เช็กสถานะไม่ได้ตอนนี้</span>'}
   ${o.bill&&k>=1&&k<3?billBox(o.bill,esc):''}${o.items?`<details><summary>ดูรายการสินค้า${o.bill&&k>=1&&k<3?'ที่สั่ง':''}</summary><pre>${esc(o.items)}</pre></details>`:''}${!DEALER&&o.st=='ใหม่'&&rPay(o)?`<button class="btn g" type="button" data-payo="${esc(o.id)}" data-t="${(Number(o.sum)||0)+(Number(o.ship)||0)}" style="width:100%;margin-top:10px">ดู QR ชำระเงิน / ส่งเข้า LINE</button>`:''}${DEALER&&o.st=='ใหม่'&&o.data?`<div class="acts" style="margin-top:8px"><button class="btn o" data-oedit="${esc(o.id)}" style="padding:7px">✏️ แก้ไขออเดอร์</button><button class="btn o" data-ocancel="${esc(o.id)}" style="padding:7px;color:#e2231a">ยกเลิกออเดอร์</button></div><div class="note" style="margin-top:4px">แก้ไข/ยกเลิกได้จนกว่านาวาไบค์จะเปิดบิล</div>`:''}</div>`}).join('');
@@ -556,7 +562,7 @@ function moRender(L,note){MOA=[L,note];const ALL=L;if(!ALL.some(o=>o.st==MOF))MO
 let MYL=[],EDIT=null;
 async function openMy(){$('mo').classList.add('on');const loc=myHist();moRender(loc,'กำลังโหลดสถานะล่าสุด…');logv('ดูออเดอร์ของฉัน','');
  try{const k=myKey();if(!k)throw 0;const r=await fetch(LOGURL+'?a=myorders&k='+encodeURIComponent(k)).then(x=>x.json());if(!r||!Array.isArray(r.orders))throw 0;
-  const M={};r.orders.forEach(o=>M[o.id]=o);const L=r.orders.slice();loc.forEach(o=>{if(!M[o.id])L.push(o)});L.sort((a,b)=>b.t-a.t);MYL=L;moRender(L.slice(0,30))}
+  const M={};r.orders.forEach(o=>M[o.id]=o);const L=r.orders.slice();loc.forEach(o=>{if(!M[o.id])L.push(o)});L.sort((a,b)=>b.t-a.t);MYL=L;const X=DEALER?xbList(r.bills):[];moRender(X.length?L.slice(0,30).concat(X).sort((a,b)=>b.t-a.t):L.slice(0,30))}
  catch(e){moRender(loc,'เช็กสถานะล่าสุดไม่ได้ (อินเทอร์เน็ตอาจมีปัญหา) แสดงจากเครื่องนี้แทน')}}
 /* ลูกค้าปลีก: ที่อยู่จัดส่ง + ค่าส่ง + QR บจก. นาวาไบค์ + ส่งหลักฐานเข้า LINE (25 ธ.ค. 2569)
    ค่าส่งต่อออเดอร์: มีจักรยาน 300 = ประเภท "ปลีกออนไลน์" เหมือน shop.html (เซิร์ฟเวอร์ใส่ค่าขนส่ง 300 เอง)
@@ -1284,7 +1290,7 @@ header .sub{font-size:13.5px!important;margin:0!important;max-width:none!importa
 /* ออเดอร์ของฉัน: กรองสถานะ */
 .mof{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 2px}.mof button{flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:42px;padding:0 13px;font:inherit;font-size:15px;color:var(--navy);cursor:pointer}.mof button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .mo .it{padding:13px 14px}.mo .it .d{font-size:14px}.mo .st{font-size:14px;border-radius:8px}.mo .steps{font-size:13px;color:var(--muted)}.mo pre{font-size:14px}
-.bbx{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:14px;background:var(--tint)}.bbx.warn{background:#fff5e8}.bbx .bh{font-weight:600;margin-bottom:3px}.bbx table{width:100%;border-collapse:collapse}.bbx td{padding:5px 4px 5px 0;vertical-align:top;border-top:1px solid rgba(20,35,63,.09)}.bbx td.n{text-align:right;white-space:nowrap}.bbx .ok{color:#00703a;font-weight:600}.bbx .no{color:#b3261e;font-weight:600}.bbx .pt{color:#a14a05;font-weight:600}.bbx .na{color:var(--muted)}
+.bbx{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:14px;background:var(--tint)}.bbx.warn{background:#fff5e8}.mo .st.sx{background:var(--tint);color:var(--navy)}.bbx .bh{font-weight:600;margin-bottom:3px}.bbx table{width:100%;border-collapse:collapse}.bbx td{padding:5px 4px 5px 0;vertical-align:top;border-top:1px solid rgba(20,35,63,.09)}.bbx td.n{text-align:right;white-space:nowrap}.bbx .ok{color:#00703a;font-weight:600}.bbx .no{color:#b3261e;font-weight:600}.bbx .pt{color:#a14a05;font-weight:600}.bbx .na{color:var(--muted)}
 .dbt .bl{border-radius:12px;padding:11px 12px}.dbt .bl .d{font-size:14px}.dbt .vw{font-size:14px;min-height:32px}.dbt .tot{color:var(--navy)}
 @media(max-width:999px){
  body{background:var(--bg)}
