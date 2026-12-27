@@ -677,6 +677,9 @@ function rebCart(){const R=rebNow();if(!R)return'';const s=lines().filter(x=>x.p
 const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const normc=c=>(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 let DJ=null;
+/* เปิดจากไอคอนบนหน้าจอ (แอป) = จำรหัสร้านไว้ในเครื่องจนกว่าจะกดออกจากระบบ · เปิดลิงก์ปกติในเบราว์เซอร์ = ราคาปลีกเหมือนเดิม */
+const ISAPP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function appCode(v){if(!ISAPP)return null;try{if(v===undefined)return localStorage.getItem('nava_app_code');v?localStorage.setItem('nava_app_code',v):localStorage.removeItem('nava_app_code')}catch(_){}return null}
 async function unlock(code){code=normc(code);if(!code)return false;
  try{DJ=DJ||await fetch('dealer.json',{cache:'no-store'}).then(r=>r.json());
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
@@ -684,11 +687,11 @@ async function unlock(code){code=normc(code);if(!code)return false;
   for(const e of DJ.keys){let o;try{o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.iv)},kek,ub(e.ct))))}catch(_){continue}
    const dk=await crypto.subtle.importKey('raw',ub(o.k),'AES-GCM',false,['decrypt']);
    const B=o.d?DJ.alt[o.d]:DJ.data;PRIV=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(B.iv)},dk,ub(B.ct))));
-   DEALER={shop:o.s,x:o.x||[],r:o.r||null,ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{sessionStorage.setItem('nava_code',code)}catch(_){}
+   DEALER={shop:o.s,x:o.x||[],r:o.r||null,ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{sessionStorage.setItem('nava_code',code)}catch(_){}appCode(code);
    applyPriv();loadWait();return true}
  }catch(err){console.error(err)}return false}
 function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
-function logout(){if(window.ssReset)ssReset();save();DEALER=null;window.DEBT=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
+function logout(){if(window.ssReset)ssReset();save();DEALER=null;window.DEBT=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}appCode('');load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
 const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
 function modeUI(){cityMode();if(DESK){$('line').textContent='📋 คัดลอกออเดอร์ไปส่งทาง LINE';$('copy').style.display='none'}const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DESK?'<b>💻 คุณกำลังสั่งจากคอมพิวเตอร์</b><br>ระบบส่งออเดอร์เข้า LINE ให้อัตโนมัติไม่ได้ ต้องส่งเองตามนี้:<br>1. กดปุ่ม "คัดลอกออเดอร์ไปส่งทาง LINE" ด้านบน<br>2. เปิดโปรแกรม LINE บนคอม (หรือในมือถือ) เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b> (ถ้ายังไม่ได้แอด ให้ค้นหาไอดี @navabike แล้วแอดก่อน)')+'<br>3. กด Ctrl+V (Mac: ⌘+V) เพื่อวางข้อความ แล้วกดส่ง':DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
@@ -720,7 +723,8 @@ $('lgo').onclick=doLogin;$('code').addEventListener('keydown',e=>{if(e.key=='Ent
 async function initMode(){let c=null;const m=location.hash.match(/k=([A-Za-z0-9-]+)/);
  if(m){c=m[1];history.replaceState(null,'',location.pathname+location.search)}
  if(!c){try{c=sessionStorage.getItem('nava_code')}catch(_){}}
- if(c&&await unlock(c)){load();save();pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit();if(window.ssInit)ssInit()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}}
+ if(!c)c=appCode();
+ if(c&&await unlock(c)){load();save();pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit();if(window.ssInit)ssInit()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}if(c&&DJ)appCode('')/* เน็ตหลุดโหลด dealer.json ไม่ได้ = ไม่ลบรหัสที่จำไว้ */}
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render()}
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();modeUI();
 // ข้อมูลสดจาก Apps Script: ?a=boot = {stock,photos,prod} ครั้งเดียว (22 ธ.ค. 2569) · จำไว้ในเครื่อง (nava_boot) โชว์ก่อนระหว่างรอของใหม่ · boot ใช้ไม่ได้ → ดึงแยก 3 ครั้งแบบเดิม
