@@ -462,7 +462,6 @@ function homeStrip(){const e=$('hs');if(!e)return;if(!DEALER||qWords().length){e
  const r=typeof rebNow=='function'&&rebNow();if(r){const a=rebAt(r.t);T.push(['home','rebate DAHON',a.next?`อีก ${nf(a.need)} ได้ ${a.next.pct}%`:`ได้ ${a.hit.pct}% แล้ว`,Math.min(100,r.t/((a.next||REB[0]).min)*100)])}
  if(window.DEBT&&DEBT.co){let s=0,n=0,k=0;const lim=Date.now()+7*864e5;for(const c in DEBT.co)for(const b of DEBT.co[c].bills||[]){if(b.pend)continue;s+=b.bal;n++;const d=dDate(b.due);if(d&&+d<=lim)k++}if(n)T.push(['debt','บิลรอชำระ '+n+' ใบ',nf(s)])}
  if(BRF){T.push(['plan','ถึงรอบเติมของ',BRF.due?BRF.due+' รายการ':'ยังไม่มี']);T.push(['stat','ซื้อเดือนนี้',nf(BRF.mtd)])}
- const ds=window.ssDst&&ssDst();if(ds)T[ds[1]?'unshift':'push'](['dst','รถ DAHON ที่ร้านมี',ds[0]]);
  e.innerHTML=T.map(t=>`<button type="button" data-hs="${t[0]}"><span>${t[1]}</span><b>${t[2]}</b>${t[3]!=null?`<i><u style="width:${t[3]}%"></u></i>`:''}</button>`).join('');e.classList.toggle('on',T.length>0)}
 async function brief(){BRF=null;homeStrip();if(!DEALER||!window.ssBrief)return;const k=DEALER.ck;try{const b=await ssBrief();if(DEALER&&DEALER.ck==k){BRF=b;homeStrip();document.querySelectorAll('[data-hist]').forEach(e=>e.innerHTML=ssHist(+e.dataset.hist))}}catch(_){}}
 
@@ -1107,7 +1106,6 @@ function dstClick(t){if(t.id=='dstgo'){dstSave();return 1}if(t.closest('[data-dr
  const px=t.closest('[data-dpx]');if(px){const x=dstL(px.dataset.i);x.p=x.p.filter(f=>f!=px.dataset.dpx);px.closest('.dph').innerHTML=dstPh(x);dstMsg('');dstBtn();return 1}
  const r=t.closest('[data-drm]');if(r){DLN=dstLines().filter(x=>x.i!=r.dataset.drm);if(!DLN.some(x=>!x.w))DLN.push(dstNew('',0));q('dsto').innerHTML=dstOther();dstMsg('');dstBtn();return 1}}
 document.addEventListener('input',e=>{const i=e.target;if(!i||!i.closest||!i.closest('#ssdst'))return;const d=i.dataset;if(i.id=='dstc')DSC=i.value;else if(d.dn)return dstNum(d.dn,i.value);else if(d.df){const F=[...i.files],x=dstL(d.df);if(F.length&&x)dstPic(x,F);return}else if(d.dy)dstL(d.dy).y=i.value=i.value.replace(/\D/g,'');else if(d.dc)dstL(d.dc).c=i.value;else if(d.dnm)dstL(d.dnm).m=i.value;dstMsg('');dstBtn()});
-window.ssDst=()=>{if(!dstOK()||!DST)return null;const d=DST.t?dstAgo(DST.t):99;return[DST.t?(d>7?'ควรอัปเดต':'แจ้ง'+dstAg(DST.t)):'ยังไม่ได้แจ้ง',d>7]};
 // ---------- ร้านของฉัน แบ่ง 4 แท็บ + เครื่องมือวางแผน (24 ธ.ค. 2569) ----------
 let TAB='home',PMO=1,PLAN={},PEDIT={};
 const TABN=[['home','ภาพรวม'],['plan','วางแผนสั่งของ'],['dst','แจ้งรถที่มี'],['stat','สถิติ']];
@@ -1185,7 +1183,7 @@ function close(){q('ss').classList.remove('on');document.body.style.overflow='';
 let HIST=null;
 window.ssBrief=async()=>{if(!DEALER||!DEALER.ck)return null;const d=await load();if(!d||!d.d||!d.d.m)return null;await rev();R=calc(d.d,TD=d.at,REV);HIST={};for(const g of R.items)if(g.w)HIST[g.w]={q:g.q,l:g.last};return{due:R.due.length,mtd:R.mtd}};
 window.ssHist=id=>{const h=HIST&&DEALER&&HIST[id];return h?`ร้านสั่ง ${n0(h.q)} ${BIKE.includes((P.find(x=>x.id==id)||{}).brand)?'คัน':'ชิ้น'}ใน 12 เดือน ล่าสุด ${dt(h.l)}`:''};
-window.ssOpen=open;window.ssClose=close;window.ssInit=()=>{SD=null;R=null;DST=DLN=null;dstLoad().then(()=>homeStrip()).catch(()=>{});load().then(()=>{if(typeof acctUI=='function')acctUI();brief()}).catch(()=>{})};window.ssReset=()=>{DST=DLN=DSC=null;DSM=['',0];SD=null;R=null;PLAN={};PEDIT={};HIST=null;TAB='home';BRF=null;close()};
+window.ssOpen=open;window.ssClose=close;window.ssInit=()=>{SD=null;R=null;DST=DLN=null;load().then(()=>{if(typeof acctUI=='function')acctUI();brief()}).catch(()=>{})};window.ssReset=()=>{DST=DLN=DSC=null;DSM=['',0];SD=null;R=null;PLAN={};PEDIT={};HIST=null;TAB='home';BRF=null;close()};
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
  if(t.closest('#ss')&&TAB=='dst'&&dstClick(t))return;
  if(t.id=='sso'){open();return}if(t.id=='ssx'){close();return}
