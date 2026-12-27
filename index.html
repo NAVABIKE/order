@@ -520,11 +520,13 @@ $('copy').onclick=async()=>{if(!$('shop').value.trim()){$('msg').style.color='#e
 $('clear').onclick=()=>{if(!lines().length)return;const u=undoCart();cart={};save();render();sheet();toast('ล้างตะกร้าแล้ว',u)};
 let SENDING=false;
 function editUI(){const b=$('send'),bx=$('editbox');if(EDIT){b.textContent='✅ บันทึกการแก้ไขออเดอร์ '+EDIT;bx.style.display='block';bx.innerHTML=`✏️ กำลังแก้ไขออเดอร์ <b>${EDIT}</b> · เพิ่ม/ลด/ลบสินค้าได้ แล้วกดบันทึก <a href="#" id="editx" style="color:#e2231a;margin-left:6px">ยกเลิกการแก้ไข</a>`}else{b.textContent='✅ ส่งออเดอร์ถึงนาวาไบค์';bx.style.display='none'}}
+// แก้ไขออเดอร์: ดึงหมายเหตุเดิมกลับมาใส่ช่อง (เซิร์ฟเวอร์เขียนทับหมายเหตุทั้งช่องตอนบันทึก) · ตัดคำว่า "แก้ไขแล้ว วัน เวลา" ที่ระบบเติมออก · 27 ธ.ค. 2569
+const eNote=n=>String(n||'').replace(/(?:^|\s*·\s*)แก้ไขแล้ว \d{1,2}\/\d{1,2} \d{2}:\d{2}/g,'').trim();
 async function myAct(kind,id){const o=MYL.find(x=>x.id==id);if(!o)return;
  if(kind=='cancel'){if(!confirm(`ยกเลิกออเดอร์ ${id} ?`))return;try{const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'ocancel',id,k:myKey()})}).then(x=>x.json());if(!r.ok)throw r;logv('ลูกค้ายกเลิกออเดอร์',id);alert(`ยกเลิกออเดอร์ ${id} แล้ว`)}catch(e){alert(e&&e.err=='locked'?`ยกเลิกไม่ได้ เพราะนาวาไบค์${e.st=='ยกเลิก'?'ยกเลิกออเดอร์นี้':'เปิดบิล'}แล้ว กรุณาติดต่อทาง LINE`:'ยกเลิกไม่สำเร็จ ลองใหม่อีกครั้ง')}openMy();return}
  let d={};try{d=JSON.parse(o.data||'{}')}catch(_){}const nc={};for(const k in d){const [pid,i]=k.split(':').map(Number);const p=P.find(x=>x.id==pid);if(p&&p.v[i]&&d[k]>0)nc[k]=d[k]}
  if(lines().length&&!confirm('ของที่อยู่ในตะกร้าตอนนี้จะถูกแทนที่ด้วยรายการของออเดอร์ '+id+' ต้องการแก้ไขต่อไหม?'))return;
- cart=nc;EDIT=id;save();render();$('mo').classList.remove('on');sheet();$('sheet').classList.add('on');editUI();$('msg').textContent=''}
+ cart=nc;EDIT=id;$('note').value=eNote(o.note);save();render();$('mo').classList.remove('on');sheet();$('sheet').classList.add('on');editUI();$('msg').textContent=''}
 function myKey(){if(DEALER)return DEALER.ck;let k='';try{k=localStorage.getItem('nava_rk')||'';if(!k){k='r'+Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('nava_rk',k)}}catch(_){k=''}return k}
 function myHist(){try{return JSON.parse(localStorage.getItem(K('nava_orders'))||'[]')}catch(_){return[]}}
 const OST={'ใหม่':['ได้รับออเดอร์แล้ว · รอเปิดบิล',0],'เปิดบิลแล้ว':['เปิดบิลแล้ว · รอส่งของ',1],'ส่งของแล้ว':['ส่งของแล้ว',2],'ยกเลิก':['ยกเลิกแล้ว',3]};
@@ -716,7 +718,7 @@ document.addEventListener('click',e=>{if(e.target.id=='lin'){$('lg').classList.a
  if(e.target.id=='moc'||e.target.id=='mo')$('mo').classList.remove('on');if(e.target.id=='pd')$('pd').classList.remove('on');
  if(e.target.dataset&&e.target.dataset.oedit){myAct('edit',e.target.dataset.oedit)}
  if(e.target.dataset&&e.target.dataset.ocancel){myAct('cancel',e.target.dataset.ocancel)}
- if(e.target.id=='editx'){e.preventDefault();EDIT=null;cart={};save();render();sheet();editUI()}
+ if(e.target.id=='editx'){e.preventDefault();EDIT=null;cart={};$('note').value='';save();render();sheet();editUI()}
  if(e.target.id=='rbo'){$('rbx').innerHTML=rebHTML()+'<button class="btn xb w" id="rbc" style="margin-top:12px">✕ ปิด</button>';$('rb').classList.add('on');logv('ดู rebate','')}
  if(e.target.id=='rbc'||e.target.id=='rb')$('rb').classList.remove('on')});
 async function doLogin(){$('lmsg').style.color='#5a6270';$('lmsg').textContent='กำลังตรวจสอบ…';
