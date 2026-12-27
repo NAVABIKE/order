@@ -45,6 +45,10 @@ async function push(env, d, m, T = 'dev') {      // T = ตาราง: dev ร
   await env.PDB.prepare(`UPDATE ${T} SET ${gone || (d.fails || 0) >= 30 ? 'ep=NULL,fails=0' : 'fails=fails+1'} WHERE id=? AND ep=?`).bind(d.id, d.ep).run();
   return false;
 }
+// ---- เรื่องที่ร้านเลือกรับได้ (27 ธ.ค. 2569) · เปิดให้ทุกเรื่อง ร้านปิดเองทีละเรื่องต่อเครื่อง · dev.no = เรื่องที่ปิดไว้ ----
+const DTOP = { wait: 'ของที่รอเข้าแล้ว', bill: 'เปิดบิลแล้ว', ship: 'ส่งของแล้ว (มีเลขพัสดุ)', lot: 'เปิดจองรถ DAHON ล็อตใหม่' };
+const wants = (d, k) => !String(d.no || '').split(',').includes(k);
+const dtops = (shop, no) => Object.keys(DTOP).filter(k => k !== 'lot' || !NO_PRE[norm(shop)]).map(k => [k, DTOP[k], wants({ no }, k) ? 1 : 0]);
 // ---- ทุก 1 นาที 8:00–20:00: หาเรื่องที่ต้องแจ้ง ----
 const ORD = `SELECT json_extract(cells,'$[1]') id,json_extract(cells,'$[10]') st,json_extract(cells,'$[11]."$d"') u,json_extract(cells,'$[14]') k,json_extract(cells,'$[20]') via,json_extract(cells,'$[22]') trk FROM rows WHERE k='m:ออเดอร์' AND r>(SELECT last FROM sheets WHERE k='m:ออเดอร์')-500 AND r>1 AND json_extract(cells,'$[10]') IN ('เปิดบิลแล้ว','ส่งของแล้ว') AND json_extract(cells,'$[11]."$d"')>?`;
 export async function tick(env, now = Date.now(), max = 20) {
@@ -56,9 +60,9 @@ export async function tick(env, now = Date.now(), max = 20) {
   const w = W.map(x => JSON.parse(x.cells)).filter(c => ks.has(c[7]));
   if (w.length) {
     const r = await env.DB.prepare("SELECT cells FROM rows WHERE k='m:สต๊อกเว็บ' AND r=2").first(), st = r ? JSON.parse(JSON.parse(r.cells)[0]).s : {};
-    for (const d of D) { const I = w.filter(c => c[7] === d.k && Number(st[c[4]]) > 0); if (I.length) Q.push({ d, w: I.map(c => ({ id: `w|${d.id}|${c[4]}|${c[0] && c[0].$d || c[0]}`, n: String(c[2]) + (c[3] && c[3] !== 'มาตรฐาน' ? ` (${c[3]})` : ''), q: String(c[2]) })) }); }
+    for (const d of D) if (wants(d, 'wait')) { const I = w.filter(c => c[7] === d.k && Number(st[c[4]]) > 0); if (I.length) Q.push({ d, w: I.map(c => ({ id: `w|${d.id}|${c[4]}|${c[0] && c[0].$d || c[0]}`, n: String(c[2]) + (c[3] && c[3] !== 'มาตรฐาน' ? ` (${c[3]})` : ''), q: String(c[2]) })) }); }
   }
-  for (const o of O) for (const d of D) if (d.k === o.k && o.u > d.subt) Q.push(o.st === 'ส่งของแล้ว'
+  for (const o of O) for (const d of D) if (d.k === o.k && o.u > d.subt && wants(d, o.st === 'ส่งของแล้ว' ? 'ship' : 'bill')) Q.push(o.st === 'ส่งของแล้ว'
     ? { d, id: `o|${d.id}|${o.id}|s`, m: { t: 'ส่งของแล้ว', b: `ออเดอร์ ${o.id}` + (o.trk ? ` · เลขพัสดุ ${o.trk}` : o.via === 'ขับรถไปส่ง' ? ' · นาวาไบค์ขับรถไปส่ง' : ''), u: '/?go=ord', g: 'o' + o.id } }
     : { d, id: `o|${d.id}|${o.id}|b`, m: { t: 'เปิดบิลแล้ว', b: `ออเดอร์ ${o.id} · กำลังเตรียมส่งของ`, u: '/?go=ord', g: 'o' + o.id } });
   const lot = L[0] && JSON.parse(L[0].cells)[0] ? JSON.parse(JSON.parse(L[0].cells)[0]) : null, end = lot ? Date.parse(lot.deadline) : 0;
@@ -66,7 +70,7 @@ export async function tick(env, now = Date.now(), max = 20) {
     const a = await env.PDB.prepare('SELECT v FROM st WHERE k=?').bind('lot' + lot.id).first();
     if (!a) await env.PDB.prepare('INSERT OR IGNORE INTO st(k,v) VALUES(?,?)').bind('lot' + lot.id, String(now)).run();
     else if (now - Number(a.v) >= 6e5) { const e = new Date(end + 7 * 36e5), M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-      for (const d of D) if (!NO_PRE[norm(S[d.k].s)]) Q.push({ d, id: `l|${d.id}|${lot.id}`, m: { t: 'เปิดจองรถ DAHON ล็อตใหม่', b: `${lot.name} · จองได้ถึง ${e.getUTCDate()} ${M[e.getUTCMonth()]} ${e.toISOString().slice(11, 16)} น.`, u: '/?go=pre', g: 'l' + lot.id } }); }
+      for (const d of D) if (!NO_PRE[norm(S[d.k].s)] && wants(d, 'lot')) Q.push({ d, id: `l|${d.id}|${lot.id}`, m: { t: 'เปิดจองรถ DAHON ล็อตใหม่', b: `${lot.name} · จองได้ถึง ${e.getUTCDate()} ${M[e.getUTCMonth()]} ${e.toISOString().slice(11, 16)} น.`, u: '/?go=pre', g: 'l' + lot.id } }); }
   }
   return send(env, Q, now, max);
 }
@@ -160,12 +164,14 @@ async function api(env, o, ip) {
   if (await used(env, 's' + ip) >= 120) return { ok: false, err: 'busy' }; await hit(env, 's' + ip, 600);
   const s = (await shops(env))[String(o.k || '')]; if (!s) return { ok: false, err: 'auth' };
   await env.PDB.prepare('INSERT INTO dev(id,k,shop,os,t0,t,n,subt,fails) VALUES(?1,?2,?3,?4,?5,?5,1,?5,0) ON CONFLICT(id) DO UPDATE SET subt=CASE WHEN k<>?2 THEN ?5 ELSE subt END,k=?2,shop=?3,os=?4,t=?5,n=n+1').bind(id, o.k, s.s, ['iPhone', 'Android'].includes(o.os) ? o.os : 'อื่นๆ', now).run();
+  if (typeof o.no === 'string') await env.PDB.prepare('UPDATE dev SET no=? WHERE id=?').bind(o.no.split(',').filter(k => DTOP[k]).join(), id).run();
+  const T = dtops(s.s, (await env.PDB.prepare('SELECT no FROM dev WHERE id=?').bind(id).first()).no);
   const b = o.sub, K = b && b.keys;
   if (okSub(b)) {
     await env.PDB.batch([env.PDB.prepare('UPDATE dev SET ep=NULL WHERE ep=? AND id<>?').bind(b.endpoint, id), env.PDB.prepare('UPDATE dev SET subt=CASE WHEN ep IS NULL THEN ? ELSE subt END,ep=?,p256=?,auth=?,fails=0 WHERE id=?').bind(now, b.endpoint, K.p256dh, K.auth, id)]);
-    if (o.hi) return { ok: await push(env, { id, ep: b.endpoint, p256: K.p256dh, auth: K.auth }, { t: 'เปิดแจ้งเตือนแล้ว', b: `ร้าน ${s.s} จะได้รับแจ้งเมื่อของที่รอเข้า เปิดบิล${NO_PRE[norm(s.s)] ? ' และส่งของ' : ' ส่งของ และเปิดจองรถล็อตใหม่'}`, u: '/', g: 'hi' }) };
+    if (o.hi) return { ok: await push(env, { id, ep: b.endpoint, p256: K.p256dh, auth: K.auth }, { t: 'เปิดแจ้งเตือนแล้ว', b: `ร้าน ${s.s} จะได้รับแจ้งเมื่อของที่รอเข้า เปิดบิล${NO_PRE[norm(s.s)] ? ' และส่งของ' : ' ส่งของ และเปิดจองรถล็อตใหม่'} เลือกเรื่องได้ในออเดอร์ของฉัน`, u: '/?go=ord', g: 'hi' }), T };
   }
-  return { ok: true };
+  return { ok: true, T };
 }
 export async function onRequest({ request: req, env }) {
   if (req.method !== 'POST') return J({ ok: true, app: 'push' });

@@ -1343,7 +1343,7 @@ button.mx:hover,.px:hover,.dmod .x:hover,#ss .sx:hover,#pre #pre_x:hover,.btn.xb
 <style>
 #ntbn{max-width:1200px;margin:10px auto;padding:0 16px}#ntbn .in{background:#fff;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:12px;padding:12px 14px}
 #ntbn .bt,.ntr{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}#ntbn button,.ntr button{min-height:44px;border-radius:12px;padding:0 16px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;border:1.5px solid var(--green);background:var(--green);color:#fff}
-#ntbn button.q,.ntr button.q{background:#fff;color:var(--muted);border-color:var(--line)}.ntr{justify-content:space-between;background:#f1f3f8;border-radius:12px;padding:8px 12px;font-size:14px}.ntr span{flex:1;min-width:150px}
+#ntbn button.q,.ntr button.q{background:#fff;color:var(--muted);border-color:var(--line)}.ntr{justify-content:space-between;background:#f1f3f8;border-radius:12px;padding:8px 12px;font-size:14px}.ntr span{flex:1;min-width:150px}.ntk{flex-basis:100%}.ntk label{display:flex;align-items:center;gap:10px;min-height:42px;font-size:15px}.ntk input{width:21px;height:21px;flex:none;accent-color:var(--green)}
 </style>
 <script>
 /* แอปบนหน้าจอโฮมของร้านค้า: นับการติดตั้ง + แจ้งเตือนเด้ง (27 ธ.ค. 2569) · เซิร์ฟเวอร์ functions/api/push.js ถ้าล่มไม่กระทบการสั่งของ */
@@ -1353,26 +1353,29 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?lo
 const can=()=>ISAPP&&DEALER&&DEALER.ck&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const dev=()=>{let d=LS('nava_dev');if(!/^[a-f0-9]{32}$/.test(d||'')){d=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');LS('nava_dev',d)}return d};
 const post=o=>fetch(API,{method:'POST',body:JSON.stringify(Object.assign({dev:dev()},o)),keepalive:true}).then(r=>r.json());
-const seen=(sub,hi)=>post({a:'seen',k:DEALER.ck,os:/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.standalone?'iPhone':/Android/.test(navigator.userAgent)?'Android':'',sub:sub?sub.toJSON():undefined,hi:hi?1:undefined});
+const OS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.standalone?'iPhone':/Android/.test(navigator.userAgent)?'Android':'';
+const seen=(sub,hi)=>post({a:'seen',k:DEALER.ck,os:OS(),sub:sub?sub.toJSON():undefined,hi:hi?1:undefined});
 const key=()=>ub(PUBK.replace(/-/g,'+').replace(/_/g,'/'));
 const subNow=async mk=>{const r=await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()||(mk?await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key()}):null)};
 /* บน Android แอปร้านค้ากับหลังร้านใช้ที่อยู่แจ้งเตือนเดียวกัน จึงให้เซิร์ฟเวอร์เลิกส่ง · ยกเลิกที่เครื่องเฉพาะเมื่อแจ้งเซิร์ฟเวอร์ไม่ได้ */
 const drop=a=>post({a}).then(r=>{if(!r.ok)throw 0}).catch(()=>{if('serviceWorker' in navigator&&'PushManager' in window)subNow(false).then(s=>s&&s.unsubscribe()).catch(()=>{})});
-let ON=false,BUSY=false;
+let ON=false,BUSY=false,T=[];
 function redraw(){const b=$('ntbn');const ask=can()&&!ON&&Notification.permission=='default'&&LS('nava_nt')!='off'&&Date.now()-(+LS('nava_nt_l')||0)>7*864e5;b.hidden=!ask;
  if(ask&&!b.firstChild)b.innerHTML='<div class="in"><b>🔔 รับแจ้งเตือนบนมือถือเครื่องนี้</b><div class="note" style="margin:2px 0 0">ของที่รอเข้าแล้ว · เปิดบิล · ส่งของ'+(DEALER.shop=='SOM'?'':' · เปิดจองรถล็อตใหม่')+'</div><div class="bt"><button type="button" data-nt="on">เปิดแจ้งเตือน</button><button type="button" class="q" data-nt="later">ไว้ทีหลัง</button></div><div class="note" data-ntm role="status" style="margin:6px 0 0;color:#a14a05"></div></div>';
  const w=document.querySelector('.ntr');if(w)w.outerHTML=ntRow()}
-window.ntRow=()=>!can()?'':`<div class="ntr"><span>🔔 แจ้งเตือนเครื่องนี้: <b>${ON?'เปิดอยู่':'ปิดอยู่'}</b>${!ON&&Notification.permission=='denied'?'<br>เปิดได้ที่ ตั้งค่าเครื่อง → การแจ้งเตือน → นาวาไบค์':''}</span>${ON?'<button type="button" class="q" data-nt="off">ปิด</button>':Notification.permission=='denied'?'':'<button type="button" data-nt="on">เปิด</button>'}</div>`;
+window.ntRow=()=>!can()?'':`<div class="ntr"><span>🔔 แจ้งเตือนเครื่องนี้: <b>${ON?'เปิดอยู่':'ปิดอยู่'}</b>${!ON&&Notification.permission=='denied'?'<br>เปิดได้ที่ ตั้งค่าเครื่อง → การแจ้งเตือน → นาวาไบค์':''}</span>${ON?'<button type="button" class="q" data-nt="off">ปิด</button>':Notification.permission=='denied'?'':'<button type="button" data-nt="on">เปิด</button>'}${ON&&T.length?`<div class="ntk">${T.map(([k,n,v])=>`<label><input type="checkbox" data-ntk="${k}" ${v?'checked':''}>${n}</label>`).join('')}</div>`:''}</div>`;
 window.ntInit=async()=>{if(!ISAPP||!DEALER||!DEALER.ck||/^(localhost|127\.)/.test(location.hostname)&&!window.NTTEST)return;ON=false;const me=DEALER;
- try{let s=null;if(can()&&Notification.permission=='granted'&&LS('nava_nt')!='off')s=await subNow(true).catch(()=>null);if(DEALER!==me)return;const r=await seen(s);if(DEALER===me)ON=!!(s&&r.ok)}catch(_){}
+ try{let s=null;if(can()&&Notification.permission=='granted'&&LS('nava_nt')!='off')s=await subNow(true).catch(()=>null);if(DEALER!==me)return;const r=await seen(s);if(DEALER===me){ON=!!(s&&r.ok);T=r.T||[]}}catch(_){}
  redraw()};
 window.ntOut=()=>{if(!ISAPP||!DEALER)return;ON=false;$('ntbn').hidden=true;drop('out')};
 async function turnOn(b){if(BUSY||!can())return;BUSY=true;const t=b.textContent;b.textContent='กำลังเปิด…';let m='';
- try{const p=await Notification.requestPermission();if(p!='granted')m=p=='denied'?'เครื่องนี้ไม่อนุญาตแจ้งเตือน เปิดได้ที่ ตั้งค่าเครื่อง → การแจ้งเตือน → นาวาไบค์':'';else{LS('nava_nt',null);const s=await subNow(true),r=await seen(s,1);if(r.ok){ON=true;logv('เปิดแจ้งเตือนแอป','')}else m='เปิดไม่สำเร็จ ลองใหม่อีกครั้ง'}}catch(_){m='เปิดไม่สำเร็จ ลองใหม่อีกครั้ง'}
+ try{const p=await Notification.requestPermission();if(p!='granted')m=p=='denied'?'เครื่องนี้ไม่อนุญาตแจ้งเตือน เปิดได้ที่ ตั้งค่าเครื่อง → การแจ้งเตือน → นาวาไบค์':'';else{LS('nava_nt',null);const s=await subNow(true),r=await seen(s,1);if(r.ok){ON=true;T=r.T||[];logv('เปิดแจ้งเตือนแอป','')}else m='เปิดไม่สำเร็จ ลองใหม่อีกครั้ง'}}catch(_){m='เปิดไม่สำเร็จ ลองใหม่อีกครั้ง'}
  BUSY=false;b.textContent=t;redraw();if(m){const e=document.querySelector('[data-ntm]');if(e&&!$('ntbn').hidden)e.textContent=m;else alert(m)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nt]');if(!b)return;const a=b.dataset.nt;
  if(a=='on')turnOn(b);if(a=='later'){LS('nava_nt_l',String(Date.now()));redraw()}
  if(a=='off'){ON=false;LS('nava_nt','off');redraw();drop('off')}});
+document.addEventListener('change',e=>{const c=e.target,k=c.dataset&&c.dataset.ntk;if(!k||!DEALER)return;const o=T,me=DEALER;T=T.map(x=>x[0]==k?[x[0],x[1],c.checked?1:0]:x);
+ post({a:'seen',k:me.ck,os:OS(),no:T.filter(x=>!x[2]).map(x=>x[0]).join()}).then(r=>{if(!r.ok)throw 0}).catch(()=>{if(DEALER===me){T=o;redraw();alert('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง')}})});
 /* กดแจ้งเตือนแล้วไปหน้าที่เกี่ยวข้อง */
 window.ntGo=q=>{const p=new URLSearchParams(q),g=p.get('go');if(!g)return;if(location.search)history.replaceState(null,'',location.pathname);if(!DEALER)return;
  if(g=='ord')openMy();if(g=='item'&&p.get('q')){$('q').value=p.get('q');render();window.scrollTo(0,0)}
