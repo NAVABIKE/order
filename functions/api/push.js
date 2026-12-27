@@ -145,7 +145,7 @@ async function api(env, o, ip) {
   if (o.a === 'list') {
     const me = await auth(env, o, ip); if (!me || !['all', 'admin'].includes(me.role)) return { ok: false, err: 'auth' };
     const S = await shops(env), D = (await env.PDB.prepare('SELECT k,os,t0,t,n,ep IS NOT NULL nt FROM dev ORDER BY t DESC').all()).results, L = [];
-    for (const k in S) if (!['ADMIN', 'NAVABIKE'].includes(norm(S[k].s)) && S[k].code !== 'ADMIN') L.push({ s: S[k].s, code: S[k].code, d: D.filter(d => d.k === k).map(({ k, ...d }) => d) });
+    for (const k in S) if (norm(S[k].s) !== 'ADMIN' && S[k].code !== 'ADMIN') L.push({ me: norm(S[k].s) === 'NAVABIKE' ? 1 : undefined, s: S[k].s, code: S[k].code, d: D.filter(d => d.k === k).map(({ k, ...d }) => d) });
     return { ok: true, L };
   }
   // ---- ข้อความถึงร้าน (27 ธ.ค. 2569): msgs / msend / mdel = ผู้บริหาร (ชื่อ + PIN) · mine / read = ร้านด้วยคีย์ร้าน ----
