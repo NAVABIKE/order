@@ -195,6 +195,7 @@ body.hc{padding-bottom:78px}
 
 <script>
 const API='https://navabike-api.arrtid.workers.dev/';
+let CARD=false;   // จ่ายด้วยบัตร (Beam) เปิดใช้หรือยัง
 const SHIP=300;                 // ค่าส่งต่อออเดอร์ (ทั้ง กทม. และต่างจังหวัด)
 // ชำระเงิน: QR พร้อมเพย์ของ บจก. นาวาไบค์ (KShop กสิกรไทย) ชุดเดียวกับหน้าร้านค้าใน index.html · ยอดเงินใส่ใน QR ให้เอง
 const NAVAPP='00020101021230810016A00000067701011201150107536000315010214KB0000023870830320KPS004KB00000238708331690016A00000067701011301030040214KB0000023870830420KPS004KB00000238708353037645802TH';
@@ -292,6 +293,7 @@ $('cbgo').onclick=()=>openCheckout();$('cbtn').onclick=()=>openCheckout();
 /* checkout */
 let FORM=LS.get('navashop_addr',{});let SHIPM=FORM.ship||'post';let PAYM='transfer';let BUSY=false;
 function openCheckout(swap){$('cTitle').textContent='ตะกร้าและสั่งซื้อ';drawCO();if(swap){$('shC').classList.add('on');$('shC').setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}else openSh('shC');$('shC').querySelector('.pn').scrollTop=0}
+const plBtn=()=>(PAYM=='card'?'ไปจ่ายด้วยบัตร ':'ยืนยันการสั่งซื้อ ')+fmt(sub()+SHIP);
 function drawCO(){if(!CART.length){$('cBody').innerHTML=`<p>ยังไม่มีจักรยานในตะกร้า</p><button class="btn gh" type="button" data-close>เลือกจักรยาน</button>`;return}
  const bkk=FORM.prov=='กรุงเทพมหานคร';if(!bkk&&SHIPM=='lalamove')SHIPM='post';
  const items=CART.map((c,k)=>{const p=P.find(x=>x.id==c.id),mx=stk(p,c.i);return `<div class="ci"><span class="im"><img src="${imgOf(p,c.i)}" alt=""></span><div><b>${esc(p.name)}</b><small>สี${esc(p.v[c.i][0])}, คันละ ${fmt(p.retail)}</small></div>
@@ -313,12 +315,14 @@ function drawCO(){if(!CART.length){$('cBody').innerHTML=`<p>ยังไม่�
   ${!FORM.prov?'<p class="note" style="margin-top:4px">อยู่กรุงเทพฯ เลือกจังหวัดเป็นกรุงเทพมหานครเพื่อเลือกส่ง Lalamove</p>':''}
  </div>
  <div class="step"><h3><i>4</i>ชำระเงิน</h3>
-  <label class="opt on"><input type="radio" name="pm" value="transfer" checked><span><b>โอนเงิน / QR พร้อมเพย์</b><small>กดยืนยันแล้วจะขึ้น QR ของ บจก. นาวาไบค์ พร้อมยอดเงินให้สแกนจ่ายทันที</small></span></label>
-  <label class="opt dis"><input type="radio" name="pm" value="card" disabled><span><b>บัตรเครดิต / ผ่อนชำระ <span class="soon">เร็วๆ นี้</span></b><small>กำลังเปิดระบบรับบัตรเครดิตและผ่อนรายเดือน</small></span></label>
+  <label class="opt ${PAYM!='card'?'on':''}"><input type="radio" name="pm" value="transfer" ${PAYM!='card'?'checked':''}><span><b>โอนเงิน / QR พร้อมเพย์</b><small>กดยืนยันแล้วจะขึ้น QR ของ บจก. นาวาไบค์ พร้อมยอดเงินให้สแกนจ่ายทันที</small></span></label>
+  ${CARD?`<label class="opt ${PAYM=='card'?'on':''}"><input type="radio" name="pm" value="card" ${PAYM=='card'?'checked':''}><span><b>บัตรเครดิต / เดบิต</b><small>จ่ายเต็มจำนวน กรอกบัตรในหน้าปลอดภัยของ Beam ร้านไม่เห็นและไม่เก็บเลขบัตร</small></span></label>
+  <label class="opt dis"><input type="radio" name="pm" value="inst" disabled><span><b>ผ่อนชำระ <span class="soon">เร็วๆ นี้</span></b><small>กำลังเปิดระบบผ่อนรายเดือน</small></span></label>`
+  :`<label class="opt dis"><input type="radio" name="pm" value="card" disabled><span><b>บัตรเครดิต / ผ่อนชำระ <span class="soon">เร็วๆ นี้</span></b><small>กำลังเปิดระบบรับบัตรเครดิตและผ่อนรายเดือน</small></span></label>`}
  </div>
  <div class="sum"><div><span>ค่าจักรยาน ${units()} คัน</span><span>${fmt(sub())}</span></div><div><span>ค่าจัดส่ง${SHIPM=='lalamove'?' (Lalamove)':''}</span><span>${fmt(SHIP)}</span></div><div class="tt"><span>รวมทั้งสิ้น</span><span>${fmt(sub()+SHIP)}</span></div></div>
  <p class="pdpa">ข้อมูลชื่อ เบอร์ และที่อยู่ ใช้สำหรับจัดส่งและติดต่อเรื่องออเดอร์นี้เท่านั้น</p>
- <button class="btn wide" id="place" ${BUSY?'disabled':''}>${BUSY?'กำลังส่งออเดอร์…':'ยืนยันการสั่งซื้อ '+fmt(sub()+SHIP)}</button>
+ <button class="btn wide" id="place" ${BUSY?'disabled':''}>${BUSY?'กำลังส่งออเดอร์…':plBtn()}</button>
  <div class="fail" id="fail"></div>`;
  const b=$('cBody');
  b.querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{CART.splice(+x.dataset.rm,1);saveCart();drawCO()});
@@ -327,6 +331,7 @@ function drawCO(){if(!CART.length){$('cBody').innerHTML=`<p>ยังไม่�
  ['fName','fTel','fAddr','fZip','fNote'].forEach(i=>$(i).addEventListener('input',()=>{keep();$(i).closest('.f').classList.remove('err')}));
  $('fProv').onchange=()=>{keep();if(FORM.prov=='กรุงเทพมหานคร'&&!FORM.shipSet)SHIPM='lalamove';keep();const y=$('shC').querySelector('.pn').scrollTop;drawCO();$('shC').querySelector('.pn').scrollTop=y};
  b.querySelectorAll('input[name=sm]').forEach(r=>r.onchange=()=>{SHIPM=r.value;keep();FORM.shipSet=1;LS.set('navashop_addr',FORM);const y=$('shC').querySelector('.pn').scrollTop;drawCO();$('shC').querySelector('.pn').scrollTop=y});
+ b.querySelectorAll('input[name=pm]').forEach(r=>r.onchange=()=>{keep();PAYM=r.value;const y=$('shC').querySelector('.pn').scrollTop;drawCO();$('shC').querySelector('.pn').scrollTop=y});
  $('place').onclick=()=>{keep();place()}}
 
 function validate(){const E={};const t=FORM.tel.replace(/\D/g,'');
@@ -345,21 +350,37 @@ async function place(){if(BUSY||!validate())return;
   if(snap()!==s0){drawCO();const f=$('fail');if(f){f.textContent='ราคาหรือสต๊อกเพิ่งอัปเดต ตรวจยอดใหม่แล้วกดยืนยันอีกครั้ง';f.classList.add('on')}return}if(BUSY)return}
  saveCart();if(!CART.length)return drawCO();
  BUSY=true;$('place').disabled=true;$('place').textContent='กำลังส่งออเดอร์…';$('fail').classList.remove('on');
+ const card=CARD&&PAYM=='card';
  const lines=CART.map(c=>{const p=P.find(x=>x.id==c.id);return `${p.name} สี${p.v[c.i][0]} × ${c.q} = ${fmt(c.q*p.retail)}`});
  const sm=SHIPM=='lalamove'?'Lalamove (กทม.)':'ขนส่งเอกชน';
  const addr=`${FORM.name.trim()} ${FORM.tel.trim()}\n${FORM.addr.trim()} จ.${FORM.prov} ${FORM.zip.trim()}`;
- const note=`📦 ${sm} · ค่าส่ง ${SHIP}\n${addr}${FORM.note.trim()?'\nหมายเหตุ: '+FORM.note.trim():''}${(()=>{const A=CART.map(c=>{const p=P.find(x=>x.id==c.id),n=cityN(p,c.i,c.q);return n?`${p.name} (${p.v[c.i][0]}) x${n}`:''}).filter(Boolean);return A.length?'\n🏬 หยิบจากหน้าร้าน City Bike: '+A.join(', '):''})()}\n💳 รอชำระเงิน (โอน/QR)`;
+ const note=`📦 ${sm} · ค่าส่ง ${SHIP}\n${addr}${FORM.note.trim()?'\nหมายเหตุ: '+FORM.note.trim():''}${(()=>{const A=CART.map(c=>{const p=P.find(x=>x.id==c.id),n=cityN(p,c.i,c.q);return n?`${p.name} (${p.v[c.i][0]}) x${n}`:''}).filter(Boolean);return A.length?'\n🏬 หยิบจากหน้าร้าน City Bike: '+A.join(', '):''})()}\n💳 รอชำระเงิน (${card?'บัตร Beam':'โอน/QR'})`;
  const text=`🛒 ออเดอร์ร้านออนไลน์ (ลูกค้าปลีก)\n${lines.join('\n')}\nค่าจักรยาน ${fmt(sub())}\nค่าจัดส่ง ${sm} ${fmt(SHIP)}\nรวมทั้งสิ้น ${fmt(sub()+SHIP)}\n\nส่งถึง: ${addr}${FORM.note.trim()?'\nหมายเหตุ: '+FORM.note.trim():''}`;
  const data=CART.map(c=>{const p=P.find(x=>x.id==c.id);return {id:c.id,i:c.i,q:c.q,n:p.name,c:p.v[c.i][0],p:p.retail}});
  const body={a:'order',type:'ปลีกออนไลน์',code:'',shop:FORM.name.trim(),who:FORM.tel.trim(),n:units(),t:sub(),ship:SHIP,items:lines.join('\n'),note,text,data:JSON.stringify(data),v:'shop',k:myKey()};
  let ok=null;
  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});ok=await r.json()}catch(_){ok=null}
  BUSY=false;
- if(!ok||!ok.ok||!ok.id){$('place').disabled=false;$('place').textContent='ยืนยันการสั่งซื้อ '+fmt(sub()+SHIP);
+ if(!ok||!ok.ok||!ok.id){$('place').disabled=false;$('place').textContent=plBtn();
   const f=$('fail');if(ok&&ok.err=='paused'){f.textContent=ok.msg;f.classList.add('on');return}
   f.innerHTML=`ส่งออเดอร์ไม่สำเร็จ ตรวจสอบอินเทอร์เน็ตแล้วกดยืนยันอีกครั้ง หรือส่งรายการให้ทีมงานทาง <a href="https://line.me/R/oaMessage/@navabike/?${encodeURIComponent(text)}" target="_blank" rel="noopener">LINE @navabike</a>`;f.classList.add('on');return}
  const tot=sub()+SHIP;const hist=LS.get('navashop_orders',[]);hist.unshift({id:ok.id,t:Date.now(),tot,txt:text});LS.set('navashop_orders',hist.slice(0,30));
- CART=[];saveCart();done(ok.id,tot,sm,text)}
+ CART=[];saveCart();
+ if(card){$('cBody').innerHTML='<p class="note">กำลังไปหน้าจ่ายเงินของ Beam…</p>';const e=await goCard(ok.id);if(!e)return;done(ok.id,tot,sm,text,e);return}
+ done(ok.id,tot,sm,text)}
+
+/* จ่ายด้วยบัตรผ่าน Beam (functions/api/beam.js) · ยังไม่ตั้งค่า = ไม่ขึ้นปุ่ม · ทดสอบก่อนเปิดจริง: shop.html?beam=1 */
+const beamQ=b=>fetch('/api/beam',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...b,k:myKey()})}).then(r=>r.json()).catch(()=>({ok:false}));
+const beamOn=()=>fetch('/api/beam').then(r=>r.json()).then(j=>{let t=0;try{if(new URLSearchParams(location.search).get('beam')=='1')sessionStorage.setItem('nava_beam','1');t=sessionStorage.getItem('nava_beam')=='1'}catch(_){}CARD=!!(j.show||j.on&&t);if(CARD&&!BUSY)redraw()}).catch(()=>{});
+// คืนค่าข้อความผิดพลาด หรือ '' ถ้ากำลังพาไปหน้าจ่ายเงิน
+async function goCard(id){const j=await beamQ({a:'link',id});if(j.ok&&j.paid){paidView(id);return ''}if(j.ok&&j.url){location.href=j.url;return ''}return j.msg||'เปิดหน้าจ่ายด้วยบัตรไม่สำเร็จ'}
+async function paidView(id){$('cTitle').textContent='ชำระเงิน';const B=$('cBody'),w=t=>B.innerHTML=`<div class="done"><div class="oid">${esc(id)}</div><p>${t}</p></div>`;w('กำลังตรวจสอบการชำระเงิน…');
+ for(let i=0;i<8;i++){const j=await beamQ({a:'st',id});
+  if(j.ok&&j.paid){B.innerHTML=`<div class="done"><div class="ck" aria-hidden="true">✓</div><h2>ชำระเงินเรียบร้อย</h2><div class="oid">${esc(id)}</div><p>ได้รับเงินจากบัตรแล้ว ไม่ต้องส่งสลิป</p><p class="note">เราเช็กรถ แพ็ก และแจ้งเลขพัสดุหรือเวลานัด Lalamove ให้ทราบ</p><p style="margin-top:22px"><button class="btn gh" id="toMy">ดูสถานะออเดอร์</button></p></div>`;$('toMy').onclick=toMy;return}
+  if(j.err=='notfound')break;await new Promise(r=>setTimeout(r,2500))}
+ B.innerHTML=`<div class="done"><h2>ยังไม่พบการชำระเงิน</h2><div class="oid">${esc(id)}</div><p>ถ้ายังไม่ได้จ่าย กดจ่ายอีกครั้งได้ ถ้าบัตรถูกตัดเงินแล้ว ไม่ต้องจ่ายซ้ำ ทัก LINE @navabike พร้อมเลขออเดอร์</p><p style="margin-top:22px"><button class="btn" id="again">จ่ายด้วยบัตรอีกครั้ง</button></p><p><button class="btn gh" id="toMy">ดูออเดอร์ / จ่ายด้วย QR</button></p><div class="fail" id="fail"></div></div>`;
+ $('toMy').onclick=toMy;$('again').onclick=async e=>{e.target.disabled=true;const x=await goCard(id);if(x){e.target.disabled=false;const f=$('fail');f.textContent=x;f.classList.add('on')}}}
+const toMy=()=>{hideSh('shC');try{history.replaceState({sh:'shM'},'')}catch(_){}openMy(1)};
 
 /* QR ชำระเงิน + ส่งหลักฐานเข้า LINE */
 let QRLIB=null;const qrLib=()=>QRLIB||(QRLIB=new Promise((ok,no)=>{if(window.qrcode)return ok();const e=document.createElement('script');e.src='pay/qrcode.js';e.onload=ok;e.onerror=()=>{QRLIB=null;no()};document.head.appendChild(e)}));
@@ -381,13 +402,13 @@ function payBox(el,id,tot,txt){const msg=lineText(id,tot,txt);
   w.querySelector('.svq').onclick=()=>c.toBlob(async bl=>{const F=new File([bl],fn,{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[F]})){try{await navigator.share({files:[F]});return}catch(e){if(e.name=='AbortError')return}}
    const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/png')})
  .catch(()=>{w.innerHTML=`<img src="pay/nava-kbank.jpg" alt="QR พร้อมเพย์ บจก. นาวาไบค์"><p class="note"><b>กรุณาใส่ยอด ${fmt(tot)} เอง</b> ในแอปธนาคาร</p>`})}
-function done(id,tot,sm,txt){$('cTitle').textContent='ชำระเงิน';
+function done(id,tot,sm,txt,err){$('cTitle').textContent='ชำระเงิน';
  $('cBody').innerHTML=`<div class="done"><div class="ck" aria-hidden="true">✓</div><h2>ได้รับออเดอร์แล้ว</h2><div class="oid">${esc(id)}</div>
-  <p>ยอดรวม <b>${fmt(tot)}</b> รวมค่าจัดส่ง ${sm}</p><div id="payb"></div>
+  <p>ยอดรวม <b>${fmt(tot)}</b> รวมค่าจัดส่ง ${sm}</p>${err?`<div class="fail on">${esc(err)} จ่ายด้วย QR ด้านล่างได้เลย หรือกดจ่ายด้วยบัตรอีกครั้งที่ "ออเดอร์ของฉัน"</div>`:''}<div id="payb"></div>
   <p class="note">ได้รับยอดแล้ว เราเช็กรถ แพ็ก และแจ้งเลขพัสดุหรือเวลานัด Lalamove ให้ทราบ ปิดหน้านี้ไปแล้วกลับมาดู QR ได้ที่ "ออเดอร์ของฉัน"</p>
   <p style="margin-top:22px"><button class="btn gh" id="toMy">ดูสถานะออเดอร์</button></p></div>`;
  payBox($('payb'),id,tot,txt);
- $('toMy').onclick=()=>{hideSh('shC');try{history.replaceState({sh:'shM'},'')}catch(_){}openMy(1)};$('shC').querySelector('.pn').scrollTop=0}
+ $('toMy').onclick=toMy;$('shC').querySelector('.pn').scrollTop=0}
 
 /* my orders */
 const OST={'ใหม่':['ได้รับออเดอร์ · รอชำระเงิน/ยืนยัน',1],'เปิดบิลแล้ว':['ชำระแล้ว · กำลังเตรียมส่ง',2],'ส่งของแล้ว':['ส่งของแล้ว',3],'ยกเลิก':['ยกเลิกแล้ว',-1]};
@@ -395,15 +416,18 @@ async function openMy(swap){if(swap===1){$('shM').classList.add('on');$('shM').s
  let L=null;try{const r=await fetch(API+'?a=myorders&k='+encodeURIComponent(myKey()));const j=await r.json();if(j&&Array.isArray(j.orders))L=j.orders}catch(_){}
  if(!L){const h=LS.get('navashop_orders',[]);b.innerHTML=h.length?`<p class="note">โหลดสถานะล่าสุดไม่สำเร็จ ลองใหม่ภายหลัง</p>`+h.map(o=>`<div class="mo"><div class="h"><span>${esc(o.id)}</span><span>${fmt(o.tot)}</span></div><div class="s">${new Date(o.t).toLocaleString('th-TH')}</div></div>`).join(''):'<p>ยังไม่มีออเดอร์จากเครื่องนี้</p>';return}
  if(!L.length){b.innerHTML='<p>ยังไม่มีออเดอร์จากเครื่องนี้</p><p class="note">ออเดอร์จะแสดงเฉพาะในมือถือ/คอมเครื่องที่ใช้สั่ง</p>';return}
- b.innerHTML=L.map(o=>{const s=OST[o.st]||[o.st,1];const tot=(Number(o.sum)||0)+(Number(o.ship)||0);
+ const isPd=o=>/✅ จ่ายบัตรแล้ว/.test(o.note||'');
+ b.innerHTML=L.map(o=>{const s=o.st=='ใหม่'&&isPd(o)?['ชำระเงินแล้ว · รอทีมงานยืนยัน',1]:OST[o.st]||[o.st,1];const tot=(Number(o.sum)||0)+(Number(o.ship)||0);
   return `<div class="mo"><div class="h"><span>${esc(o.id)}</span><span>${fmt(tot)}</span></div><div class="s">${o.t?new Date(o.t).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):''} · ${esc(s[0])}</div>
-   <div class="trk ${s[1]<0?'cx':''}">${[1,2,3].map(k=>`<i class="${s[1]>=k?'on':''}"></i>`).join('')}</div><div class="it">${esc(o.items||'')}</div>${o.st=='ใหม่'&&Number(o.ship)>0?`<p style="margin:12px 0 0"><button type="button" class="btn gh" data-payo="${esc(o.id)}" data-t="${tot}">ดู QR ชำระเงิน / ส่งเข้า LINE</button></p><p class="note">ถ้าโอนแล้ว ไม่ต้องโอนซ้ำ</p>`:''}</div>`}).join('')+'<p class="note">ออเดอร์จะแสดงเฉพาะในเครื่องที่ใช้สั่ง</p>';
+   <div class="trk ${s[1]<0?'cx':''}">${[1,2,3].map(k=>`<i class="${s[1]>=k?'on':''}"></i>`).join('')}</div><div class="it">${esc(o.items||'')}</div>${o.st=='ใหม่'&&Number(o.ship)>0&&!isPd(o)?`${CARD&&/^\s*\[/.test(o.data||'')?`<p style="margin:12px 0 0"><button type="button" class="btn" data-cardo="${esc(o.id)}">จ่ายด้วยบัตร</button></p>`:''}<p style="margin:12px 0 0"><button type="button" class="btn gh" data-payo="${esc(o.id)}" data-t="${tot}">ดู QR ชำระเงิน / ส่งเข้า LINE</button></p><p class="note">ถ้าโอนแล้ว ไม่ต้องโอนซ้ำ</p>`:''}</div>`}).join('')+'<p class="note">ออเดอร์จะแสดงเฉพาะในเครื่องที่ใช้สั่ง</p>';
+ b.querySelectorAll('[data-cardo]').forEach(x=>x.onclick=async()=>{x.disabled=true;const e=await goCard(x.dataset.cardo);if(e){x.disabled=false;x.textContent=e+' ลองอีกครั้ง'}});
  b.querySelectorAll('[data-payo]').forEach(x=>x.onclick=()=>{const id=x.dataset.payo,o=L.find(o=>o.id==id)||{},h=LS.get('navashop_orders',[]).find(o=>o.id==id)||{},d=document.createElement('div');x.parentNode.replaceWith(d);payBox(d,id,+x.dataset.t,h.tot==x.dataset.t&&h.txt?h.txt:[o.items,(o.note||'').replace(/^🏬.*\n?/gm,'')].filter(Boolean).join('\n\n'))})}
 $('myb').onclick=()=>openMy();
 
 /* load */
+{const m=/[?&]pay=(NB\d{6}-\d{3,})/.exec(location.search);if(m){try{history.replaceState(null,'','shop.html')}catch(_){}openSh('shC');paidView(m[1])}}
 addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(wheels,150)});
-wheels();filt();CART=LS.get('navashop_cart',[]);
+beamOn();wheels();filt();CART=LS.get('navashop_cart',[]);
 // ข้อมูลสดจากหลังร้าน: ?a=boot = {stock, photos, prod} · จำไว้ในเครื่องที่ nava_boot (ใช้ร่วมกับ index.html) · boot ใช้ไม่ได้ → ดึงแยก 3 ครั้ง
 // prod = ชื่อ/สเปก/รายละเอียด/ราคาปลีก จากแท็บ 🛠️ แก้ไขสินค้า · photos = รูปจากแท็บ 📷 รูปสินค้า · เริ่มจากค่าในไฟล์ (_o, _i, GB) ทุกครั้ง ค่าที่ลบแล้วจึงไม่ค้าง
 let GB={},PDX={},PH={};
