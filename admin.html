@@ -322,6 +322,7 @@ table.ch th{top:56px}
 .cup{position:relative;height:14px;border-radius:99px;background:#e6eaf0;margin:10px 0 28px}.cup i{display:block;height:14px;border-radius:99px;background:var(--green)}.cup u{position:absolute;top:-3px;width:2px;height:20px;background:var(--navy)}.cup span{position:absolute;top:19px;transform:translateX(-50%);font-size:13px;color:var(--mut);white-space:nowrap}
 .cut{width:100%;border-collapse:collapse}.cut td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}.cut tr:first-child td{border-top:0}.cut td:last-child{text-align:right;white-space:nowrap;font-weight:600;padding-left:10px}.cut small{display:block;color:var(--mut);font-size:14px;font-weight:400}
 .cuc{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}.cuc button{border:0;background:none;padding:0;font:inherit;cursor:pointer;min-width:0;border-radius:6px}.cuc .g{display:flex;align-items:flex-end;justify-content:center;gap:2px;height:170px;border-bottom:1px solid var(--navy)}.cuc .g i{width:44%;max-width:20px;border-radius:3px 3px 0 0;background:var(--green);min-height:1px}.cuc .g i.l{background:#c3cad6}.cuc small{font-size:13px;color:var(--mut);white-space:nowrap}.cuc button[aria-pressed=true]{background:#eef3f8}.cuc button[aria-pressed=true] small{color:var(--navy);font-weight:600}
+.lnt{background:#eee6fb;color:#5b2a9d}.ln.lo{align-items:flex-start;padding:8px 0}.ln.lo>input{width:24px;height:24px;flex:none;margin-top:12px}.ln.lo .nm{flex:1;min-width:0}.ln.lo select{display:block;max-width:100%;font:inherit;font-size:14px;margin:3px 0;padding:4px}.lot{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;color:var(--mut);margin-top:3px}.lo1{color:#a14a05;font-weight:600}.lo2{color:#1d4ed8}.lo3{color:#00703a}.lob{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:36px;padding:4px 10px;font:inherit;font-size:14px;color:var(--navy);cursor:pointer}.fab.lofb{display:flex;gap:8px;padding:0;box-shadow:none}.lofb .btn{border-radius:999px;padding:13px 18px;font-size:16px;box-shadow:0 8px 24px #00000033}.ln.lo .stp b{min-width:30px;text-align:center;align-self:center}
 .cudy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;background:#f3f6fa;border-radius:10px;padding:10px 12px;margin:0 0 6px}.cudy span{display:block;color:var(--mut);font-size:14px}.cudy b{display:block;font-size:23px;font-weight:600;line-height:1.3;color:var(--navy);white-space:nowrap}.cudy small{display:block;font-size:14px;color:var(--mut);line-height:1.4;overflow-wrap:anywhere}
 .cug{display:flex;gap:16px;font-size:14px;color:var(--mut);margin:6px 0;flex-wrap:wrap}.cug i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}#cutip{font-size:15px;min-height:48px;margin-bottom:6px}
 .cubr{margin:9px 0}.cubr div{display:flex;justify-content:space-between;gap:10px}.cubr i{display:block;height:9px;border-radius:99px;background:var(--navy);margin-top:3px}
@@ -360,7 +361,7 @@ function tfmt(ms){if(!ms)return'';const d=new Date(ms),now=new Date(),hm=d.toTim
 let PW=null,SU=null,ME=null;try{PW=sessionStorage.getItem('nava_admin');SU=JSON.parse(localStorage.getItem('nava_staff')||'null')}catch(_){}
 // SU = {u,pin} พนักงาน (จำไว้ในเครื่อง) · PW = รหัสแอดมินเดิม
 // อ่านอย่างเดียว (คำสั่งที่ไม่อยู่ในนี้ = มีการบันทึก → ข้อมูลที่เคยดึงไว้ถือว่าเก่า)
-const RDO={};'login orders paylist waitlist carts reqs catalog svlist svstat activity pre dash arlist phlist pedlist pedcheck payslip label billsug billview sodraft payqr custs cust dst'.split(' ').forEach(k=>RDO[k]=1);
+const RDO={};'login orders paylist waitlist carts reqs loans catalog svlist svstat activity pre dash arlist phlist pedlist pedcheck payslip label billsug billview sodraft payqr custs cust dst'.split(' ').forEach(k=>RDO[k]=1);
 let MUT=0,WRN=0,NET=0,SES=0,RC={};   // MUT = นับการบันทึก · WRN = กำลังบันทึกอยู่กี่รายการ · SES = เปลี่ยนทุกครั้งที่ออกจากระบบ
 function netBar(d){NET=Math.max(0,NET+d);let b=$('nbar');if(!b){b=document.createElement('div');b.id='nbar';b.innerHTML='<i></i>';document.body.appendChild(b)}b.classList.toggle('on',NET>0)}
 async function api(o){const b=SU?Object.assign({a:'staff',u:SU.u,pin:SU.pin},o):Object.assign({a:'admin',pw:PW},o),w=!RDO[o.op];
@@ -379,7 +380,7 @@ function get(op,args,age){const k=op+JSON.stringify(args||{}),c=RC[k];
   if(MUT!=m&&i<2)continue;e.t=Date.now();e.r=r;e.p=null;return r}})();
  e.p.catch(()=>{if(RC[k]==e)delete RC[k]});return e.p}
 // ล้างข้อมูลทุกอย่างในหน้าเมื่อออกจากระบบ/เปลี่ยนคน
-function wipe(){MG=null;MSEL={};MTX={};MOP='';if(window.ntOut)ntOut();SES++;RC={};NB={};O=[];LAST=0;OSIG='';BUSY={};ANED=BOPEN=SOPEN=OMORE=null;PFORM={};R=[];RLAST=0;RSIG='';RF='';SEEN=null;REPICK={};RBUSY={};EDIT=null;PICP=null;CATT=0;WIT={};WITT=0;PAYD=null;PSIG='';WD=null;GD=null;AR=[];ARK='';SVJ=[];SVLAST=0;RGD=null;RGQ='';SVSEEN=null;SVF='';DSHR=DSH=null;CUL=CUD=CUR2=null;CUN={};CUS=CUQ='';CUFROM=null;DSL=DSS=null;DSQ='';DSF='m';PD=null;PHL={};CAT=null;DRAFT=null;
+function wipe(){LO=null;LOS={};LOV=0;LOM=null;LOQ='';MG=null;MSEL={};MTX={};MOP='';if(window.ntOut)ntOut();SES++;RC={};NB={};O=[];LAST=0;OSIG='';BUSY={};ANED=BOPEN=SOPEN=OMORE=null;PFORM={};R=[];RLAST=0;RSIG='';RF='';SEEN=null;REPICK={};RBUSY={};EDIT=null;PICP=null;CATT=0;WIT={};WITT=0;PAYD=null;PSIG='';WD=null;GD=null;AR=[];ARK='';SVJ=[];SVLAST=0;RGD=null;RGQ='';SVSEEN=null;SVF='';DSHR=DSH=null;CUL=CUD=CUR2=null;CUN={};CUS=CUQ='';CUFROM=null;DSL=DSS=null;DSQ='';DSF='m';PD=null;PHL={};CAT=null;DRAFT=null;
  [TIMER,RTIMER,BTIMER,SVTM].forEach(clearInterval);try{['nava_staff','nava_me'].forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('nava_admin')}catch(_){}
  document.querySelectorAll('.sheet,.cfull,.toast').forEach(e=>e.remove());document.title='NAVA HQ';SU=null;PW=null;ME=null}
 // ข้อความแจ้งผลด้านล่างจอ · act = ปุ่ม เช่น "เลิกทำ"
@@ -1187,7 +1188,7 @@ function ordersView(){OLIM=40;const hq=(location.hash.match(/NB\d{6}-\d+/i)||[])
  <button class="btn o" id="rf">🔄 รีเฟรช</button><span class="upd" id="upd"></span></div><div id="list"><div class="empty">กำลังโหลดออเดอร์…</div></div>`;
  let qt;$('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;OLIM=40;clearTimeout(qt);qt=setTimeout(renderOrders,150)};$('ty').onchange=e=>{TY=e.target.value;OLIM=40;renderOrders()};$('rf').onclick=()=>loadOrders(true);if(ME.role=='pick')$('ty').hidden=true;if(ME.role=='shop'){[...$('ty').options].forEach(x=>{if(x.value&&!RETAIL.includes(x.value))x.remove()});if($('ty').selectedIndex<0)$('ty').value=TY=''}   // หน้าร้านเห็นและแก้ได้เฉพาะออเดอร์ปลีก (เซิร์ฟเวอร์กรองให้แล้ว)
 
- if(LAST)renderOrders();loadOrders();clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden)tickOrders()},60000)}
+ if(LAST)renderOrders();loadOrders();if(canLoW())loLoad();clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden)tickOrders()},60000)}
 async function loadOrders(force){try{const r=await get('orders',{days:60},force?0:2e4);if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   if(LAST&&oHold())return;
   const ids=L=>L.filter(o=>o.st=='ใหม่').map(o=>o.id),was=ids(O),first=!LAST,g=JSON.stringify(r.orders);
@@ -1220,7 +1221,7 @@ function renderOrders(){if(ME&&ME.role=='pick')return renderPick();const cnt={};
   <div class="sum">${fmt(o.sum)} <span class="t" style="font-weight:400">· ${o.n} ชิ้น</span></div>
   ${o.type=='ส่งแทน'||o.ds?dsHtml(o):''}<pre>${esc(o.items)}</pre>${o.ship?`<div class="ship">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}
   ${anoteHtml(o)}${billHtml(o)}
-  <div class="tools">${canShip()?`<button class="tool" data-ship="${esc(o.id)}">🚚 ${o.ship?'แก้ค่าขนส่ง':'ค่าขนส่ง'}</button>`:''}${canNote()&&!o.anote&&ANED!=o.id?`<button class="tool" data-an="${esc(o.id)}">💬 หมายเหตุ</button>`:''}${soBtn(o)}<button class="tool" data-cp="${esc(o.id)}">📋 คัดลอก</button></div>
+  <div class="tools">${canShip()?`<button class="tool" data-ship="${esc(o.id)}">🚚 ${o.ship?'แก้ค่าขนส่ง':'ค่าขนส่ง'}</button>`:''}${canNote()&&!o.anote&&ANED!=o.id?`<button class="tool" data-an="${esc(o.id)}">💬 หมายเหตุ</button>`:''}${soBtn(o)}${loBtn(o)}<button class="tool" data-cp="${esc(o.id)}">📋 คัดลอก</button></div>
   ${SOPEN==o.id&&canBill()?soPanel(o):''}
   ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}${oActs(o)}</div>`}).join('')+'</div>'+(A.length>L.length?`<button class="btn o more" id="omore">แสดงเพิ่ม (เหลืออีก ${A.length-L.length})</button>`:'');
  $('list').querySelectorAll('[data-cug]').forEach(b=>b.onclick=()=>cuGo(b.dataset.cug));
@@ -1283,7 +1284,7 @@ function soPanel(o){if(!SOD)return '<div class="bilp">กำลังเตร�
 async function soOpen(id){if(SOPEN==id){SOPEN=null;return renderOrders()}SOPEN=id;SOD=null;SOP={};renderOrders();let d;
  try{const [r]=await Promise.all([api({op:'sodraft',id}),PROD?0:ensureData()]);if(!r.ok)throw new Error(r.msg||'');d=r}catch(e){d={err:'โหลดไม่สำเร็จ '+(e.message||'')}}if(SOPEN==id){SOD=d;renderOrders()}}
 function soText(s){const c=SOD.co[s];return ['NAVASO1',s,c.no||'',soCust(s),SOPEN,c.lines.length].join('\t')+'\r\n'+c.lines.map(l=>soCode(s,l)+'\t'+l.q).join('\r\n')+'\r\nEND'}
-function soBind(){const L=$('list');L.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>soOpen(b.dataset.so));
+function soBind(){const L=$('list');L.querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>loOrder(b.dataset.lo));L.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>soOpen(b.dataset.so));
  L.querySelectorAll('[data-soc]').forEach(x=>x.onchange=()=>{soPick(x.dataset.soc).cust=x.value.trim().toUpperCase();renderOrders()});
  L.querySelectorAll('[data-sok]').forEach(x=>x.onchange=()=>{const i=x.dataset.sok.indexOf('|');soPick(x.dataset.sok.slice(0,i)).code[x.dataset.sok.slice(i+1)]=x.value;renderOrders()});
  L.querySelectorAll('[data-socp]').forEach(b=>b.onclick=async()=>{const t=b.textContent;try{await navigator.clipboard.writeText(soText(b.dataset.socp));b.textContent='✅ คัดลอกแล้ว'}catch(_){b.textContent='✖ คัดลอกไม่ได้'}setTimeout(()=>b.textContent=t,1800)})}
@@ -1358,7 +1359,7 @@ const CO={nava:'นาวาไบค์',wan:'หวานรถพับ',ccnv
 const isR=r=>ME&&(ME.role=='all'||ME.role==r);
 const live=x=>!x.no&&(x.got==null||x.got>0);
 const hasCo=(q,co)=>q.items.some(x=>x.co==co&&live(x));
-const needAcct=q=>q.st!='ยกเลิก'&&q.st!='รอจัดของ'&&((hasCo(q,'nava')&&!q.mv)||(hasCo(q,'wan')&&!q.bill));
+const needAcct=q=>!q.ln&&q.st!='ยกเลิก'&&q.st!='รอจัดของ'&&((hasCo(q,'nava')&&!q.mv)||(hasCo(q,'wan')&&!q.bill));
 // 24 ธ.ค. 2569: ME.hq = ช่วยจัดของได้แต่ต้องขออนุมัติทุกใบ (คุณโอม) · ME.ap = คนอนุมัติ (ผู้บริหาร/บัญชี) · q.hp {by,t,ok} — กำหนดฝั่งเซิร์ฟเวอร์ PICK_ASK
 const hpWait=q=>q.st=='รอจัดของ'&&!!q.hp&&!q.hp.ok;
 const hpMine=q=>!!ME.hq&&!!q.hp&&q.hp.by==ME.name&&!!q.hp.ok;
@@ -1367,22 +1368,22 @@ const RFILTERS=[
  ['ขอจัดของ รออนุมัติ',hpWait],
  ['รอจัดของ',q=>q.st=='รอจัดของ'],
  ['จัดของแล้ว รอรับ',q=>q.st=='จัดของแล้ว'],
- ['รอคีย์สต๊อกหน้าร้าน',q=>q.st=='รับของแล้ว'&&!q.key],
+ ['รอคีย์สต๊อกหน้าร้าน',q=>q.st=='รับของแล้ว'&&!q.key&&!q.ln],
  ['รอบัญชี (ย้ายคลัง/เปิดบิล)',needAcct],
- ['เสร็จแล้ว',q=>q.st=='รับของแล้ว'&&q.key&&!needAcct(q)],
+ ['เสร็จแล้ว',q=>q.st=='รับของแล้ว'&&(q.key||q.ln)&&!needAcct(q)],
  ['ยกเลิก',q=>q.st=='ยกเลิก'],
  ['ทั้งหมด',()=>true]];
 function defFilter(){return ME.ap&&R.some(hpWait)?'ขอจัดของ รออนุมัติ':ME.role=='pick'?'รอจัดของ':ME.role=='acct'?'รอบัญชี (ย้ายคลัง/เปิดบิล)':ME.role=='shop'?'จัดของแล้ว รอรับ':'รอจัดของ'}
 // อะไรที่ "ถึงตาฉัน" → ใช้ทำเสียง/ตัวเลขแจ้งเตือน
-function myTurn(q){const r=ME.role;return !!ME.ap&&hpWait(q)||(q.st=='รอจัดของ'&&hpMine(q))||(r=='pick'||r=='all')&&q.st=='รอจัดของ'||(r=='shop'||r=='all')&&(q.st=='จัดของแล้ว'||(q.st=='รับของแล้ว'&&!q.key))||(r=='acct')&&needAcct(q)}
+function myTurn(q){const r=ME.role;return !!ME.ap&&hpWait(q)||(q.st=='รอจัดของ'&&hpMine(q))||(r=='pick'||r=='all')&&q.st=='รอจัดของ'||(r=='shop'||r=='all')&&(q.st=='จัดของแล้ว'||(q.st=='รับของแล้ว'&&!q.key&&!q.ln))||(r=='acct')&&needAcct(q)}
 
-function reqsView(){if(!RF)RF=defFilter();
- $('wrap').innerHTML=`<div class="chips" id="rchips"></div>
+function reqsView(){if(!RF)RF=defFilter();if(!canLo())LOV=0;if(LOV)return loView();
+ $('wrap').innerHTML=`${loSeg()}<div class="chips" id="rchips"></div>
  <div class="bar"><input id="rq" type="search" placeholder="ค้นหาทุกสถานะ: เลขที่ / ชื่อคน / สินค้า" value="${esc(RQ)}"><button class="btn o" id="rrf">🔄 รีเฟรช</button><span class="upd" id="rupd"></span></div>
  <div id="rlist"><div class="empty">กำลังโหลดใบเบิก…</div></div>
  ${isR('shop')||isR('acct')?'<button class="btn fab" id="rnew">＋ สั่งของจากโกดัง</button>':''}`;
  $('rq').oninput=e=>{RQ=e.target.value;renderReqs()};$('rrf').onclick=()=>loadReqs(true);
- if($('rnew')){$('rnew').onclick=composer;$('rlist').style.paddingBottom='84px'}
+ loSegB();if($('rnew')){$('rnew').onclick=()=>{LOM=null;composer(1)};$('rlist').style.paddingBottom='84px'}
  if(RLAST)renderReqs();loadReqs()}
 async function loadReqs(force){try{const r=await get('reqs',{days:45},force?0:2e4);if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   r.reqs.forEach(q=>{if(REPICK[q.id]){if(q.st=='จัดของแล้ว')q.st='รอจัดของ';else if(q.st!='รอจัดของ')delete REPICK[q.id]}});   // กำลังแก้ไขการจัดของอยู่ ไม่เด้งออก
@@ -1445,13 +1446,13 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=(isR('pick')||hpMine(q))&&(q.s
  const grp=['nava','wan'].filter(co=>q.items.some(x=>x.co==co)).map(co=>{
   const idx=q.items.map((x,i)=>[x,i]).filter(([x])=>x.co==co);
   let acc='';
-  if(q.st!='รอจัดของ'&&q.st!='ยกเลิก'&&hasCo(q,co)){
+  if(!q.ln&&q.st!='รอจัดของ'&&q.st!='ยกเลิก'&&hasCo(q,co)){
    if(co=='nava')acc=q.mv?`<span class="ok-s">✅ ย้ายคลัง 02→30 แล้ว</span> <span class="upd">${esc(q.mv.by)} ${tfmt(q.mv.t)}</span>${isR('acct')?` <a href="#" data-act="unmv" data-id="${esc(q.id)}" class="upd">แก้</a>`:''}`
     :(isR('acct')?`<button class="btn navy" style="padding:5px 10px;font-size:13px" data-act="mv" data-id="${esc(q.id)}">ย้ายคลัง 02→30 แล้ว</button>`:'<span class="upd">⏳ รอบัญชีย้ายคลัง</span>');
    else acc=q.bill?`<span class="ok-s">✅ เปิดบิลแล้ว ${esc(q.bill.no||'')}</span> <span class="upd">${esc(q.bill.by)} ${tfmt(q.bill.t)}</span>${isR('acct')?` <a href="#" data-act="unbill" data-id="${esc(q.id)}" class="upd">แก้</a>`:''}`
     :(isR('acct')?`<span class="acc"><input placeholder="เลขที่บิล" data-billno="${esc(q.id)}"><button class="btn navy" style="padding:5px 10px;font-size:13px" data-act="bill" data-id="${esc(q.id)}">เปิดบิลแล้ว</button></span>`:'<span class="upd">⏳ รอบัญชีเปิดบิล</span>');
   }
-  return `<div class="co"><h4><span><span class="tag ${co}">${CO[co]}</span> ${co=='nava'?'คลัง 02 → ย้ายไปคลัง 30':'คลัง 03 → เปิดบิลขาย'}</span>${acc}</h4>${idx.map(([x,i])=>lineHtml(x,i,q,pickMode)).join('')}</div>`}).join('');
+  return `<div class="co"><h4><span><span class="tag ${co}">${CO[co]}</span> ${q.ln?(co=='nava'?'คลัง 02':'คลัง 03')+' → คืนหน้าร้าน':co=='nava'?'คลัง 02 → ย้ายไปคลัง 30':'คลัง 03 → เปิดบิลขาย'}</span>${acc}</h4>${idx.map(([x,i])=>lineHtml(x,i,q,pickMode)).join('')}</div>`}).join('');
  const tl=[`สั่งโดย <b>คุณ${esc(q.by)}</b> ${tfmt(q.t)}`];
  if(q.hp)tl.push(`ขอจัดของโดย <b>คุณ${esc(q.hp.by)}</b> ${tfmt(q.hp.t)}`);if(q.hp&&q.hp.ok)tl.push(`อนุมัติให้จัดโดย <b>คุณ${esc(q.hp.ok.by)}</b> ${tfmt(q.hp.ok.t)}`);
  if(q.hpNo)tl.push(`ไม่อนุมัติให้คุณ${esc(q.hpNo.who)}จัด โดย <b>คุณ${esc(q.hpNo.by)}</b> ${tfmt(q.hpNo.t)}${q.hpNo.note?' · '+esc(q.hpNo.note):''}`);
@@ -1475,23 +1476,23 @@ function cardHtml(q){const k=RK[q.st]??0,pickMode=(isR('pick')||hpMine(q))&&(q.s
  if(pickMode)acts=`<input class="pnote" placeholder="หมายเหตุถึงหน้าร้าน (ถ้ามี)" style="border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;width:100%">
   <div class="pkc" data-pkc="${esc(q.id)}">${pkText(q)}</div><div class="acts"><button class="btn" data-act="pick" data-id="${esc(q.id)}" ${B}>✅ จัดของเสร็จแล้ว</button></div>`;
  
- const cE=q.st=='รอจัดของ'&&!REPICK[q.id]&&(isR('shop')||ME.role=='acct'&&q.by==ME.name),cC=q.st=='รอจัดของ'&&!REPICK[q.id]&&isR('shop');
+ const cE=!q.ln&&q.st=='รอจัดของ'&&!REPICK[q.id]&&(isR('shop')||ME.role=='acct'&&q.by==ME.name),cC=q.st=='รอจัดของ'&&!REPICK[q.id]&&isR('shop');
  if(cE||cC)acts+=`<div class="acts">${cE?`<button class="btn o" data-act="edit" data-id="${esc(q.id)}" ${B}>✏️ แก้ไข / เพิ่มสินค้า</button>`:''}${cC?`<button class="btn red" data-act="cancel" data-id="${esc(q.id)}" ${B}>ยกเลิกใบนี้</button>`:''}</div>`;
  if(ME.hq&&q.st=='รอจัดของ'&&!q.hp)acts+=`<div class="acts"><button class="btn" data-act="askpick" data-id="${esc(q.id)}" ${B}>🙋 ขอจัดของใบนี้</button></div>`;
  if(ME.ap&&hpWait(q))acts=`<div class="acts"><button class="btn" data-act="okpick" data-id="${esc(q.id)}" ${B}>✅ อนุมัติให้คุณ${esc(q.hp.by)}จัดของ</button><button class="btn red" data-act="nopick" data-id="${esc(q.id)}" ${B}>✖ ไม่อนุมัติ</button></div>`+acts;
  if(q.st=='จัดของแล้ว'&&(isR('pick')||hpMine(q)&&q.pick&&q.pick.by==ME.name))acts+=`<div class="acts"><button class="btn o" data-act="repick" data-id="${esc(q.id)}" ${B}>✏️ แก้ไขการจัดของ</button></div>`;
  if(q.st=='จัดของแล้ว'&&isR('shop'))acts+=`<input class="rnote" placeholder="ของไม่ครบ/มีปัญหา พิมพ์ไว้ตรงนี้ (ถ้ามี)" style="border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;width:100%">
   <div class="acts"><button class="btn" data-act="recv" data-id="${esc(q.id)}" ${B}>📦 รับของเรียบร้อย</button></div>`;
- if(q.st=='รับของแล้ว'&&isR('shop'))acts+=q.key?`<div class="acts"><button class="btn o" data-act="unkey" data-id="${esc(q.id)}" ${B}>↩️ ยังไม่ได้คีย์สต๊อก</button></div>`
+ if(!q.ln&&q.st=='รับของแล้ว'&&isR('shop'))acts+=q.key?`<div class="acts"><button class="btn o" data-act="unkey" data-id="${esc(q.id)}" ${B}>↩️ ยังไม่ได้คีย์สต๊อก</button></div>`
   :`<div class="acts"><button class="btn amb" data-act="key" data-id="${esc(q.id)}" ${B}>⌨️ คีย์สต๊อกเข้าระบบหน้าร้านแล้ว</button></div>`;
  if(ME.role=='all'&&q.st!='ยกเลิก'&&q.st!='รอจัดของ')acts+=`<div class="acts"><button class="btn red" data-act="cancel" data-id="${esc(q.id)}" ${B}>✖ ยกเลิกใบนี้ (ผู้บริหาร)</button></div>`;
- const keyTag=q.st=='รับของแล้ว'?(q.key?' <span class="stb r2">คีย์สต๊อกแล้ว</span>':' <span class="stb r1">ยังไม่คีย์สต๊อก</span>'):'';
+ const keyTag=q.ln?' <span class="stb lnt">🔁 คืนของยืม</span>':q.st=='รับของแล้ว'?(q.key?' <span class="stb r2">คีย์สต๊อกแล้ว</span>':' <span class="stb r1">ยังไม่คีย์สต๊อก</span>'):'';
  return `<div class="rq r${k}" data-card="${esc(q.id)}"><div class="top"><span class="id">${esc(q.id)}</span><span class="t upd">${q.items.length} รายการ</span></div>
   <div><span class="stb r${k}">${esc(q.st)}</span>${keyTag}</div>
   ${pplH}
   ${q.note?`<div class="note" style="font-size:14px;background:#fff7e6;border-radius:8px;padding:6px 8px">📝 ${esc(q.note)}</div>`:''}
   ${q.edit&&q.st=='รอจัดของ'?`<div class="edn">✏️ <b>คุณ${esc(q.edit.by)} แก้ไขใบนี้ ${tfmt(q.edit.t)}</b><br>${esc(q.edit.d)}</div>`:''}
-  ${grp}<div class="tl">${tl.join('<br>')}</div>${histH}${acts}</div>`}
+  ${q.ln?'<div class="upd">ใบนี้ไม่ต้องย้ายคลัง ไม่ต้องเปิดบิล และไม่ต้องคีย์สต๊อก</div>':''}${grp}<div class="tl">${tl.join('<br>')}</div>${histH}${acts}</div>`}
 
 let REPICK={};
 function pkText(q){const n=q.items.length,d=q.items.filter((x,i)=>{const L=pkLine(q,i);return L.p||L.no}).length;return d>=n?`✅ ครบ ${n}/${n} รายการแล้ว`:`☑️ ทำแล้ว ${d}/${n} รายการ · เหลือ ${n-d}`}
@@ -1520,14 +1521,15 @@ async function doAct(id,act,btn){const q=R.find(x=>x.id==id);if(!q)return;const 
  RBUSY[id]=1;btn.disabled=true;
  try{const r=await api(o);if(!r.ok){if(r.err=='auth')return authFail();alert(r.msg||'บันทึกไม่สำเร็จ');delete RBUSY[id];delete REPICK[id];return loadReqs(true)}
   delete REPICK[id];RSIG='';if(act=='pick')try{localStorage.removeItem('cb_pk2_'+id);localStorage.removeItem('cb_pick_'+id)}catch(_){}
-  const i=R.findIndex(x=>x.id==id);R[i]=r.req;delete RBUSY[id];if(act=='recv')RF='รอคีย์สต๊อกหน้าร้าน';if((act=='okpick'||act=='nopick')&&RF=='ขอจัดของ รออนุมัติ'&&!R.some(hpWait))RF=defFilter();if(act=='askpick')toast('ส่งคำขอแล้ว รอผู้บริหารหรือคุณเปิ้ลอนุมัติ');if(act=='okpick')toast(`อนุมัติแล้ว คุณ${r.req.hp.by}จัดของใบ ${id} ได้`);SEEN=R.filter(myTurn).map(q=>q.id+'|'+q.st+'|'+(q.key?1:0)+(q.hp?q.hp.ok?2:1:0)+'e'+(q.ed||0));renderReqs()}
+  const i=R.findIndex(x=>x.id==id);R[i]=r.req;delete RBUSY[id];if(act=='recv')RF=r.req.ln?'เสร็จแล้ว':'รอคีย์สต๊อกหน้าร้าน';if(r.req.ln&&(act=='recv'||act=='cancel')){loLoad(1);toast(act=='recv'?'รับของแล้ว ตัดยอดของยืมค้างคืนให้แล้ว':'ยกเลิกแล้ว ของกลับไปอยู่ในรายการค้างคืน')}if((act=='okpick'||act=='nopick')&&RF=='ขอจัดของ รออนุมัติ'&&!R.some(hpWait))RF=defFilter();if(act=='askpick')toast('ส่งคำขอแล้ว รอผู้บริหารหรือคุณเปิ้ลอนุมัติ');if(act=='okpick')toast(`อนุมัติแล้ว คุณ${r.req.hp.by}จัดของใบ ${id} ได้`);SEEN=R.filter(myTurn).map(q=>q.id+'|'+q.st+'|'+(q.key?1:0)+(q.hp?q.hp.ok?2:1:0)+'e'+(q.ed||0));renderReqs()}
  catch(e){delete RBUSY[id];alert('เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง');renderReqs()}}
 
 // ---- หน้าสั่งของ (หน้าร้าน) แบบเต็มจอ เลือกจากรูป ----
-function loadDraft(){try{DRAFT=JSON.parse(localStorage.getItem('cb_draft_'+ME.name)||'null')}catch(_){}DRAFT=DRAFT||{items:[],note:''}}
+const dKey=()=>(LOM?'cb_loan_':'cb_draft_')+ME.name;
+function loadDraft(){try{DRAFT=JSON.parse(localStorage.getItem(dKey())||'null')}catch(_){}DRAFT=DRAFT||{items:[],note:''}}
 // แก้ไขใบที่ส่งไปแล้ว: ใช้หน้าสั่งของเดิม แต่ไม่ทับร่างใบใหม่ที่ค้างอยู่ในเครื่อง
-function editReq(q){EDIT={id:q.id,v:q.ed||0};composer()}
-function saveDraft(){if(EDIT)return;try{localStorage.setItem('cb_draft_'+ME.name,JSON.stringify(DRAFT))}catch(_){}}
+function editReq(q){LOM=null;EDIT={id:q.id,v:q.ed||0};composer()}
+function saveDraft(){if(EDIT)return;try{localStorage.setItem(dKey(),JSON.stringify(DRAFT))}catch(_){}}
 let CQ='',CB='',CS='',ITEMS=null;
 // ลำดับเมนูตามของที่เบิกบ่อย (ผู้ใช้สั่ง 24 ธ.ค. 2569) · Dog Bus + YUYU = แบรนด์เดียวกับ DAHON × DDL · KENDA อยู่ในยางใน
 const BORDER=['จักรยาน DAHON','RoyalBaby','BICECO','อุปกรณ์ DAHON','DAHON × DDL','G-PRO ONE','ONEGOO','Com Sport','WWW','FIKA','ยางใน','ยางนอก','Litepro','Gipsy','GIOS','ODI','ODIN','Mint','VP','VELO','Santic'];
@@ -1547,19 +1549,20 @@ function buildItems(){const web={};
   const b=w?BMERGE[w.b]||w.b:brandOf(x[0]),n0=w?w.n:x[1],P=PICS||WIT[x[0]]?picOf({c:x[0],k:w?w.k:''}):{u:w?w.img:''};let sb=w?w.s:b=='สินค้าอื่น'?x[0].split('-')[0]:'อื่นๆ';
   if(b=='ยางใน')sb=/^TUBE-KEN/i.test(x[0])?'KENDA '+sb:'ยี่ห้ออื่น';
   out.push({c:x[0],en:x[1],n0,n:nmOf({c:x[0],n:n0}),b,s:sb,img:P.u||'',ap:!!P.ap,k:w?w.k:'',st:x[2],co})}));
+ if(LOM){const have=new Set(out.map(x=>x.c));for(const c in web){if(have.has(c))continue;const w=web[c],P=picOf({c,k:w.k}),b=BMERGE[w.b]||w.b;out.push({c,en:'',n0:w.n,n:nmOf({c,n:w.n}),b,s:b=='ยางใน'?(/^TUBE-KEN/i.test(c)?'KENDA ':'ยี่ห้ออื่น ')+w.s:w.s,img:P.u||w.img||'',ap:!!P.ap,k:w.k,st:0,co:loCo(c)})}}
  out.sort((a,b)=>a.s.localeCompare(b.s,'th')||a.n.localeCompare(b.n,'th'));ITEMS=out}
 function brands(){const m={};ITEMS.forEach(x=>m[x.b]=(m[x.b]||0)+1);return Object.keys(m).sort((a,b)=>{const ia=BORDER.indexOf(a),ib=BORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,'th')}).map(b=>[b,m[b]])}
 const inCart=x=>DRAFT.items.find(y=>y.c==x.c&&y.co==x.co);
 
 async function composer(ev){const eq=EDIT&&R.find(x=>x.id==EDIT.id);if(ev||!eq)EDIT=null;if(EDIT)DRAFT={items:eq.items.map(x=>({c:x.c,n:x.n,co:x.co,q:x.q,en:x.en,k:x.k})),note:eq.note||''};else loadDraft();CQ='';
  const el=document.createElement('div');el.className='cfull';el.id='comp';el.innerHTML=`
-  <div class="chead"><button class="btn o" id="cx">← กลับ</button><b>${EDIT?'✏️ แก้ไขใบ '+esc(EDIT.id):'🏪 สั่งของจากโกดัง'}</b><span class="upd" id="cdate"></span></div>
+  <div class="chead"><button class="btn o" id="cx">← กลับ</button><b>${EDIT?'✏️ แก้ไขใบ '+esc(EDIT.id):LOM?'📤 จดของยืม':'🏪 สั่งของจากโกดัง'}</b><span class="upd" id="cdate"></span></div>
   <div class="cbar"><input id="cq" placeholder="🔍 ค้นหาชื่อสินค้า (ไม่ต้องพิมพ์ก็ได้ กดเลือกจากรูปด้านล่าง)"></div>
   <div class="cbw"><button class="harr l" data-hs="cbr">‹</button><div class="cbr" id="cbr"></div><button class="harr r" data-hs="cbr">›</button></div><div class="cbw"><button class="harr l" data-hs="csub">‹</button><div class="csub" id="csub"></div><button class="harr r" data-hs="csub">›</button></div>
   <div class="cgrid" id="cgrid"><div class="empty">กำลังโหลดสินค้า…</div></div>
-  <div class="cfoot"><div id="csum">ยังไม่ได้เลือกสินค้า</div><button class="btn" id="cview" disabled>ดูรายการ / ส่งใบเบิก →</button></div>`;
+  <div class="cfoot"><div id="csum">ยังไม่ได้เลือกสินค้า</div><button class="btn" id="cview" disabled>${LOM?'ดูรายการ / บันทึก':'ดูรายการ / ส่งใบเบิก'} →</button></div>`;
  document.body.appendChild(el);document.body.style.overflow='hidden';
- const close=()=>{el.remove();document.body.style.overflow='';EDIT=null};
+ const close=()=>{el.remove();document.body.style.overflow='';EDIT=null;LOM=null};
  $('cx').onclick=()=>{if(EDIT&&!confirm('ออกโดยไม่บันทึกการแก้ไข?'))return;close()};
  ['cbr','csub'].forEach(id=>hScroll($(id)));
  $('cq').oninput=e=>{CQ=e.target.value;drawGrid()};
@@ -1598,7 +1601,7 @@ function drawGrid(){if(!ITEMS)return;const q=CQ.trim().toLowerCase().split(/\s+/
   return `<div class="tile ${c?'sel':''}" data-i="${i}">
    <div class="ti${x.img?'':' nop'}">${x.img?`<img loading="lazy" src="${x.img}" alt="">${x.ap?'<i>ดูสีจากชื่อ</i>':''}`:`<span>${esc((x.n||x.c).slice(0,2))}</span>`}${c?`<em>${c.q}</em>`:''}${canWit()?`<button type="button" class="wed" aria-label="แก้ชื่อหรือรูป ${esc(x.n)}">✏️ แก้ไข</button>`:''}</div>
    <div class="tn">${esc(x.n)}</div><div class="tc"><span class="tag ${x.co}">${x.co=='nava'?'นาวา':'หวาน'}</span> ${esc(x.c)}</div>
-   <div class="ts">คงเหลือ <b>${x.st}</b></div>
+   <div class="ts">${LOM?'โกดังมี':'คงเหลือ'} <b>${x.st}</b></div>
    ${c?`<div class="tq"><button data-d="-1">−</button><b>${c.q}</b><button data-d="1">+</button></div>`:`<div class="tadd">＋ เลือก</div>`}</div>`}).join('')+(L.length>300?`<div class="upd" style="grid-column:1/-1;padding:10px">แสดง 300 จาก ${L.length} รายการ เลือกหมวดหรือค้นหาเพื่อหาให้แคบลง</div>`:'');
  $('cgrid').querySelectorAll('.tile').forEach(t=>t.onclick=e=>{const x=show[+t.dataset.i];if(e.target.closest('.wed'))return witEdit(x);const b=e.target.closest('button[data-d]');
   setQty(x,(inCart(x)?inCart(x).q:0)+(b?+b.dataset.d:1));
@@ -1629,36 +1632,89 @@ function drawFoot(){const C=DRAFT.items,n=C.reduce((a,x)=>a+x.q,0);
  $('cview').disabled=!C.length&&!!(ITEMS&&ITEMS.length)}
 
 function review(){const el=document.createElement('div');el.className='sheet';el.id='rev';el.style.zIndex=40;
- el.innerHTML=`<div class="pn"><div class="svdh"><h3>${EDIT?'แก้ไขรายการ':'รายการที่จะสั่ง'}</h3><button class="btn xb" id="rx">← เลือกเพิ่ม</button></div>
+ el.innerHTML=`<div class="pn"><div class="svdh"><h3>${EDIT?'แก้ไขรายการ':LOM?'ของที่ยืมจากหน้าร้าน':'รายการที่จะสั่ง'}</h3><button class="btn xb" id="rx">← เลือกเพิ่ม</button></div>
   <div class="cartl" id="ccart"></div>
   <details style="margin:8px 0"><summary class="upd" style="cursor:pointer">➕ เพิ่มของที่ไม่มีในรายการ</summary>
    <div class="bar" style="margin-top:6px"><input id="fn" placeholder="ชื่อสินค้า"><select id="fco" style="flex:0 0 130px"><option value="nava">นาวาไบค์</option><option value="wan">หวานรถพับ</option></select>
    <input id="fq" type="number" min="1" value="1" style="flex:0 0 70px;min-width:70px"><button class="btn o" id="fadd">เพิ่ม</button></div></details>
-  <input id="cnote" placeholder="หมายเหตุ (ถ้ามี) เช่น ด่วน ลูกค้ารอ" value="${esc(DRAFT.note||'')}" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin-top:4px">
+  ${LOM?loFields(DRAFT):''}<input id="cnote" placeholder="${LOM?'หมายเหตุ (ถ้ามี) เช่น เลขพัสดุ':'หมายเหตุ (ถ้ามี) เช่น ด่วน ลูกค้ารอ'}" value="${esc(DRAFT.note||'')}" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;margin-top:4px">
   <div class="err" id="cerr"></div><button class="btn" id="csend" style="width:100%;padding:14px;font-size:17px">${sendT()}</button></div>`;
  document.body.appendChild(el);
  const close=()=>{el.remove();if(ITEMS)drawGrid();drawFoot()};
  $('rx').onclick=close;el.onclick=e=>{if(e.target===el)close()};
- $('cnote').oninput=e=>{DRAFT.note=e.target.value;saveDraft()};
+ $('cnote').oninput=e=>{DRAFT.note=e.target.value;saveDraft()};if(LOM)loFieldsB(el,DRAFT,saveDraft);
  $('fadd').onclick=()=>{const n=$('fn').value.trim();if(!n)return;DRAFT.items.push({c:'',n,co:$('fco').value,q:Math.max(1,+$('fq').value||1)});saveDraft();$('fn').value='';$('fq').value=1;drawCart()};
  $('csend').onclick=sendReq;drawCart()}
 function drawCart(){const C=DRAFT.items;
- $('ccart').innerHTML=C.length?C.map((x,i)=>`<div class="ri"><span class="tag ${x.co}">${x.co=='nava'?'นาวา':'หวาน'}</span>${thumb(x)}<span class="nm">${x.c?`<code>${esc(x.c)}</code>`:''}${esc(nmOf(x))}${(st=>st&&x.q>st[2]?`<span class="ov">⚠️ ในระบบมี ${st[2]} ชิ้น</span>`:'')(catOf(x))}</span>
+ $('ccart').innerHTML=C.length?C.map((x,i)=>`<div class="ri"><span class="tag ${x.co}">${x.co=='nava'?'นาวา':'หวาน'}</span>${thumb(x)}<span class="nm">${x.c?`<code>${esc(x.c)}</code>`:''}${esc(nmOf(x))}${(st=>st&&x.q>st[2]?`<span class="ov">⚠️ ${LOM?'โกดังมี':'ในระบบมี'} ${st[2]} ชิ้น</span>`:'')(catOf(x))}</span>
   <button data-m="${i}">−</button><input data-q="${i}" type="number" min="0" inputmode="numeric" value="${x.q}"><button data-p="${i}">+</button></div>`).join(''):'<div class="upd" style="padding:6px 0">ยังไม่ได้เลือกสินค้า</div>';
  const set=(i,v)=>{v=Math.max(0,Math.round(v)||0);if(!v)C.splice(i,1);else C[i].q=v;saveDraft();drawCart()};
  $('ccart').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>set(+b.dataset.m,C[+b.dataset.m].q-1));
  $('ccart').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>set(+b.dataset.p,C[+b.dataset.p].q+1));
  $('ccart').querySelectorAll('[data-q]').forEach(b=>b.onchange=()=>set(+b.dataset.q,+b.value))}
-const sendT=()=>EDIT?'💾 บันทึกการแก้ไข':'ส่งใบเบิกให้คนจัดของ';
+const sendT=()=>LOM?'💾 บันทึกว่ายืมแล้ว':EDIT?'💾 บันทึกการแก้ไข':'ส่งใบเบิกให้คนจัดของ';
 async function sendReq(){if(!DRAFT.items.length){$('cerr').textContent='ยังไม่ได้เลือกสินค้า';return}
  const b=$('csend');b.disabled=true;b.textContent='กำลังส่ง…';$('cerr').textContent='';
  if(EDIT){const id=EDIT.id;try{const r=await api({op:'reqact',id,act:'edit',v:EDIT.v,items:DRAFT.items,note:DRAFT.note});if(r.err=='auth')return authFail();
    if(!r.ok){if(!r.msg)throw 0;alert(r.msg)}
    EDIT=null;$('rev').remove();$('comp').remove();document.body.style.overflow='';if(r.ok){const i=R.findIndex(x=>x.id==id);if(i>=0)R[i]=r.req;RSIG='';renderReqs();toast('บันทึกการแก้ไขแล้ว คนจัดของจะเห็นรายการใหม่')}else loadReqs(true)}
   catch(e){b.disabled=false;b.textContent=sendT();$('cerr').textContent='บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'}return}
+ if(LOM){const r=await loSave(DRAFT);if(r){$('cerr').textContent=r;b.disabled=false;b.textContent=sendT();return}DRAFT={items:[],note:''};saveDraft();$('rev').remove();$('comp').remove();document.body.style.overflow='';LOM=null;return}
  try{const r=await api({op:'reqnew',items:DRAFT.items,note:DRAFT.note});if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   DRAFT={items:[],note:''};saveDraft();$('rev').remove();$('comp').remove();document.body.style.overflow='';R.unshift(r.req);RF='รอจัดของ';renderReqs();alert(`ส่งใบเบิก ${r.req.id} แล้ว คุณมึด/คุณเนจะเห็นในหน้าจัดของ`)}
  catch(e){b.disabled=false;b.textContent=sendT();$('cerr').textContent='ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (รายการยังอยู่ ไม่หาย)'}}
+
+// ---------- 📤 ยืมของหน้าร้านไปส่งดีลเลอร์ก่อน แล้วเบิกโกดังมาคืน (28 ธ.ค. 2569 ผู้ใช้สั่ง) ----------
+// บิลดีลเลอร์ตัดสต๊อกโกดังตามปกติ → ใบเบิกคืนของยืม (q.ln) ไม่ย้ายคลัง ไม่เปิดบิล ไม่คีย์สต๊อก · worker op loans / loannew / loanret / loanact
+let LOV=0,LO=null,LOM=null,LOF='open',LOS={},LOQ='';   // LOM = หน้าเลือกสินค้ากำลังใช้จดของยืม · LOS = รายการที่ติ๊กจะเบิกมาคืน {เลขที่|ลำดับ:1}
+const canLo=()=>!!ME&&['all','shop','acct'].includes(ME.role),canLoW=()=>!!ME&&['all','shop'].includes(ME.role),loCo=c=>/^(DHO|DH-|LP-|GPRO|OG-|OT-QUICK|TUBE-KEN|TIRE-|RYB-)/.test(c)?'wan':'nava';
+const loLeft=x=>x.q-(x.ret||0)-(x.nb||0),loFree=x=>loLeft(x)-(x.pn||0),loOpen=L=>!L.x&&L.items.some(x=>loLeft(x)>0),loDays=t=>Math.floor((Date.now()-t)/864e5),loN=()=>(LO||[]).filter(loOpen).reduce((a,L)=>a+L.items.reduce((b,x)=>b+loLeft(x),0),0);
+const LOH=['ลาลามูฟ','ไปรษณีย์','ขนส่งอื่น','ร้านมารับเอง'];
+function loSeg(){return canLo()?`<div class="pseg" id="loseg"><button data-v="0" aria-pressed="${!LOV}">ใบเบิก</button><button data-v="1" aria-pressed="${!!LOV}">ของยืมหน้าร้าน<span id="lonb"></span></button></div>`:''}
+function loSegB(){if(!$('loseg'))return;$('loseg').querySelectorAll('button').forEach(b=>b.onclick=()=>{LOV=+b.dataset.v;reqsView()});loNb();loLoad()}
+function loNb(){const e=$('lonb');if(e){const n=loN();e.textContent=n?` (${n})`:''}}
+async function loLoad(f){if(!canLo())return;try{const r=await get('loans',{},f?0:2e4);if(!r.ok){if(r.err=='auth')return authFail();throw 0}const g=JSON.stringify(r.loans),ch=g!=JSON.stringify(LO);LO=r.loans;loNb();if(TAB=='reqs'&&LOV&&(ch||$('lol')&&$('lol').querySelector('.empty')))loRender();if(ch&&TAB=='orders'&&LAST&&!oHold())renderOrders()}
+ catch(e){if(e&&e.message=='old')return;if($('lol')&&!LO)$('lol').innerHTML='<div class="empty">โหลดไม่สำเร็จ กดรีเฟรชเพื่อลองใหม่</div>'}}
+function loView(){$('wrap').innerHTML=`${loSeg()}<div class="chips" id="lof"></div><div class="bar"><input id="loq" type="search" placeholder="ค้นหา ร้าน / สินค้า / เลขออเดอร์" value="${esc(LOQ)}"><button class="btn o" id="lor">🔄 รีเฟรช</button></div><div id="lol" style="padding-bottom:90px"><div class="empty">กำลังโหลด…</div></div>${canLoW()?'<div id="lob"></div>':''}`;
+ loSegB();$('loq').oninput=e=>{LOQ=e.target.value;loRender()};$('lor').onclick=()=>loLoad(1);Promise.resolve(picData()).then(loRender,()=>{});if(LO)loRender()}
+const loSel=()=>(LO||[]).flatMap(L=>L.x?[]:L.items.map((x,i)=>({id:L.id,i,q:loFree(x)})).filter(z=>z.q>0&&LOS[z.id+'|'+z.i]));
+function loRender(){const el=$('lol');if(!el||!LO||TAB!='reqs'||!LOV)return;const A=LO.filter(L=>!L.x),F={open:A.filter(loOpen),done:A.filter(L=>!loOpen(L))};
+ $('lof').innerHTML=[['open','ค้างคืน'],['done','คืนครบแล้ว']].map(([k,l])=>`<button data-f="${k}" class="${LOF==k&&!LOQ.trim()?'on':''}">${l}${F[k].length?`<b>${F[k].length}</b>`:' (0)'}</button>`).join('');$('lof').querySelectorAll('button').forEach(b=>b.onclick=()=>{LOF=b.dataset.f;LOQ='';$('loq').value='';loRender()});
+ const q=LOQ.trim().toLowerCase(),L=(q?A:F[LOF]).filter(o=>!q||[o.id,o.shop,o.oid,o.by,o.note,...o.items.map(x=>x.c+' '+nmOf(x))].join(' ').toLowerCase().includes(q)).sort((a,b)=>LOF=='open'?a.t-b.t:b.t-a.t),W=canLoW();
+ const pend=(L,i)=>R.filter(r=>r.ln&&(r.st=='รอจัดของ'||r.st=='จัดของแล้ว')&&r.items.some(x=>(x.lr||[]).some(z=>z[0]==L.id&&z[1]==i))).map(r=>r.id).join(', ');
+ el.innerHTML=L.length?`<div class="rgrid">${L.map(o=>{const d=loDays(o.t),op=loOpen(o);return `<div class="rq"><div class="top"><span class="id">${esc(o.shop)}</span>${op?`<span class="stb ${d>=3?'r0':'r1'}">${d<1?'ยืมวันนี้':'ค้าง '+d+' วัน'}</span>`:'<span class="stb r2">คืนครบแล้ว</span>'}</div>
+  <div class="upd">ยืมโดย คุณ${esc(o.by)} ${tfmt(o.t)}${o.how?' · '+esc(o.how):''}${o.oid?' · ออเดอร์ '+esc(o.oid):''}</div>${o.note?`<div class="note" style="background:#fff7e6;border-radius:8px;padding:6px 8px;font-size:14px">📝 ${esc(o.note)}</div>`:''}
+  ${o.items.map((x,i)=>{const f=loFree(x),st=catOf(x),k=o.id+'|'+i,T=[];if(f>0)T.push(`<b class="lo1">ค้างคืน ${f}</b>`);if(x.pn)T.push(`<span class="lo2">กำลังเบิกมาคืน ${x.pn}${pend(o,i)?' ('+esc(pend(o,i))+')':''}</span>`);if(x.ret)T.push(`<span class="lo3">คืนแล้ว ${x.ret}</span>`);if(x.nb)T.push(`<span>ไม่คืน ${x.nb}${ME.role=='all'?` <button type="button" class="lob" data-lu="${esc(k)}">เอากลับมาค้าง</button>`:''}</span>`);
+   return `<div class="ln lo">${W&&f>0?`<input type="checkbox" data-ls="${esc(k)}" aria-label="เลือก ${esc(nmOf(x))}" ${LOS[k]?'checked':''}>`:''}${thumb(x)}<span class="nm">${x.c?`<code>${esc(x.c)}</code>`:''}${esc(nmOf(x))} × ${x.q}<span class="lot">${T.join('')}${f>0&&st?`<span>โกดังมี ${st[2]}</span>`:f>0&&x.c&&CAT?'<span class="lo1">โกดังไม่มีของ</span>':''}${f>0&&ME.role=='all'?`<button type="button" class="lob" data-lw="${esc(k)}">ไม่คืน</button>`:''}</span></span></div>`}).join('')}
+  ${W&&!o.items.some(x=>x.ret||x.pn||x.nb)&&(ME.role=='all'||o.by==ME.name)?`<div class="acts"><button class="btn red" data-lx="${esc(o.id)}">ลบ (จดผิด)</button></div>`:''}</div>`}).join('')}</div>`:`<div class="empty">${q?'ไม่พบรายการ':LOF=='open'?'ไม่มีของค้างคืน 👍':'ยังไม่มีรายการ'}</div>`;
+ el.querySelectorAll('[data-ls]').forEach(c=>c.onchange=()=>{c.checked?LOS[c.dataset.ls]=1:delete LOS[c.dataset.ls];loBar()});
+ const act=async(b,o,msg)=>{b.disabled=true;try{const r=await api(Object.assign({op:'loanact'},o));if(r.err=='auth')return authFail();toast(r.ok?msg:r.msg||'บันทึกไม่สำเร็จ',r.ok?{}:{err:1})}catch(_){toast('เชื่อมต่อไม่ได้ ลองใหม่',{err:1})}loLoad(1).then(loRender)},P=k=>{const [id,i]=k.split('|');return{id,i:+i}};
+ el.querySelectorAll('[data-lw]').forEach(b=>b.onclick=()=>{const n=prompt('ปิดว่าไม่คืน เช่น โกดังไม่มีของแล้ว\nคุณเปิ้ลต้องปรับสต๊อกใน Express เอง\n\nเหตุผล แล้วกด OK','');if(n===null)return;delete LOS[b.dataset.lw];act(b,{...P(b.dataset.lw),act:'waive',note:n},'ปิดรายการแล้ว')});
+ el.querySelectorAll('[data-lu]').forEach(b=>b.onclick=()=>act(b,{...P(b.dataset.lu),act:'unwaive'},'กลับมาอยู่ในรายการค้างคืนแล้ว'));
+ el.querySelectorAll('[data-lx]').forEach(b=>b.onclick=()=>{if(confirm('ลบรายการยืมนี้ (จดผิด)?'))act(b,{id:b.dataset.lx,act:'cancel'},'ลบแล้ว')});loBar()}
+function loBar(){const e=$('lob');if(!e)return;const S=loSel(),n=S.reduce((a,z)=>a+z.q,0),all=(LO||[]).some(L=>!L.x&&L.items.some(x=>loFree(x)>0));
+ e.innerHTML=S.length?`<div class="fab lofb"><button class="btn" id="log">📦 เบิกโกดังมาคืน ${S.length} รายการ ${n} ชิ้น</button><button class="btn o" id="loc">ล้าง</button></div>`:`<div class="fab lofb">${all?'<button class="btn o" id="loa">เลือกทั้งหมด</button>':''}<button class="btn" id="lon">＋ จดของที่ยืม</button></div>`;
+ if($('lon'))$('lon').onclick=()=>{LOM={};composer(1)};if($('loa'))$('loa').onclick=()=>{LO.forEach(L=>L.items.forEach((x,i)=>{if(!L.x&&loFree(x)>0)LOS[L.id+'|'+i]=1}));LOF='open';loRender()};if($('loc'))$('loc').onclick=()=>{LOS={};loRender()};
+ if($('log'))$('log').onclick=async ev=>{if(!confirm(`ส่งใบเบิกคืนของยืม ${n} ชิ้น ให้คุณมึด/คุณเนจัด?`))return;const b=ev.target;b.disabled=true;b.textContent='กำลังส่ง…';try{const r=await api({op:'loanret',L:S});if(r.err=='auth')return authFail();if(!r.ok){toast(r.msg||'ส่งไม่สำเร็จ',{err:1});await loLoad(1);return loRender()}LOS={};R.unshift(r.req);RSIG='';toast(`ส่งใบเบิก ${r.req.id} แล้ว`);await loLoad(1);loRender()}catch(_){toast('เชื่อมต่อไม่ได้ กดรีเฟรชดูก่อนส่งซ้ำ',{err:1});loRender()}}}
+// ช่องที่ใช้ร่วมกัน: ร้าน + วิธีส่ง
+function loFields(D){const S=[...new Set([...(LO||[]).map(L=>L.shop),...O.filter(o=>o.type!='ลูกค้าปลีก'&&o.type!='ปลีกออนไลน์').map(o=>o.shop)])].filter(Boolean);return `<label class="svlab">ส่งให้ร้าน<input class="svin" id="losh" list="losl" autocomplete="off" maxlength="60" value="${esc(D.shop||'')}"></label><datalist id="losl">${S.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div class="svlb">ส่งทางไหน</div><div class="svopt" id="losh2" style="margin-top:4px">${LOH.map(h=>`<button type="button" data-h="${h}" class="${D.how==h?'on':''}">${h}</button>`).join('')}</div>`}
+function loFieldsB(el,D,sv){const s=el.querySelector('#losh');s.oninput=()=>{D.shop=s.value;sv();const e=$('cerr')||$('looe');if(e)e.textContent=''};el.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{D.how=D.how==b.dataset.h?'':b.dataset.h;sv();el.querySelectorAll('[data-h]').forEach(x=>x.classList.toggle('on',x.dataset.h==D.how))})}
+// บันทึก · คืนข้อความผิดพลาด หรือ '' ถ้าสำเร็จ
+async function loSave(D){if(!(D.shop||'').trim())return 'ใส่ชื่อร้านที่ส่งของให้ก่อน';D.rid=D.rid||Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ try{const r=await api({op:'loannew',items:D.items,shop:D.shop,how:D.how,note:D.note,oid:D.oid||'',rid:D.rid});if(r.err=='auth'){authFail();return ' '}if(!r.ok)return r.msg||'บันทึกไม่สำเร็จ';LO=[r.loan,...(LO||[]).filter(L=>L.id!=r.loan.id)];loNb();LOF='open';if(TAB=='reqs'&&LOV)loRender();toast('จดแล้ว ดูของค้างคืนได้ที่เมนูใบเบิก');return ''}catch(_){return 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง (รายการยังอยู่ ไม่หาย)'}}
+// จากการ์ดออเดอร์ร้านค้า
+const loOf=id=>(LO||[]).filter(L=>L.oid==id&&!L.x);
+function loBtn(o){if(!canLoW()||ME.role!='all'||o.st=='ยกเลิก'||!['ร้านค้า','ส่งแทน'].includes(o.type))return '';const L=loOf(o.id),n=L.reduce((a,l)=>a+l.items.reduce((b,x)=>b+x.q,0),0),lf=L.reduce((a,l)=>a+l.items.reduce((b,x)=>b+loLeft(x),0),0);return `<button class="tool${lf?' on':''}" data-lo="${esc(o.id)}">📤 ${n?lf?'ยืมหน้าร้าน ค้างคืน '+lf:'ยืมหน้าร้าน คืนครบแล้ว':'ยืมจากหน้าร้าน'}</button>`}
+async function loOrder(id){const o=O.find(x=>x.id==id);if(!o)return;const el=svSheet(`<div class="svdh"><h3>ยืมจากหน้าร้าน</h3><button class="btn xb" data-x>✕ ปิด</button></div><div id="loob"><div class="empty">กำลังโหลดรายการ…</div></div>`);let d;
+ try{const J=[api({op:'sodraft',id}),PROD?0:ensureData(),Promise.resolve(picData()).catch(()=>{}),loLoad(1)];[d]=await Promise.all(J);if(!d.ok)throw 0}catch(_){el.querySelector('#loob').innerHTML='<div class="empty">โหลดไม่สำเร็จ ปิดแล้วลองใหม่</div>';return}
+ const done={};loOf(id).forEach(L=>L.items.forEach(x=>done[x.k||x.n]=(done[x.k||x.n]||0)+x.q));
+ const N=[...['nava','wan'].flatMap(co=>((d.co[co]||{}).lines||[]).map(l=>{const c=l.codes.slice().sort((a,b)=>b.s-a.s);return{c:c[0].c,n:soName(l.k).replace(' · มาตรฐาน',''),en:c[0].n,co,k:l.k,max:l.q,st:c[0].s,cs:c}})),...d.none.map(l=>({c:'',n:soName(l.k).replace(' · มาตรฐาน',''),co:'nava',k:l.k,max:l.q,st:null}))].map(x=>({...x,b:done[x.k]||0,on:0,q:Math.max(1,x.max-(done[x.k]||0))}));
+ const D={shop:o.shop,how:'',note:'',oid:id,items:[]},box=el.querySelector('#loob');
+ if(!N.length){box.innerHTML='<div class="empty">ออเดอร์นี้ไม่มีรายการแบบแยกรหัส ให้จดที่เมนูใบเบิก → ของยืมหน้าร้าน</div>';return}
+ box.innerHTML=`<div class="upd" style="margin-bottom:6px">${esc(id)} · ร้าน ${esc(o.shop)} · ติ๊กของที่หยิบจากหน้าร้านไปส่ง</div>${N.map((x,i)=>`<div class="ln lo" data-i="${i}"><input type="checkbox" aria-label="${esc(x.n)}">${thumb(x)}<span class="nm">${esc(nmOf(x))}${x.cs&&x.cs.length>1?`<select aria-label="รหัส">${x.cs.map(c=>`<option>${esc(c.c)}</option>`).join('')}</select>`:x.c?`<code>${esc(x.c)}</code>`:''}<span class="lot"><span>สั่ง ${x.max}</span>${x.b?`<span class="lo2">จดยืมไปแล้ว ${x.b}</span>`:''}</span></span><span class="stp"><button type="button" data-d="-1" aria-label="ลด">−</button><b>${x.q}</b><button type="button" data-d="1" aria-label="เพิ่ม">+</button></span></div>`).join('')}
+  <div style="height:8px"></div>${loFields(D)}<input class="svin" id="loon" placeholder="หมายเหตุ (ถ้ามี) เช่น เลขพัสดุ" style="margin-top:10px"><div class="err" id="looe" role="alert"></div><button class="btn" id="loog" style="width:100%;padding:14px;font-size:17px">💾 บันทึกว่ายืมแล้ว</button>`;
+ loFieldsB(el,D,()=>{});box.querySelectorAll('.ln').forEach(ln=>{const x=N[ln.dataset.i],cb=ln.querySelector('input'),b=ln.querySelector('.stp b'),se=ln.querySelector('select');cb.onchange=()=>{x.on=cb.checked;box.querySelector('#looe').textContent=''};if(se)se.onchange=()=>x.c=se.value;ln.querySelectorAll('[data-d]').forEach(t=>t.onclick=()=>{x.q=Math.max(1,Math.min(x.max,x.q+ +t.dataset.d));b.textContent=x.q;cb.checked=true;x.on=1})});
+ box.querySelector('#loog').onclick=async e=>{D.items=N.filter(x=>x.on).map(x=>({c:x.c,n:x.n,en:(x.cs&&x.cs.find(c=>c.c==x.c)||{}).n||'',co:x.co,k:x.k,q:x.q}));D.note=box.querySelector('#loon').value;const E=box.querySelector('#looe');if(!D.items.length){E.textContent='ติ๊กของที่หยิบไปอย่างน้อย 1 รายการ';return}const b=e.target;b.disabled=true;b.textContent='กำลังบันทึก…';const m=await loSave(D);if(m){E.textContent=m;b.disabled=false;b.textContent='💾 บันทึกว่ายืมแล้ว';return}el.remove();renderOrders()}}
 
 // ---------- stock upload ----------
 var PROD=null,CM=null,CUR=null,FILES=[],CHG=null,DONE='';

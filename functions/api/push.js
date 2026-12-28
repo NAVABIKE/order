@@ -119,10 +119,10 @@ export async function tickStaff(env, now = Date.now(), max = 20) {
     else if (!ret) E('bil', o.id, o.u, { t: 'เปิดบิลแล้ว รอจัดของ', b: `${o.id} · ร้าน ${o.shop} · ${o.n} ชิ้น`, u, g }); }
   for (const p of P) E('pay', p.id, p.t, { t: 'ร้านแจ้งโอนเงิน', b: `ร้าน ${p.shop} · ${B(p.amt)} · ${p.co}`, u: '/admin#pay', g: 'a' + p.id });
   for (const x of R) { let q; try { q = JSON.parse(x.d); } catch (_) { continue; } const n = (q.items || []).reduce((a, i) => a + (Number(i.q) || 0), 0), u = '/admin#reqs', g = 'a' + q.id;
-    if (q.st === 'รอจัดของ') { if (q.t > from) E('req', q.id, q.t, { t: 'ใบเบิกใหม่ รอจัดของ', b: `${q.id} · คุณ${q.by} เบิก ${(q.items || []).length} รายการ ${n} ชิ้น`, u, g });
+    if (q.st === 'รอจัดของ') { if (q.t > from) E('req', q.id, q.t, { t: q.ln ? 'ใบเบิกคืนของยืม รอจัดของ' : 'ใบเบิกใหม่ รอจัดของ', b: `${q.id} · คุณ${q.by} เบิก ${(q.items || []).length} รายการ ${n} ชิ้น`, u, g });
       if (q.hp && !q.hp.ok && q.hp.t > from) E('hp', q.id + '|' + q.hp.t, q.hp.t, { t: 'ขอจัดของ รออนุมัติ', b: `คุณ${q.hp.by} ขอจัดใบ ${q.id}`, u, g });
       if (q.hp && q.hp.ok && q.hp.ok.t > from) E('okp', q.id + '|' + q.hp.ok.t, q.hp.ok.t, { t: 'อนุมัติแล้ว จัดของได้เลย', b: `ใบ ${q.id} · อนุมัติโดยคุณ${q.hp.ok.by}`, u, g }, q.hp.by); }
-    else { const t = q.pick && q.pick.t, has = co => (q.items || []).some(x => x.co === co && !x.no && (x.got == null || x.got > 0)); if (!(t > from)) continue;
+    else { const t = q.pick && q.pick.t, has = co => !q.ln && (q.items || []).some(x => x.co === co && !x.no && (x.got == null || x.got > 0)); if (!(t > from)) continue;
       if (q.st === 'จัดของแล้ว') E('rdy', q.id, t, { t: 'ใบเบิกจัดเสร็จแล้ว', b: `${q.id} · มารับของได้`, u, g });
       const need = [has('nava') && !q.mv && 'ย้ายคลังนาวาไบค์', has('wan') && !q.bill && 'เปิดบิลหวานรถพับ'].filter(Boolean); if (need.length) E('acc', q.id, t, { t: 'ใบเบิกจัดเสร็จ รอบัญชี', b: `${q.id} · รอ${need.join(' และ')}`, u, g }); } }
   for (const v of V) { let x = {}; try { x = JSON.parse(v.d); } catch (_) {} const u = '/admin#pre', g = 'v' + v.lot + v.k;
