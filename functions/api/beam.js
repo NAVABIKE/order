@@ -6,6 +6,7 @@
 // ตั้งค่าใน Pages โปรเจกต์ navabike-order (production): BEAM_API_KEY, BEAM_HMAC = secret · BEAM_MID = Merchant ID · BEAM_ENV = live หรือ test · BEAM_SHOW = 1 เมื่อเปิดให้ลูกค้าใช้
 // DB = D1 navabike (ออเดอร์) · BDB = D1 navabike-beam:
 //   CREATE TABLE IF NOT EXISTS link(id TEXT PRIMARY KEY, oid TEXT NOT NULL, n INTEGER NOT NULL, amt INTEGER NOT NULL, url TEXT NOT NULL, st TEXT NOT NULL, exp INTEGER NOT NULL, t INTEGER NOT NULL, paid INTEGER, noted INTEGER NOT NULL DEFAULT 0);
+//   CREATE TABLE IF NOT EXISTS err(t INTEGER NOT NULL, m TEXT NOT NULL);
 //   CREATE UNIQUE INDEX IF NOT EXISTS link_oid ON link(oid,n);
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json;charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 const ready = e => !!(e.BEAM_API_KEY && e.BEAM_HMAC && e.BEAM_MID && e.BDB && e.DB);
@@ -14,7 +15,7 @@ const base = e => e.BEAM_ENV === 'live' ? 'https://api.beamcheckout.com' : 'http
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
 async function beam(env, path, body, idem) {
-  const h = { authorization: 'Basic ' + btoa(env.BEAM_MID + ':' + env.BEAM_API_KEY), 'content-type': 'application/json' }; if (idem) h['x-beam-idempotency-key'] = idem;
+  const h = { authorization: 'Basic ' + btoa(env.BEAM_MID.trim() + ':' + env.BEAM_API_KEY.trim()), 'content-type': 'application/json' }; if (idem) h['x-beam-idempotency-key'] = idem;
   const r = await fetch(base(env) + '/api/v1/payment-links' + path, { method: body ? 'POST' : 'GET', headers: h, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(12000) });
   const t = await r.text(); if (!r.ok) throw new Error('beam ' + r.status + ' ' + t.slice(0, 200)); return JSON.parse(t);
 }
@@ -60,7 +61,7 @@ async function paid(env, oid) { let p = false; for (const L of await links(env, 
 
 async function hook(env, request) {
   const raw = await request.arrayBuffer(); let good = false;
-  try { const k = await crypto.subtle.importKey('raw', b64(env.BEAM_HMAC), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']); good = await crypto.subtle.verify('HMAC', k, b64(request.headers.get('x-beam-signature')), raw); } catch (e) {}
+  try { const k = await crypto.subtle.importKey('raw', b64(env.BEAM_HMAC.trim()), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']); good = await crypto.subtle.verify('HMAC', k, b64(request.headers.get('x-beam-signature')), raw); } catch (e) {}
   if (!good) return J({ ok: false }, 401);
   if (request.headers.get('x-beam-event') !== 'payment_link.paid') return J({ ok: true, skip: 1 });
   const o = JSON.parse(new TextDecoder().decode(raw)), L = await env.BDB.prepare('SELECT * FROM link WHERE id=?').bind(String(o.paymentLinkId || o.id || '')).first();
@@ -84,14 +85,14 @@ export async function onRequestPost({ request, env }) {
     const A = await links(env, id), now = Date.now(), live = A.find(l => l.st === 'ACTIVE' && l.amt === amt && l.exp > now + 6e5); if (live) return J({ ok: true, url: live.url });
     if (A.length >= 10) return J({ ok: false, err: 'limit' });
     for (const l of A) if (l.st === 'ACTIVE') { await beam(env, '/' + encodeURIComponent(l.id) + '/disable', {}).catch(() => {}); if (await settle(env, l)) return J({ ok: true, paid: true }); await env.BDB.prepare("UPDATE link SET st='OFF' WHERE id=? AND st='ACTIVE'").bind(l.id).run(); }
-    const n = A.length ? A[0].n + 1 : 1, exp = Math.ceil(now / 36e5) * 36e5 + 864e5, no = { isEnabled: false };
+    const n = A.length ? A[0].n + 1 : 1, exp = Math.ceil(now / 36e5) * 36e5 + 864e5;
     const b = await beam(env, '', {
       order: { currency: 'THB', netAmount: amt, referenceId: id, description: 'NAVABIKE ' + id },
-      linkSettings: { card: { isEnabled: true }, cardInstallments: { isEnabled: false }, qrPromptPay: no, eWallets: no, mobileBanking: no, buyNowPayLater: no },
+      linkSettings: { card: { isEnabled: true } },   // ช่องทางที่ไม่ส่งไป = ปิด (ตามเอกสาร Beam)
       collectDeliveryAddress: false, redirectUrl: new URL('/shop.html?pay=' + id, request.url).href, expiresAt: new Date(exp).toISOString()
     }, `nava-${id}-${n}-${amt}`);
     if (!b.id || !/^https:\/\//.test(b.url || '')) throw new Error('bad link');
     await env.BDB.prepare("INSERT OR IGNORE INTO link(id,oid,n,amt,url,st,exp,t) VALUES(?,?,?,?,?,'ACTIVE',?,?)").bind(b.id, id, n, amt, b.url, exp, now).run();
     return J({ ok: true, url: b.url });
-  } catch (e) { console.log('beam', e && e.stack || String(e)); return J({ ok: false, err: 'server', msg: 'ระบบบัตรไม่ว่าง ลองใหม่อีกครั้ง' }, 500); }
+  } catch (e) { console.log('beam', e && e.stack || String(e)); try { await env.BDB.prepare('INSERT INTO err(t,m) VALUES(?,?)').bind(Date.now(), String(e && e.message || e).slice(0, 400)).run(); } catch (x) {} return J({ ok: false, err: 'server', msg: 'ระบบบัตรไม่ว่าง ลองใหม่อีกครั้ง' }, 500); }
 }
