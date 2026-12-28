@@ -1979,7 +1979,7 @@ function dashRender(){const el=$('dsh');if(!el||!DSH)return;const D=DSH,K=dashCa
  el.querySelectorAll('[data-tip]').forEach(n=>{n.onpointermove=ev=>{tip.textContent=n.dataset.tip;tip.hidden=false;tip.style.left=Math.min(ev.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(ev.clientY-38)+'px'};n.onpointerleave=()=>{tip.hidden=true}});
 }
 </script>
-<style>.ntr{background:var(--bg);border-radius:12px;margin:8px 12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:8px}.ntr .l{display:flex;align-items:center;gap:8px;justify-content:space-between}.ntr label{display:flex;align-items:center;gap:8px;min-height:36px}.ntr input{width:20px;height:20px;flex:none}</style>
+<style>.ntr{background:var(--bg);border-radius:12px;margin:8px 12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:8px}.ntr .l{display:flex;align-items:center;gap:8px;justify-content:space-between}.ntr .l .btn{flex:none;white-space:nowrap}.ntr label{display:flex;align-items:center;gap:8px;min-height:36px}.ntr input{width:20px;height:20px;flex:none}</style>
 <script>
 /* แจ้งเตือนเด้งของหลังร้าน (27 ธ.ค. 2569) · เซิร์ฟเวอร์ functions/api/push.js · เลือกเรื่องที่รับได้ในกระดิ่ง · ใช้ชื่อ+PIN (รหัสแอดมินเดิมรับไม่ได้) */
 (function(){
@@ -1997,7 +1997,7 @@ if('serviceWorker' in navigator&&!/^(localhost|127\.)/.test(location.hostname))a
 window.ntRow=()=>{if(!SU||!ME||no())return'';
  if(!can())return /iPhone|iPad/.test(navigator.userAgent)&&!app?'<div class="ntr">🔔 อยากให้เด้งแจ้งเตือนบน iPhone: เปิดหน้านี้ใน Safari → กดปุ่มแชร์ → เพิ่มไปยังหน้าจอโฮม แล้วเปิดจากไอคอน</div>':'';
  if(Notification.permission=='denied')return '<div class="ntr">🔔 แจ้งเตือนเครื่องนี้ถูกปิดไว้ เปิดได้ที่ ตั้งค่าเครื่อง → การแจ้งเตือน → NAVA HQ</div>';
- return `<div class="ntr"><div class="l"><span>🔔 แจ้งเตือนเครื่องนี้: <b>${ON?'เปิดอยู่':'ปิดอยู่'}</b></span><button class="btn${ON?' o':''}" data-nt="${ON?'off':'on'}">${ON?'ปิด':'เปิด'}</button></div>${ON?T.map(([k,n,v])=>`<label><input type="checkbox" data-ntk="${k}" ${v?'checked':''}>${n}</label>`).join(''):''}</div>`};
+ return `<div class="ntr"><div class="l"><span>🔔 แจ้งเตือนเครื่องนี้: <b>${ON?'เปิดอยู่':'ปิดอยู่'}</b></span><button class="btn${ON?' o':''}" data-nt="${ON?'off':'on'}">${ON?'ปิดการแจ้งเตือน':'เปิด'}</button></div>${ON?T.map(([k,n,v])=>`<label><input type="checkbox" data-ntk="${k}" ${v?'checked':''}>${n}</label>`).join(''):''}</div>`};
 async function turnOn(){if(BUSY||!SU||!can())return;BUSY=true;
  try{const p=await Notification.requestPermission();if(p=='granted'){const s=await subNow(true);await call({sub:s.toJSON(),hi:1});LS(offK(),null);toast('เปิดแจ้งเตือนแล้ว เลือกเรื่องที่จะรับได้ในกระดิ่ง')}else if(p=='denied')toast('เครื่องนี้ไม่อนุญาตแจ้งเตือน เปิดได้ที่ตั้งค่าเครื่อง',{err:1})}catch(_){toast('เปิดแจ้งเตือนไม่สำเร็จ ลองใหม่อีกครั้ง',{err:1})}
  BUSY=false;redraw()}
