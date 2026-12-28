@@ -69,18 +69,7 @@ async function hook(env, request) {
   if (!await settle(env, L)) throw new Error('not paid yet ' + L.id);   // ตอบ 500 → Beam ส่งซ้ำ
   return J({ ok: true });
 }
-// ชั่วคราว: ตรวจว่า Beam รับคีย์ไหม (?diag=1) · จดผลลง BDB.err อย่างเดียว ไม่จดตัวคีย์ และไม่ตอบผลออกหน้าเว็บ
-async function diag(env) {
-  const last = await env.BDB.prepare('SELECT MAX(t) t FROM err').first(); if (last && last.t > Date.now() - 5000) return;
-  const A = env.BEAM_API_KEY.trim(), H = env.BEAM_HMAC.trim(), sh = v => `len=${v.length} ascii=${/^[\x21-\x7e]+$/.test(v)} b64_32=${/^[A-Za-z0-9+/]{43}=$/.test(v)} star=${/[*•…]/.test(v)}`, out = [`API ${sh(A)}`, `HMAC ${sh(H)}`, `same=${A === H}`];
-  for (const [n, u] of [['live', 'https://api.beamcheckout.com'], ['test', 'https://playground.api.beamcheckout.com']]) for (const [kn, k] of [['api', A], ['hmac', H]])
-    try { const r = await fetch(u + '/api/v1/payment-links/xxxxxxxxxx', { headers: { authorization: 'Basic ' + btoa(env.BEAM_MID.trim() + ':' + k) }, signal: AbortSignal.timeout(8000) }); out.push(`${n}/${kn}=${r.status}`); } catch (e) { out.push(`${n}/${kn}=ERR`); }
-  for (const [n, u] of [['live', 'https://api.beamcheckout.com'], ['test', 'https://playground.api.beamcheckout.com']]) for (const [kn, k] of [['api', A], ['bad', 'x'.repeat(43) + '=']])   // คีย์แบบ publishable ใช้ได้เฉพาะ /client · ส่งข้อมูลว่าง จึงไม่เกิดรายการ
-    try { const r = await fetch(u + '/client/v1/card-tokens', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json', authorization: 'Basic ' + btoa(env.BEAM_MID.trim() + ':' + k) }, signal: AbortSignal.timeout(8000) }); out.push(`${n}/client/${kn}=${r.status} ${(await r.text()).slice(0, 70)}`); } catch (e) { out.push(`${n}/client/${kn}=ERR`); }
-  await env.BDB.prepare('INSERT INTO err(t,m) VALUES(?,?)').bind(Date.now(), 'diag ' + out.join(' | ')).run();
-}
-export async function onRequestGet({ env, request }) { if (ready(env) && new URL(request.url).searchParams.get('diag') === '1') try { await diag(env); } catch (e) {} return status(env); }
-const status = env => J({ on: ready(env), show: ready(env) && env.BEAM_SHOW === '1' });
+export const onRequestGet = ({ env }) => J({ on: ready(env), show: ready(env) && env.BEAM_SHOW === '1' });
 export async function onRequestPost({ request, env }) {
   if (!ready(env)) return J({ ok: false, err: 'off' }, 503);
   try {
