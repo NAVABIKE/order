@@ -75,6 +75,8 @@ async function diag(env) {
   const A = env.BEAM_API_KEY.trim(), H = env.BEAM_HMAC.trim(), sh = v => `len=${v.length} ascii=${/^[\x21-\x7e]+$/.test(v)} b64_32=${/^[A-Za-z0-9+/]{43}=$/.test(v)} star=${/[*•…]/.test(v)}`, out = [`API ${sh(A)}`, `HMAC ${sh(H)}`, `same=${A === H}`];
   for (const [n, u] of [['live', 'https://api.beamcheckout.com'], ['test', 'https://playground.api.beamcheckout.com']]) for (const [kn, k] of [['api', A], ['hmac', H]])
     try { const r = await fetch(u + '/api/v1/payment-links/xxxxxxxxxx', { headers: { authorization: 'Basic ' + btoa(env.BEAM_MID.trim() + ':' + k) }, signal: AbortSignal.timeout(8000) }); out.push(`${n}/${kn}=${r.status}`); } catch (e) { out.push(`${n}/${kn}=ERR`); }
+  for (const [n, u] of [['live', 'https://api.beamcheckout.com'], ['test', 'https://playground.api.beamcheckout.com']]) for (const [kn, k] of [['api', A], ['bad', 'x'.repeat(43) + '=']])   // คีย์แบบ publishable ใช้ได้เฉพาะ /client · ส่งข้อมูลว่าง จึงไม่เกิดรายการ
+    try { const r = await fetch(u + '/client/v1/card-tokens', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json', authorization: 'Basic ' + btoa(env.BEAM_MID.trim() + ':' + k) }, signal: AbortSignal.timeout(8000) }); out.push(`${n}/client/${kn}=${r.status} ${(await r.text()).slice(0, 70)}`); } catch (e) { out.push(`${n}/client/${kn}=ERR`); }
   await env.BDB.prepare('INSERT INTO err(t,m) VALUES(?,?)').bind(Date.now(), 'diag ' + out.join(' | ')).run();
 }
 export async function onRequestGet({ env, request }) { if (ready(env) && new URL(request.url).searchParams.get('diag') === '1') try { await diag(env); } catch (e) {} return status(env); }
