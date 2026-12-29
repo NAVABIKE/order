@@ -1,6 +1,7 @@
-// รถแต่ง 1 คันจากหน้าแต่งรถ (?b=สีรถ-ล้อ-ใบจาน-ขาจาน-ชุดแต่ง-เบาะ-บันได-ขากระติก-บังโคลน-ใบดิส) · โหลดจาก index.html เฉพาะตอนมี ?b=
+// รถแต่ง 1 คันจากหน้าแต่งรถ (ปุ่มสแกน QR ของร้าน หรือลิงก์ ?b=สีรถ-ล้อ-ใบจาน-ขาจาน-ชุดแต่ง-เบาะ-บันได-ขากระติก-บังโคลน-ใบดิส) · index.html โหลดไฟล์นี้เมื่อต้องใช้ แล้วเรียก openBuild(รหัสรถ)
 // ร้านเห็นราคาส่ง เลือกว่ามีรถแล้วหรือสั่งรถด้วย แล้วส่งออเดอร์แยกจากตะกร้าปกติ · 29 ธ.ค. 2569
-(()=>{
+window.openBuild=BLD=>{
+if(document.getElementById('bld'))document.getElementById('bld').remove();
 const SITE='https://www.dahonthailand.com',IMG=SITE+'/img/custom-p10-v2/';
 const KEYS=['f','w','r','a','k','s','p','h','m','d'],V=Object.fromEntries(BLD.split('-').map((x,i)=>[KEYS[i],x]).filter(x=>x[0]));
 // สีในหน้าแต่งรถ → รหัสสินค้าในเว็บนี้ (หลายตัว = ใช้ตัวแรกที่มีของ)
@@ -20,12 +21,12 @@ let own=1,sending=false,doneId='';
 const get=k=>{const [id,i]=k.split(':').map(Number),p=P.find(x=>x.id==id);return p&&p.v[i]?{k,p,st:p.v[i][1],lab:p.v[i][0],pr:unitPrice(p,i)||0,rt:p.retail||0}:null};
 function items(){const L=[],add=(k,name,col,vks,n)=>{const A=(vks||[]).map(get).filter(Boolean),x=A.find(a=>a.st>=n)||A[0];L.push({key:k,name,col,n,x,ok:!!x&&x.st>=n})};
  if(!own)add('f',PART.f,cname('f',V.f),M.f[V.f],1);
- for(const k of ['w','d','r','a','k','p','h','m','s']){if(none(V[k]))continue;add(k,PART[k],cname(k,V[k]),M[k][V[k]],k==='d'?2:1);if(k==='w')add('t','ยางใน (ใช้กับล้อใหม่)','',TUBE,2)}
+ for(const k of ['w','d','r','a','k','p','h','m','s']){if(none(V[k]))continue;add(k,PART[k],cname(k,V[k]),M[k][V[k]],k==='d'?2:1);if(k==='w'&&L[L.length-1].ok)add('t','ยางใน (ใช้กับล้อใหม่)','',TUBE,2)}
  return L}
 // รูปรถ: วางชั้นเดียวกับหน้าแต่งรถ
 function pic(){const s=none,f=V.f,op=/-open$/.test(BLD),F={g:'g-stock',b:'b-'+f,m:s(V.m)?'':(op?'mo-':'m-')+V.m,d:s(V.d)?(s(V.w)?'':'d-stock'):'d-'+V.d,w:s(V.w)?(s(V.d)?'w-stock-':'w-bare-')+f:'w-'+V.w,t:'t-stock',f:'f-'+f,r:s(V.r)?'':'r-'+V.r,a:s(V.a)?(s(V.r)?'':'a-stock'+(f==='silver'?'-silver':'')):'a-'+V.a,p:'p-'+V.p,h:s(V.h)?'':'h-'+V.h,k:s(V.k)?'k-stock-'+f:'k-'+V.k,s:'s-'+V.s};
  return Object.entries(F).filter(x=>x[1]).map(([c,n])=>`<img class="b${c}" src="${IMG+n}.webp" alt="">`).join('')}
-const css=document.createElement('style');css.textContent=`
+const css=document.getElementById('bldcss')||document.createElement('style');css.id='bldcss';css.textContent=`
 #bld{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
 #bld .w{max-width:640px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
 #bld .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}#bld h2{margin:0;font-size:20px;line-height:1.3}
@@ -85,4 +86,28 @@ async function send(){
 el.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;({close,login,send,own1(){own=1;draw()},own0(){own=0;draw()}})[b.dataset.x]()});
 el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bcode')login();if(e.key==='Escape'&&!sending)close()});
 if(DEALER)fill();draw();BOOTQ.then(()=>{if(!doneId&&!sending&&DEALER)draw()}).catch(()=>{});logv('เปิดรถแต่งจาก QR',BLD);
-})();
+};
+
+// ปุ่ม "สแกน QR ลูกค้า" (ร้านที่ล็อกอินแล้ว): เปิดกล้องในหน้านี้ อ่าน QR แล้วเข้าหน้าออเดอร์ของรถคันนั้นทันที
+window.scanBuild=()=>{
+ if(document.getElementById('scn'))return;
+ const el=document.createElement('div');el.id='scn';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','สแกน QR ลูกค้า');
+ el.innerHTML=`<style>#scn{position:fixed;inset:0;z-index:61;background:#0d1522;color:#fff;display:flex;flex-direction:column}#scn .hd{display:flex;align-items:center;gap:10px;padding:14px}#scn h2{margin:0;flex:1;font-size:20px}#scn .hd .btn{width:auto;min-height:46px;margin:0}
+ #scn .cam{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}#scn video{width:100%;height:100%;object-fit:cover;display:block}#scn .bx{position:absolute;inset:0;margin:auto;width:min(66vw,300px,60vh);aspect-ratio:1;border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 2000px #0007}
+ #scn .ft{padding:14px 14px calc(16px + env(safe-area-inset-bottom));text-align:center}#scn p{margin:0 0 10px;font-size:16px;line-height:1.45}#scn label{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid #fff9;border-radius:12px;font-weight:600;font-size:16px;cursor:pointer}#scn label:focus-within{outline:3px solid #fff}#scn input{position:absolute;opacity:0;width:1px;height:1px}</style>
+ <div class="hd"><h2>สแกน QR ลูกค้า</h2><button class="btn xb" id="scx">✕ ปิด</button></div><div class="cam"><video playsinline muted></video><div class="bx"></div></div><div class="ft"><p id="scm" role="status">เล็งกล้องไปที่ QR บนจอของลูกค้า</p><label><input type="file" accept="image/*">เลือกรูป QR จากเครื่อง</label></div>`;
+ document.body.appendChild(el);const ov=document.body.style.overflow;document.body.style.overflow='hidden';
+ const v=el.querySelector('video'),m=t=>el.querySelector('#scm').textContent=t,c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let st=null,on=true,wrong=0;
+ const lib=()=>window.jsQR?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='pay/jsqr.js';e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.appendChild(e)});
+ const read=(src,w,h,max)=>{const k=Math.min(1,max/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);x.drawImage(src,0,0,c.width,c.height);const r=jsQR(x.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'});return r&&r.data};
+ const stop=()=>{on=false;if(st)st.getTracks().forEach(t=>t.stop());el.remove();document.body.style.overflow=ov};
+ // รับเฉพาะ QR รถแต่ง: order.navabike.com/?b=… หรือ dahonthailand.com/custom-p10#…
+ const got=t=>{let u,b='';try{u=new URL(t)}catch(_){}if(u&&u.hostname==='order.navabike.com')b=u.searchParams.get('b')||'';else if(u&&/(^|\.)dahonthailand\.com$/.test(u.hostname)&&/^\/custom-p10/.test(u.pathname))b=u.hash.slice(1);
+  if(!/^[a-z]+(-[a-z]+){9}(-open)?$/.test(b)){m('QR นี้ไม่ใช่รถแต่ง ให้ลูกค้ากด "แต่งเสร็จแล้ว" แล้วสแกน QR ที่ขึ้นมา');return false}
+  stop();if(navigator.vibrate)navigator.vibrate(60);openBuild(b);return true};
+ const loop=()=>{if(!on)return;if(v.readyState>=2&&v.videoWidth){const t=read(v,v.videoWidth,v.videoHeight,900);if(t&&got(t))return}setTimeout(loop,140)};
+ el.querySelector('#scx').onclick=stop;el.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});el.querySelector('#scx').focus();
+ el.querySelector('input').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await lib();const i=new Image();i.src=URL.createObjectURL(f);await i.decode();const t=read(i,i.naturalWidth,i.naturalHeight,1600)||read(i,i.naturalWidth,i.naturalHeight,800);URL.revokeObjectURL(i.src);if(t)got(t);else m('อ่าน QR ในรูปนี้ไม่ได้ ลองรูปที่ชัดกว่านี้')}catch(_){m('เปิดรูปนี้ไม่ได้ ลองรูปอื่น')}};
+ (async()=>{try{await lib();if(!on)return;const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});if(!on){s.getTracks().forEach(t=>t.stop());return}st=s;v.srcObject=s;await v.play();loop()}
+  catch(e){if(on)m(e&&e.name==='NotAllowedError'?'ยังไม่ได้อนุญาตให้ใช้กล้อง เปิดสิทธิ์กล้องในการตั้งค่าของเครื่อง หรือเลือกรูป QR แทน':'เปิดกล้องไม่ได้ เลือกรูป QR จากเครื่องแทนได้')}})();
+};
