@@ -14,7 +14,7 @@ k:{magenta:['128:0'],pink:['128:1'],purple:['128:2'],gold:['128:3'],orange:['128
 p:{black:['117:0'],blue:['117:1'],magenta:['117:2'],gold:['117:3'],green:['117:4'],red:['117:6'],silver:['117:7'],purple:['117:8'],pink:['117:9'],fblack:['119:0'],fmagenta:['119:1'],fpurple:['119:2'],fsilver:['119:3']},
 h:{black:['37:0'],silver:['37:1'],pink:['37:2'],magenta:['37:3'],purple:['37:4']},m:{black:['123:0'],purple:['123:1'],brown:['123:2']},
 s:{black:['3:0'],purple:['3:1'],pink:['3:2'],magenta:['3:3'],tiffany:['3:4'],matcha:['3:5'],cream:['3:6'],plum:['3:7']}};
-const TUBE=['135:2','137:1'],PART={f:'ตัวรถ P10 PRO',w:'ล้อ G-PRO ONE DB406',d:'ใบดิส ONEGOO',r:'ใบจาน G-PRO ONE',a:'ขาจาน G-PRO ONE',k:'ชุดของแต่ง ONEGOO',p:'บันได ONEGOO',h:'ขากระติก DAHON',m:'บังโคลนม้วน ONEGOO',s:'เบาะ Colorflow'};
+const TUBE=['135:2','135:3'],PART={f:'ตัวรถ P10 PRO',w:'ล้อ G-PRO ONE DB406',d:'ใบดิส ONEGOO',r:'ใบจาน G-PRO ONE',a:'ขาจาน G-PRO ONE',k:'ชุดของแต่ง ONEGOO',p:'บันได ONEGOO',h:'ขากระติก DAHON',m:'บังโคลนม้วน ONEGOO',s:'เบาะ Colorflow'};
 const CN={cream:'เบจ',titan:'ไทเทเนียม',silver:'เงิน',plum:'ม่วง',black:'ดำ',white:'ขาวมุก',pink:'ชมพู',magenta:'ชมพูเข้ม',purple:'ม่วง',gold:'ทอง',orange:'ส้ม',lake:'ฟ้าเข้ม',mint:'เขียวมิ้นต์',cyan:'ฟ้าอ่อน',green:'เขียว',blue:'น้ำเงิน',apple:'เขียว',rainbow:'รุ้ง',red:'แดง',lime:'เขียวอ่อน',teal:'เขียวอมฟ้า',brown:'น้ำตาล',yellow:'เหลือง',tiffany:'ฟ้าทิฟฟานี่',matcha:'เขียวมัทฉะ'};
 const none=x=>!x||x==='stock'||x==='none',cname=(k,v)=>k==='s'&&v==='plum'?'ม่วงด้าน':k==='p'&&v[0]==='f'&&CN[v.slice(1)]?CN[v.slice(1)]+' (พับได้)':CN[v]||v;
 let own=1,sending=false,doneId='';
