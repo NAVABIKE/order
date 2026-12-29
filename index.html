@@ -692,9 +692,11 @@ const ISAPP=navigator.standalone===true||matchMedia('(display-mode: standalone)'
 /* หน้าราคาปลีกไว้ให้ลูกค้าดู (27 ธ.ค. 2569): /retail = ราคาปลีกเสมอ แม้เปิดในแอปที่จำรหัสร้านไว้
    Android เปิดลิงก์ของเว็บนี้ในแอปที่ติดตั้งไว้ · ไอคอนเปิดด้วย ?src=icon (manifest) เครื่องที่เคยเปิดแบบนั้นแล้ว ลิงก์เปล่าจึงเป็นราคาปลีก
    แอปที่ติดตั้งก่อนหน้านี้และ manifest ยังไม่อัปเดต ไอคอนยังเปิดด้วย / → ยังเข้าราคาส่งเหมือนเดิม */
+/* ?b= รถแต่ง 1 คันจาก dahonthailand.com/custom-p10 (ร้านสแกน QR) → build.js · 29 ธ.ค. 2569 */
+const BLD=(()=>{const b=new URLSearchParams(location.search).get('b')||'';return /^[a-z]+(-[a-z]+){9}(-open)?$/.test(b)?b:null})();
 let RETV=(()=>{const q=new URLSearchParams(location.search);if(/^\/retail\/?$/.test(location.pathname)||q.has('retail'))return true;if(!ISAPP)return false;
  try{if(q.get('src')=='icon'){localStorage.setItem('nava_icon','1');return false}
-  if(q.has('app')||q.has('go')||/k=/.test(location.hash)||localStorage.getItem('nava_icon')!='1')return false;
+  if(q.has('app')||q.has('go')||q.has('b')||/k=/.test(location.hash)||localStorage.getItem('nava_icon')!='1')return false;
   const n=performance.getEntriesByType('navigation')[0];return !(n&&n.type=='reload')}catch(_){return false}})();
 if(RETV)history.replaceState(null,'','/?retail');
 const hasCode=()=>{try{return !!(appCode()||sessionStorage.getItem('nava_code'))}catch(_){return false}};
@@ -756,7 +758,7 @@ async function initMode(){if(RETV){modeUI();READY=true;logv('เปิดเว�
  if(!c){try{c=sessionStorage.getItem('nava_code')}catch(_){}}
  if(!c)c=appCode();
  if(c&&await unlock(c)){if(!/[?&]go=/.test(location.search))appURL();load();save();pullCart();if(window.preInit)preInit();if(window.debtInit)debtInit();if(window.ssInit)ssInit();if(window.ntInit)ntInit()}else{try{sessionStorage.removeItem('nava_code')}catch(_){}if(c&&DJ)appCode('')/* เน็ตหลุดโหลด dealer.json ไม่ได้ = ไม่ลบรหัสที่จำไว้ */}
- modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render();if(window.ntGo)ntGo(location.search)}
+ modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render();if(BLD){const e=document.createElement('script');e.src='build.js';document.head.appendChild(e)}if(window.ntGo)ntGo(location.search)}
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();modeUI();
 // ข้อมูลสดจาก Apps Script: ?a=boot = {stock,photos,prod} ครั้งเดียว (22 ธ.ค. 2569) · จำไว้ในเครื่อง (nava_boot) โชว์ก่อนระหว่างรอของใหม่ · boot ใช้ไม่ได้ → ดึงแยก 3 ครั้งแบบเดิม
 function applyBoot(b){if(!b)return;if(b.newp)applyNewp(b.newp);if(b.prod){PDX=b.prod;applyProd()}if(b.photos){PH=b.photos;applyPhotos()}if(b.stock&&b.stock.s)applyStock(b.stock);else render()}
