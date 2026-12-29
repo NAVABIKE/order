@@ -11,7 +11,7 @@ const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length
 const okHost = u => { try { const x = new URL(u); return x.protocol === 'https:' && !x.port && /^(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.apple\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)$/.test(x.hostname); } catch (_) { return false; } };
 
 // ---- ร้าน: คีย์ร้าน (ck) → {ชื่อร้าน, รหัส} จากชีตรหัสร้านค้า ----
-async function shops(env) {
+export async function shops(env) {
   const R = (await env.DB.prepare("SELECT cells FROM rows WHERE k='c:codes' AND r>1").all()).results, m = {};
   for (const x of R) { const c = JSON.parse(x.cells), code = norm(c[1]), s = String(c[0] ?? '').trim(); if (code && s) m[(await sha('navacart|' + code)).slice(0, 32)] = { s, code }; }
   return m;
@@ -131,9 +131,9 @@ export async function tickStaff(env, now = Date.now(), max = 20) {
   return send(env, Q, now, max, 'sdev');
 }
 // ---- หลังร้าน: ชื่อ + PIN ชุดเดิม เฉพาะผู้บริหาร / รหัสแอดมิน ----
-const used = async (env, k) => { const r = await env.PDB.prepare('SELECT n FROM lim WHERE k=? AND x>?').bind(k, Date.now()).first(); return r ? r.n : 0; };
-const hit = (env, k, sec) => { const now = Date.now(); return env.PDB.prepare('INSERT INTO lim(k,n,x) VALUES(?1,1,?2) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN x<?3 THEN 1 ELSE n+1 END, x=CASE WHEN x<?3 THEN ?2 ELSE x END').bind(k, now + sec * 1e3, now).run(); };
-async function auth(env, o, ip) {
+export const used = async (env, k) => { const r = await env.PDB.prepare('SELECT n FROM lim WHERE k=? AND x>?').bind(k, Date.now()).first(); return r ? r.n : 0; };
+export const hit = (env, k, sec) => { const now = Date.now(); return env.PDB.prepare('INSERT INTO lim(k,n,x) VALUES(?1,1,?2) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN x<?3 THEN 1 ELSE n+1 END, x=CASE WHEN x<?3 THEN ?2 ELSE x END').bind(k, now + sec * 1e3, now).run(); };
+export async function auth(env, o, ip) {
   if (await used(env, 'a' + ip) >= 10 || await used(env, 'a') >= 30) return null; let me = null;
   if (o.u && o.pin) { const c = (await crew(env))[String(o.u).trim()]; if (c && c.pin === String(o.pin).trim()) me = c; }
   else if (o.pw) { const h = await env.DB.prepare("SELECT v FROM props WHERE k='ADMIN_HASH'").first(); if (h && h.v === await sha('navaadmin|' + o.pw)) me = { u: '', role: 'admin' }; }

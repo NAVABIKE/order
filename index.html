@@ -250,6 +250,8 @@ main{max-width:none;margin:0;padding:14px 0}
 .dmod .x{float:right;border:0;background:#eef2f8;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
 @media(min-width:700px){.dmod{align-items:center}.dmod .bx{border-radius:18px}}
 @media(max-width:640px){.body>.more{grid-column:2;margin:2px 12px 0;justify-self:start}}
+#slbn{max-width:1200px;margin:10px auto;padding:0 16px}#slbn[hidden]{display:none}#slbn .in{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}#slbn b{display:block;font-size:17px;color:var(--navy)}#slbn span{font-size:15px;color:var(--muted)}#slbn .bt{display:flex;gap:8px;margin-top:10px}#slbn .bt .btn{min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+#slx{position:fixed;inset:0;background:var(--bg);z-index:60;display:grid;place-items:center;padding:24px;text-align:center}.slp{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;background:#f4f6fa;border-radius:10px;padding:12px;margin:14px 0 0}
 /* ลูกค้าปลีก: ที่อยู่ + จ่ายเงิน (25 ธ.ค. 2569) */
 .st.ct{color:var(--muted);font-weight:400;display:block;margin-left:0}
 #sheet [hidden]{display:none!important}@media(max-width:640px){#payw{padding:0;align-items:stretch}#payw .bx{max-width:none!important;border-radius:0;max-height:none;height:100dvh}}
@@ -270,6 +272,7 @@ main{max-width:none;margin:0;padding:14px 0}
     <div class="acct" id="acct"></div>
   </div>
 </header>
+<div id="slbn" hidden></div>
 <div id="msbn" hidden></div>
 <div id="ntbn" hidden></div>
 <div id="prebn"><div class="in" id="prebn_in"><div><b id="prebn_t">📅 เปิดจองรถ DAHON ล็อตใหม่</b><br><span id="prebn_s"></span></div><span class="go" id="prebn_go">จองเลย →</span></div></div>
@@ -294,6 +297,7 @@ main{max-width:none;margin:0;padding:14px 0}
   <div class="li" style="font-weight:600;border:0"><span><span id="sumlab">รวม</span> (<span class="pl">ราคาปลีก</span>)</span><span id="sum2"></span></div><div id="rcart"></div>
   <label class="fld"><span id="shoplab">ชื่อลูกค้า</span> *<input id="shop" autocomplete="organization"></label>
   <label class="fld"><span id="wholab">เบอร์โทร / LINE</span><input id="who" autocomplete="name"></label>
+  <label class="fld" id="slrw" hidden>รับสินค้า<select id="slR"><option value="pick">รับที่ร้าน</option><option value="ship">ให้ร้านจัดส่ง</option></select></label>
   <div id="raddr" hidden>
    <label class="fld">ที่อยู่ (บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ) *<textarea id="rAddr" rows="2" autocomplete="street-address"></textarea></label>
    <div class="r2"><label class="fld">จังหวัด *<select id="rProv" autocomplete="address-level1"></select></label><label class="fld">รหัสไปรษณีย์ *<input id="rZip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></label></div>
@@ -333,6 +337,8 @@ main{max-width:none;margin:0;padding:14px 0}
 <div class="viewer" id="viewer"><button class="vx" id="vx" aria-label="ปิด">✕ ปิด</button><div class="vtitle" id="vtitle"></div><div class="track" id="track"></div><button class="vnav vp" id="vp" aria-label="ก่อนหน้า">‹</button><button class="vnav vn" id="vn" aria-label="ถัดไป">›</button><div class="vcount" id="vcount"></div></div>
 <script>
 let DEALER=null,PRIV=null;
+/* ลิงก์ขายของร้าน ?shop=<slug> (29 ธ.ค. 2569): ลูกค้าของร้านเห็นราคาปลีก ออเดอร์ส่งเข้า LINE ของร้าน จ่ายกับร้าน · เซิร์ฟเวอร์ functions/api/shoplink.js */
+const SLG=(()=>{const q=(new URLSearchParams(location.search).get('shop')||'').toLowerCase();return /^[a-z0-9][a-z0-9-]{1,39}$/.test(q)?q:''})();let SL=null;
 let P=[],G={},SEL={},cart={},curCat='ทั้งหมด',curBrand='จักรยาน DAHON';
 function sname(n){return n.replace(/\b(RoyalBaby|FIKA|BICECO|DAHON|Dahon|G-PRO ONE|ONEGOO|Litepro|LP|Kenda)\b/g,'').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').trim()}
 const LAST={};
@@ -351,7 +357,7 @@ function gal(p){return [p.img,...(G[p.id]||[])].filter(Boolean)}
 function curIdx(p){const s=chipP(p)?selV(p):SEL[p.id];return (s!=null&&p.vimg[s]!=null&&(p.vimg[s]==0||G[p.id]))?p.vimg[s]:0}
 const $=id=>document.getElementById(id), fmt=n=>'฿'+n.toLocaleString('en-US');
 function save0(){try{localStorage.setItem('nava_cart',LASTJ||'{}')}catch(_){}}
-function K(n){return DEALER?n+'_d_'+DEALER.shop:n}
+function K(n){return DEALER?n+'_d_'+DEALER.shop:SLG?n+'_s_'+SLG:n}
 function adopt(){if(!DEALER)return;try{for(const n of ['nava_cart','nava_cart_ts','dahon_shop']){const g=localStorage.getItem(n+'_d');if(g!==null){if(localStorage.getItem(K(n))===null)localStorage.setItem(K(n),g);localStorage.removeItem(n+'_d')}}}catch(_){}}
 function migrate(){try{if(localStorage.getItem('nava_code')){const c=localStorage.getItem('nava_cart');if(c&&c!='{}'&&!localStorage.getItem('nava_cart_d')){localStorage.setItem('nava_cart_d',c);const t=localStorage.getItem('nava_cart_ts');if(t)localStorage.setItem('nava_cart_ts_d',t)}
  const sh=localStorage.getItem('dahon_shop');if(sh&&!localStorage.getItem('dahon_shop_d'))localStorage.setItem('dahon_shop_d',sh);
@@ -388,7 +394,7 @@ async function pullCart(){if(!DEALER||!DEALER.ck)return;try{const r=await fetch(
 const PROMOS=[{ids:[18],buy:6,free:1,cheap:true,unit:'ชิ้น',fl:'ของแถม',short:'ตะแกรงหลัง DAHON',brand:'อุปกรณ์ DAHON',q:'ตะแกรงหลังปรับได้',start:'2026-12-01T00:00:00+07:00',end:'2027-01-01T00:00:00+07:00',name:'ตะแกรงหลังปรับได้ DAHON',txt:'ซื้อ 6 แถม 1 · คละรุ่น/สีได้ · ชิ้นแถมคือชิ้นที่ราคาถูกที่สุด · 1–31 ธ.ค. 2569'},
  {ids:[172,173,174,175,176,177,178,179,180,181,182,183,184],buy:10,free:1,cheap:true,dealer:true,unit:'คัน',fl:'คันแถม',short:'RoyalBaby',brand:'RoyalBaby',start:'2026-12-09T00:00:00+07:00',end:'2099-01-01T00:00:00+07:00',name:'จักรยาน RoyalBaby (ELF / Astro / EZ Freestyle / EZ Space Shark)',txt:'ซื้อ 10 แถม 1 · คละรุ่นได้ · คันแถมคือคันที่ราคาถูกที่สุด'},
  {ids:[129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145],buy:12,free:1,cheap:true,dealer:true,unit:'เส้น',fl:'เส้นแถม',short:'12.12 KENDA',brand:'KENDA',start:'2026-12-12T00:00:00+07:00',end:'2026-12-13T00:00:00+07:00',name:'🔥 12.12 ยางใน KENDA ซื้อ 12 แถม 1',txt:'12.12 วันนี้วันเดียว (ถึง 23:59 น.) · ยางใน KENDA ซื้อ 12 แถม 1 คละไซส์ได้ · ใส่ 13 เส้น จ่าย 12 (เส้นที่ถูกที่สุดฟรี) · สั่งเท่าไหร่ก็ได้'}];
-function promoOn(o){const t=Date.now();return (!o.dealer||!!DEALER)&&t>=Date.parse(o.start)&&t<Date.parse(o.end)}
+function promoOn(o){if(SLG)return false;const t=Date.now();return (!o.dealer||!!DEALER)&&t>=Date.parse(o.start)&&t<Date.parse(o.end)}
 function promoFree(o,L){const u=[];for(const x of L)if(o.ids.includes(x.p.id)&&x.pr)for(let j=0;j<x.n;j++)u.push({pr:x.pr,nm:sname(x.p.name)+(x.lab=='มาตรฐาน'?'':' ('+x.lab+')')});u.sort((a,b)=>a.pr-b.pr);const f=Math.floor(u.length/(o.buy+o.free))*o.free;return u.slice(0,f)}
 // โปร 12.12 (12 ธ.ค. 2569): ร้านค้าสั่งจักรยาน DAHON ครบ 2 คัน (ยกเว้น Ageless, SUV) ลด 1,200 บาท · ร้านละ 1 สิทธิ์ (เช็กจากออเดอร์ของร้านวันนี้ที่ยังไม่ยกเลิก)
 const D1212={start:'2026-12-12T00:00:00+07:00',end:'2026-12-13T00:00:00+07:00',min:2,off:1200,tag:'ส่วนลดโปร 12.12 DAHON'};
@@ -577,6 +583,7 @@ let RFILL=0;
 function retUI(){const r=!DEALER;$('raddr').hidden=$('rtot').hidden=!r;$('notelab').textContent=r?'หมายเหตุ (ถ้ามี)':'หมายเหตุ (เช่น ที่อยู่จัดส่ง วันที่ต้องการ)';if(!r){$('alt').style.display='';$('who').inputMode='text';$('snote').textContent='กดปุ่มนี้ ออเดอร์จะถึงนาวาไบค์ทันที พร้อมเลขออเดอร์ไว้อ้างอิง ไม่ต้องส่ง LINE ซ้ำ';return}
  $('shoplab').textContent='ชื่อ-นามสกุลผู้รับ';$('wholab').textContent='เบอร์โทรศัพท์ *';$('who').inputMode='tel';$('alt').style.display=$('alt').open?'':'none';
  if(!RFILL){RFILL=1;$('rProv').innerHTML='<option value="">เลือกจังหวัด</option>'+PROV.map(x=>`<option>${x}</option>`).join('');const a=RF.get();$('rAddr').value=a.addr||'';$('rProv').value=a.prov||'';$('rZip').value=a.zip||'';$('rShip').value=a.ship=='post'?'post':'lalamove';if(!$('shop').value&&a.name)$('shop').value=a.name;if(!$('who').value&&a.tel)$('who').value=a.tel}
+ if(SLG)return slUI();
  const {L,s}=totals(),fee=rFee(L),ok=rPayable(L);$('rLal').hidden=!($('rProv').value=='กรุงเทพมหานคร'&&fee==300);
  $('rtot').innerHTML=!L.length?'':ok?`<div><span>ค่าสินค้า</span><span>${fmt(s)}</span></div><div><span>ค่าจัดส่ง</span><span>${fmt(fee)}</span></div><div class="tt"><span>รวมทั้งสิ้น</span><span>${fmt(s+fee)}</span></div>`:'<p class="note" style="margin:0">มีสินค้าที่ต้องสอบถามราคา ส่งออเดอร์มาก่อน ทีมงานจะแจ้งยอดและช่องทางชำระเงินให้</p>';
  if(!SENDING)$('send').textContent=ok?`ยืนยันและจ่ายเงิน ${fmt(s+fee)}`:'ส่งออเดอร์ถึงนาวาไบค์';
@@ -584,7 +591,7 @@ function retUI(){const r=!DEALER;$('raddr').hidden=$('rtot').hidden=!r;$('notela
 function rSm(L){return $('rProv').value=='กรุงเทพมหานคร'&&rFee(L)==300&&$('rShip').value=='lalamove'?'Lalamove (กทม.)':'ขนส่งเอกชน'}
 function rAddrTxt(){return `${$('shop').value.trim()} ${$('who').value.trim()}\n${$('rAddr').value.trim()} จ.${$('rProv').value} ${$('rZip').value.trim()}`}
 function rText(){const {L,s}=totals(),ok=rPayable(L);return orderText()+(ok?`\nค่าจัดส่ง ${rSm(L)} ${fmt(rFee(L))}\nรวมทั้งสิ้น ${fmt(s+rFee(L))}`:'')+`\n\nส่งถึง: ${rAddrTxt()}`}
-function rValid(){const T=[['shop','กรุณาใส่ชื่อผู้รับ',v=>v],['who','เบอร์โทรศัพท์ 9–10 หลัก',v=>/^0\d{8,9}$/.test(v.replace(/[\s-]/g,''))],['rAddr','กรุณาใส่ที่อยู่จัดส่ง',v=>v.length>=8],['rProv','เลือกจังหวัด',v=>v],['rZip','รหัสไปรษณีย์ 5 หลัก',v=>/^\d{5}$/.test(v)]];let bad=null;
+function rValid(){const T=[['shop','กรุณาใส่ชื่อผู้รับ',v=>v],['who','เบอร์โทรศัพท์ 9–10 หลัก',v=>/^0\d{8,9}$/.test(v.replace(/[\s-]/g,''))],['rAddr','กรุณาใส่ที่อยู่จัดส่ง',v=>v.length>=8],['rProv','เลือกจังหวัด',v=>v],['rZip','รหัสไปรษณีย์ 5 หลัก',v=>/^\d{5}$/.test(v)]].filter(x=>!SLG||$('slR').value=='ship'||/^(shop|who)$/.test(x[0]));let bad=null;
  for(const [id,m,f] of T){const e=$(id),ok=!!f(e.value.trim());e.closest('.fld').classList.toggle('bad',!ok);if(!ok&&!bad)bad=[e,m]}
  if(bad){smsg(bad[1]);bad[0].scrollIntoView({block:'center'});bad[0].focus({preventScroll:true});return false}return true}
 ['rAddr','rProv','rZip','rShip','shop','who'].forEach(id=>$(id).addEventListener(id=='rProv'||id=='rShip'?'change':'input',()=>{if(DEALER)return;$(id).closest('.fld').classList.remove('bad');RF.set({name:$('shop').value,tel:$('who').value,addr:$('rAddr').value,prov:$('rProv').value,zip:$('rZip').value,ship:$('rShip').value});retUI();upd()}));
@@ -609,6 +616,36 @@ function payBox(el,id,tot,txt){const msg=lineText(id,tot,txt);
 function payOpen(id,tot,txt,fresh){$('paywx').innerHTML=`<h2 class="mh">ชำระเงิน<button class="mx" type="button" aria-label="ปิด">✕ ปิด</button></h2>${fresh?'<div class="note" style="margin:0;font-size:16px">ได้รับออเดอร์แล้ว</div>':'<div class="note" style="margin:0">ถ้าโอนแล้ว ไม่ต้องโอนซ้ำ</div>'}<div class="poid">${id}</div><div>ยอดรวมค่าจัดส่ง <b>${fmt(tot)}</b></div><div id="payb"></div><div class="note">ได้รับยอดแล้ว เราเช็กของ แพ็ก และแจ้งเลขพัสดุหรือเวลานัดส่งให้ทราบ กลับมาดู QR ได้ที่ "ออเดอร์ของฉัน"</div>`;$('payw').classList.add('on');$('paywx').scrollTop=0;payBox($('payb'),id,tot,txt)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-payo]');if(!b)return;const id=b.dataset.payo,tot=+b.dataset.t,o=MYL.find(x=>x.id==id)||myHist().find(x=>x.id==id)||{};let h=myHist().find(x=>x.id==id);if(!h||!h.txt){try{h=JSON.parse(localStorage.getItem('navashop_orders')||'[]').find(x=>x.id==id)}catch(_){}}
  payOpen(id,tot,h&&h.txt&&h.tot==tot?h.txt:[o.items,(o.note||'').replace(/^🏬.*\n?/gm,'')].filter(Boolean).join('\n\n'))});
+// ---------- ลิงก์ขายของร้าน (29 ธ.ค. 2569) ----------
+const slE=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const slApi=o=>fetch('/api/shoplink',{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+async function slInit(){let r=null;try{r=await slApi({a:'shop',slug:SLG})}catch(_){}
+ if(r&&r.ok){SL=r;const e=$('slbn');e.hidden=false;e.innerHTML=`<div class="in"><b>สั่งซื้อกับร้าน ${slE(r.name)}</b><span>เลือกสินค้า ใส่ตะกร้า แล้วส่งออเดอร์เข้า LINE ของร้าน ชำระเงินกับร้านโดยตรง</span></div>`;document.title='สั่งสินค้า · '+r.name;const o=$('slx');if(o)o.remove();if($('sheet').classList.contains('on'))sheet();return}
+ let o=$('slx');if(!o){o=document.createElement('div');o.id='slx';document.body.appendChild(o)}const none=r&&r.err=='none';
+ o.innerHTML=`<div><h2>${none?'ลิงก์นี้ยังไม่เปิดใช้':'เปิดหน้าร้านไม่สำเร็จ'}</h2><p>${none?'กรุณาขอลิงก์ใหม่จากร้านที่ส่งให้คุณ':'เช็กอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง'}</p>${none?'':'<button class="btn g" type="button">ลองใหม่</button>'}</div>`;const b=o.querySelector('button');if(b)b.onclick=()=>{b.textContent='กำลังโหลด…';slInit()}}
+function slUI(){const {L,s}=totals(),ship=$('slR').value=='ship',nm=SL?slE(SL.name):'',ask=L.some(x=>!x.pr);$('slrw').hidden=false;$('raddr').hidden=!ship;$('rLal').hidden=true;$('alt').style.display='none';$('shoplab').textContent='ชื่อ-นามสกุล';
+ $('rtot').innerHTML=!L.length?'':`<div class="tt"><span>ค่าสินค้า</span><span>${fmt(s)}</span></div><p class="note" style="margin:0">${ask?'มีสินค้าที่ต้องสอบถามราคา ร้านจะแจ้งยอดให้ · ':''}${ship?'ค่าจัดส่งร้านจะแจ้งใน LINE · ':''}ชำระเงินกับร้าน ${nm} โดยตรง</p>`;
+ if(!SENDING)$('send').textContent='ยืนยันออเดอร์';$('snote').textContent=`ออเดอร์นี้ส่งถึงร้าน ${SL?SL.name:''} และบันทึกในระบบของนาวาไบค์ ผู้นำเข้าสินค้า`}
+$('slR').addEventListener('change',()=>retUI());
+let SLOP=null;
+const slTxt=(id,I,s,c)=>`สั่งซื้อกับร้าน ${SL.name}${id?'\nเลขออเดอร์ '+id:''}\n\n`+I.map((x,i)=>`${i+1}. ${x.n}${x.l?` (${x.l})`:''} x${x.q} = ${x.p?fmt(x.p*x.q):'สอบถามราคา'}`).join('\n')+`\n\nรวม ${fmt(s)}${I.some(x=>!x.p)?' + รายการสอบถามราคา':''}\n${c.rcv=='ship'?'ให้ร้านจัดส่ง (ค่าส่งร้านแจ้ง)\n':'รับที่ร้าน\n'}\nชื่อ: ${c.name}\nโทร: ${c.tel}${c.addr?'\nที่อยู่: '+c.addr:''}${c.note?'\nหมายเหตุ: '+c.note:''}`;
+const slLine=t=>`https://line.me/R/oaMessage/${encodeURIComponent(SL.oa)}/?${encodeURIComponent(t)}`;
+async function slSend(){if(!SL){smsg('กำลังโหลดข้อมูลร้าน ลองกดอีกครั้ง');slInit();return}
+ const {L,s}=totals(),ship=$('slR').value=='ship',c={name:$('shop').value.trim(),tel:$('who').value.trim(),rcv:ship?'ship':'pick',addr:ship?`${$('rAddr').value.trim()} จ.${$('rProv').value} ${$('rZip').value.trim()}`:'',note:$('note').value.trim()},items=L.map(x=>[x.k,x.n]);
+ const sig=JSON.stringify([c,items,s]);if(!SLOP||SLOP.sig!=sig)SLOP={sig,op:Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('')};
+ SENDING=true;const b=$('send');b.disabled=true;b.textContent='กำลังบันทึกออเดอร์…';$('msg').textContent='';let r=null;try{r=await slApi({a:'order',slug:SLG,op:SLOP.op,...c,items,sum:s})}catch(_){}
+ SENDING=false;b.disabled=false;retUI();
+ if(!r||!r.ok){const e=r&&r.err;if(e=='price'||e=='items')smsg('ราคาหรือรายการสินค้าเพิ่งอัปเดต กรุณารีเฟรชหน้าแล้วตรวจยอดอีกครั้ง');else if(e=='none')slInit();else if(e=='data')smsg('ข้อมูลไม่ครบ ตรวจชื่อ เบอร์โทร และที่อยู่อีกครั้ง');
+  else smsg(`บันทึกออเดอร์ไม่สำเร็จ ลองกดอีกครั้ง หรือ <a href="${slE(slLine(slTxt('',L.map(x=>({n:x.p.name,l:x.lab=='มาตรฐาน'?'':x.lab,q:x.n,p:x.pr})),s,c)))}" target="_blank" rel="noopener">ส่งรายการเข้า LINE ร้านโดยตรง</a>`);return}
+ SLOP=null;cart={};$('note').value='';save();render();$('sheet').classList.remove('on');slDone(r,slTxt(r.id,r.items,r.sum,c))}
+function slDone(r,t){$('paywx').innerHTML=`<h2 class="mh">อีกขั้นตอนเดียว<button class="mx" type="button" aria-label="ปิด">✕ ปิด</button></h2><div class="note" style="margin:0;font-size:16px">กดปุ่มด้านล่างเพื่อส่งออเดอร์ให้ร้าน ${slE(r.name)}</div><div class="poid">${r.id}</div><div>ค่าสินค้า <b>${fmt(r.sum)}</b></div>
+ <div class="pay">${DESK?`<button type="button" class="btn g slc" style="width:100%;margin-top:14px">คัดลอกออเดอร์</button><p class="note">เปิด LINE แล้วส่งข้อความนี้ให้ร้านที่ <b>${slE(SL.oa)}</b></p>`:`<a class="lineb" href="${slE(slLine(t))}" target="_blank" rel="noopener">ส่งออเดอร์เข้า LINE ร้าน</a><p class="note">LINE จะเปิดแชทของร้านพร้อมข้อความออเดอร์ <b>กดส่งในแชทด้วยนะครับ</b> ร้านจึงจะได้รับออเดอร์</p><p class="note">เปิด LINE ไม่ได้ <button type="button" class="lk slc">คัดลอกข้อความ</button> แล้วส่งที่ ${slE(SL.oa)}</p>`}</div><pre class="slp">${slE(t)}</pre>`;
+ $('payw').classList.add('on');$('paywx').scrollTop=0;$('paywx').querySelector('.slc').onclick=async e=>{const b=e.currentTarget;b.textContent=await copyTxt(t)?'คัดลอกแล้ว':'คัดลอกไม่ได้ กดค้างที่ข้อความด้านล่างแทน'}}
+// ร้านที่เข้าระบบแล้ว: แถบคัดลอกลิงก์ของร้านตัวเอง (โชว์เมื่อผู้บริหารเปิดให้)
+let SLM='';
+async function slMine(){if(SLG)return;const e=$('slbn');if(!DEALER||DEALER.demo){SLM='';e.hidden=true;return}const ck=DEALER.ck;if(SLM==ck)return;SLM=ck;e.hidden=true;
+ try{const r=await slApi({a:'mine',k:ck});if(!DEALER||DEALER.ck!=ck||!r.ok||!r.url)return;e.hidden=false;e.innerHTML=`<div class="in"><b>ลิงก์สำหรับส่งลูกค้าของร้าน</b><span>ลูกค้าเห็นเฉพาะราคาปลีก ออเดอร์ส่งเข้า LINE ของร้าน และบันทึกในระบบนาวาไบค์</span><div class="bt"><button class="btn g" type="button">คัดลอกลิงก์</button><a class="btn o" href="${slE(r.url)}" target="_blank" rel="noopener">ดูตัวอย่าง</a></div></div>`;
+  e.querySelector('button').onclick=async x=>{const b=x.currentTarget;b.textContent=await copyTxt(r.url)?'คัดลอกแล้ว':'คัดลอกไม่ได้';setTimeout(()=>b.textContent='คัดลอกลิงก์',2500)}}catch(_){SLM=''}}
 function smsg(t){$('msg').style.color='#e2231a';$('msg').innerHTML=t}
 $('send').onclick=async()=>{if(SENDING)return;const L=lines();if(!L.length){smsg('ยังไม่ได้เลือกสินค้า');return}
  if(d12On()&&!d12Used()&&d12Qty(L)>=D1212.min){await d12Check();if(d12Used()){sheet();smsg(`ร้านใช้สิทธิ์โปร 12.12 DAHON ลด 1,200 บาทไปแล้วในออเดอร์ ${D1212U} (ร้านละ 1 สิทธิ์) · ยอดในหน้านี้อัปเดตแล้ว กดส่งอีกครั้งถ้าต้องการสั่งต่อ`);return}}
@@ -616,6 +653,7 @@ $('send').onclick=async()=>{if(SENDING)return;const L=lines();if(!L.length){smsg
  if(DEALER&&!shop){smsg('กรุณาใส่ชื่อร้านก่อนส่งออเดอร์');$('shop').focus();return}
  if(!DEALER&&!rValid())return;
  if(!DEALER){const s0=JSON.stringify([cart,totals().s]);const b0=$('send');b0.disabled=true;b0.textContent='กำลังเช็กราคาและสต๊อก…';await Promise.race([BOOTQ.catch(()=>{}),new Promise(r=>setTimeout(r,8000))]);b0.disabled=false;if(JSON.stringify([cart,totals().s])!==s0){sheet();smsg('ราคาหรือสต๊อกเพิ่งอัปเดต ตรวจยอดใหม่แล้วกดยืนยันอีกครั้ง');return}if(SENDING)return}
+ if(SLG)return slSend();
  SENDING=true;const b=$('send');b.disabled=true;b.textContent='กำลังส่งออเดอร์…';$('msg').textContent='';
  const {c,s}=totals(),text=orderText(),RL=DEALER?null:lines(),RP=!!RL&&rPayable(RL),RS=RP?rFee(RL):0,TT=RS==50?s+50:s,RI=RS==50?`\nค่าจัดส่ง ${rSm(RL)} ฿50\nรวมทั้งสิ้น ${fmt(TT)}`:'',full=RL?rText():text,NT=$('note').value.trim(),rnote=RL?(RP?`📦 ${rSm(RL)} · ค่าส่ง ${RS}\n`:'📦 ')+rAddrTxt()+(NT?'\nหมายเหตุ: '+NT:'')+(cityNote(RL)?'\n'+cityNote(RL):'')+(RP?'\n💳 รอชำระเงิน (โอน/QR)':'\nรอแจ้งราคา'):NT;
  try{const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'order',replaces:EDIT||undefined,type:DEALER?'ร้านค้า':RS==300?'ปลีกออนไลน์':'ลูกค้าปลีก',ship:RS==300?300:undefined,code:DEALER?DEALER.shop:'',shop,who:w,n:c,t:TT,items:text.split('\n').slice(DEALER?5:4).join('\n')+RI,note:rnote,text:full,data:JSON.stringify(cart),v:DEV,k:myKey()})}).then(x=>x.json());
@@ -651,7 +689,7 @@ function applyPhotos(){if(!P.length)return 0;let ch=0;const B={};G=Object.assign
  return ch}
 // สต๊อกหน้าร้าน City Bike (Express CITY18 คลัง 01) อยู่ใน stock.c · บวกให้เฉพาะลูกค้าปลีก ร้านค้าเห็นและสั่งได้แค่ของนาวาไบค์ (ผู้ใช้สั่ง 25 ธ.ค. 2569)
 let CITY={};const CBR=['จักรยาน DAHON','BICECO'];   // แบรนด์ที่ขายปลีกจากหน้าร้าน City Bike ได้
-function cityMode(){for(const p of P){if(!p._s)p._s=p.v.map(v=>v[1]);if(!CBR.includes(p.brand))continue;p.v.forEach((v,i)=>{v[1]=Math.max(0,p._s[i]||0)+(DEALER?0:CITY[p.id+':'+i]||0)})}}
+function cityMode(){for(const p of P){if(!p._s)p._s=p.v.map(v=>v[1]);if(!CBR.includes(p.brand))continue;p.v.forEach((v,i)=>{v[1]=Math.max(0,p._s[i]||0)+(DEALER||SLG?0:CITY[p.id+':'+i]||0)})}}
 const cityN=(p,i,n)=>DEALER||!CBR.includes(p.brand)||!p._s?0:Math.max(0,n-Math.max(0,p._s[i]||0));   // จำนวนที่ต้องหยิบจากหน้าร้าน
 function cityNote(L){const A=L.map(x=>{const n=cityN(x.p,+x.k.split(':')[1],x.n);return n?`${sname(x.p.name)}${x.lab=='มาตรฐาน'?'':` (${x.lab})`} x${n}`:''}).filter(Boolean);return A.length?`🏬 หยิบจากหน้าร้าน City Bike: ${A.join(', ')}`:''}
 function applyStock(o){if(!o||!o.s)return;const B={};for(const p of P){B[p.id]=p;if(!p._s)p._s=p.v.map(v=>v[1])}for(const k in o.s){const [id,i]=k.split(':').map(Number),p=B[id];if(p&&p.v&&p.v[i])p.v[i][1]=p._s[i]=o.s[k]}CITY=o.c||{};cityMode();if(o.d&&o.d.nava)$('asof').textContent=o.d.nava;render()}
@@ -695,11 +733,11 @@ const ISAPP=navigator.standalone===true||matchMedia('(display-mode: standalone)'
 /* ?b= รถแต่ง 1 คันจาก dahonthailand.com/custom-p10 (ร้านสแกน QR) → build.js · 29 ธ.ค. 2569 */
 const bldJS=f=>{if(window.openBuild)return f();const e=document.createElement('script');e.src='build.js';e.onload=f;e.onerror=()=>{e.remove();toast('เปิดหน้านี้ไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองใหม่')};document.head.appendChild(e)};
 const BLD=(()=>{const b=new URLSearchParams(location.search).get('b')||'';return /^[a-z]+(-[a-z]+){9}(-open)?$/.test(b)?b:null})();
-let RETV=(()=>{const q=new URLSearchParams(location.search);if(/^\/retail\/?$/.test(location.pathname)||q.has('retail'))return true;if(!ISAPP)return false;
+let RETV=(()=>{const q=new URLSearchParams(location.search);if(/^\/retail\/?$/.test(location.pathname)||q.has('retail')||SLG)return true;if(!ISAPP)return false;
  try{if(q.get('src')=='icon'){localStorage.setItem('nava_icon','1');return false}
   if(q.has('app')||q.has('go')||q.has('b')||/k=/.test(location.hash)||localStorage.getItem('nava_icon')!='1')return false;
   const n=performance.getEntriesByType('navigation')[0];return !(n&&n.type=='reload')}catch(_){return false}})();
-if(RETV)history.replaceState(null,'','/?retail');
+if(RETV)history.replaceState(null,'',SLG?'/?shop='+SLG:'/?retail');
 const hasCode=()=>{try{return !!(appCode()||sessionStorage.getItem('nava_code'))}catch(_){return false}};
 const appURL=()=>{if(ISAPP)history.replaceState(null,'','/?app=1')};
 function appCode(v){if(!ISAPP)return null;try{if(v===undefined)return localStorage.getItem('nava_app_code');v?localStorage.setItem('nava_app_code',v):localStorage.removeItem('nava_app_code')}catch(_){}return null}
@@ -730,12 +768,12 @@ async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true
 function modeUI(){cityMode();if(DESK){$('line').textContent='📋 คัดลอกออเดอร์ไปส่งทาง LINE';$('copy').style.display='none'}const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DESK?'<b>💻 คุณกำลังสั่งจากคอมพิวเตอร์</b><br>ระบบส่งออเดอร์เข้า LINE ให้อัตโนมัติไม่ได้ ต้องส่งเองตามนี้:<br>1. กดปุ่ม "คัดลอกออเดอร์ไปส่งทาง LINE" ด้านบน<br>2. เปิดโปรแกรม LINE บนคอม (หรือในมือถือ) เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b> (ถ้ายังไม่ได้แอด ให้ค้นหาไอดี @navabike แล้วแอดก่อน)')+'<br>3. กด Ctrl+V (Mac: ⌘+V) เพื่อวางข้อความ แล้วกดส่ง':DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
  document.querySelectorAll('.pl').forEach(e=>e.textContent=DEALER?'ราคาส่ง':'ราคาปลีก');
  $('shoplab').textContent=DEALER?'ชื่อร้าน':'ชื่อลูกค้า';$('wholab').textContent=DEALER?'ชื่อผู้สั่ง / เบอร์โทร':'เบอร์โทร / LINE ID *';
- acctUI();setTimeout(promoPop,800);d12Check()}
+ acctUI();setTimeout(promoPop,800);d12Check();slMine()}
 let PPOP=false;
 function promoPop(){if(!DEALER||PPOP)return;const d12=d12On();const A=(d12?[{name:'🔥 12.12 จักรยาน DAHON 2 คัน ลด 1,200 บาท',txt:'วันนี้วันเดียว (ถึง 23:59 น.) · สั่งครบ 2 คัน รุ่นไหนก็ได้ ยกเว้น Ageless และ SUV · ร้านละ 1 สิทธิ์ · หักส่วนลดให้อัตโนมัติ',brand:'จักรยาน DAHON'}]:[]).concat(PROMOS.filter(promoOn));if(!A.length)return;const k=K(d12?'nava_promo_seen1212':'nava_promo_seen');let last=0;try{last=+localStorage.getItem(k)||0}catch(_){}const ym=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};if(d12?Date.now()-last<864e5:last&&ym(last)===ym(Date.now()))return;PPOP=true;try{localStorage.setItem(k,Date.now())}catch(_){}
  $('mox').innerHTML=`<h2>${d12?'🔥 โปร 12.12 วันนี้วันเดียว!':'🎁 โปรโมชั่นเดือนนี้'}</h2><div class="note" style="margin:0">สำหรับร้าน ${DEALER.shop}</div>`+A.map((o,i)=>`<div class="it"><div style="font-weight:700;color:#b45309">${o.name}</div><div style="font-size:14px;margin-top:2px">${o.txt}</div><button class="btn o" data-pgo="${i}" style="margin-top:8px;width:100%;padding:8px">ดูสินค้าในโปรนี้</button></div>`).join('')+'<button class="btn xb w" id="moc" style="margin-top:14px">✕ ปิด</button>';$('mo').classList.add('on');
  $('mox').querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{const o=A[+b.dataset.pgo];$('mo').classList.remove('on');curBrand=o.brand;curCat='ทั้งหมด';$('q').value=o.q||'';render();window.scrollTo(0,0)});logv('เห็นป๊อปอัปโปร','')}
-function acctUI(){const my=(DEALER||myHist().length)?'<button class="rbtn" id="myo">ออเดอร์ของฉัน</button>':'';$('acct').innerHTML=DEALER?`<span class="who">ร้าน ${DEALER.shop}</span>${window.PRE?'<button class="rbtn pbtn" id="preo">จองรถล็อตใหม่</button>':''}${noWS({brand:'G-PRO ONE'})?'':'<button class="rbtn" id="scb">สแกน QR ลูกค้า</button>'}<button class="rbtn" id="sso">ร้านของฉัน</button>${my}<button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">${RETV&&hasCode()?'กลับเข้าระบบร้าน':'ร้านค้า ใส่รหัสดูราคาส่ง'}</button>${my}`}
+function acctUI(){if(SLG){$('acct').innerHTML='';return}const my=(DEALER||myHist().length)?'<button class="rbtn" id="myo">ออเดอร์ของฉัน</button>':'';$('acct').innerHTML=DEALER?`<span class="who">ร้าน ${DEALER.shop}</span>${window.PRE?'<button class="rbtn pbtn" id="preo">จองรถล็อตใหม่</button>':''}${noWS({brand:'G-PRO ONE'})?'':'<button class="rbtn" id="scb">สแกน QR ลูกค้า</button>'}<button class="rbtn" id="sso">ร้านของฉัน</button>${my}<button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">${RETV&&hasCode()?'กลับเข้าระบบร้าน':'ร้านค้า ใส่รหัสดูราคาส่ง'}</button>${my}`}
 // แถบเมนูล่าง (มือถือ/แท็บเล็ต): กดแล้วไปเรียกปุ่มเดิมในส่วนหัว จึงทำงานเหมือนเดิมทุกอย่าง
 function dockUI(){const T=[['','🛍️','สินค้า'],['scb','📷','สแกน'],['myo','📋','ออเดอร์ของฉัน'],['dbo','🧾','บิลรอชำระ'],['sso','📊','ร้านของฉัน'],['lin','🔑',RETV&&hasCode()?'เข้าระบบร้าน':'ใส่รหัสร้าน']].filter(x=>!x[0]||$(x[0]));const h=T.length<3?'':T.map(x=>`<button data-dk="${x[0]}" class="${x[0]?'':'on'}"><span class="te">${x[1]}</span><span>${x[2]}</span></button>`).join('');if($('dock').innerHTML!=h)$('dock').innerHTML=h;document.body.classList.toggle('hd',!!h)}
 new MutationObserver(dockUI).observe($('acct'),{childList:true});
@@ -754,7 +792,8 @@ async function doLogin(){$('lmsg').style.color='#5a6270';$('lmsg').textContent='
  else{$('lmsg').style.color='#e2231a';$('lmsg').textContent='รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง หรือติดต่อนาวาไบค์'}}
 document.addEventListener('click',e=>{if(e.target.id=='scb')bldJS(()=>scanBuild())});
 $('lgo').onclick=doLogin;$('code').addEventListener('keydown',e=>{if(e.key=='Enter')doLogin()});
-async function initMode(){if(RETV){modeUI();READY=true;logv('เปิดเว็บ',location.hostname+'/retail');render();return}
+async function initMode(){if(SLG){modeUI();READY=true;logv('เปิดเว็บ',location.hostname+'/?shop='+SLG);render();slInit();return}
+ if(RETV){modeUI();READY=true;logv('เปิดเว็บ',location.hostname+'/retail');render();return}
  let c=null;const m=location.hash.match(/k=([A-Za-z0-9-]+)/);
  if(m){c=m[1];history.replaceState(null,'',location.pathname+location.search)}
  if(!c){try{c=sessionStorage.getItem('nava_code')}catch(_){}}
