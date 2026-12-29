@@ -505,7 +505,7 @@ function bellInit(){clearInterval(BTIMER);BELL={ev:{},todo:{}};if(!$('bell'))ret
  $('bell').onclick=e=>{e.stopPropagation();const p=$('bellp');if(!p.hidden){bellClose();return}p.hidden=false;const hd=document.querySelector('header');if(hd)p.style.top=(hd.getBoundingClientRect().bottom+6)+'px';bellRender(true);bellLoad()};
  if(!BELL_DOC){BELL_DOC=1;document.addEventListener('click',e=>{const p=$('bellp');if(p&&!p.hidden&&!p.contains(e.target))bellClose()})}
  bellLoad();BTIMER=setInterval(()=>{if(ME&&!document.hidden)bellLoad()},60000)}
-function bellClose(){const p=$('bellp');if(!p||p.hidden)return;p.hidden=true;bellMark();bellBadge()}
+function bellClose(){if(window.ntFold)ntFold();const p=$('bellp');if(!p||p.hidden)return;p.hidden=true;bellMark();bellBadge()}
 async function bellLoad(){const S=bellSrc();if(!S.length||!ME)return;const wk=Date.now()-7*864e5,J=[],pick=ME.role=='pick';
  if(S.includes('orders'))J.push(get('orders',{days:60},2e4).then(r=>{if(!r||!r.ok)return;const L=r.orders||[];
   BELL.todo.orders=pick?L.filter(o=>o.st=='เปิดบิลแล้ว').length:L.filter(o=>o.st=='ใหม่').length;
@@ -2147,14 +2147,17 @@ const post=o=>fetch(PAPI,{method:'POST',body:JSON.stringify(Object.assign({dev:d
 const key=()=>Uint8Array.from(atob(PUBK.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const subNow=async mk=>{const r=await navigator.serviceWorker.ready;return await r.pushManager.getSubscription()||(mk?await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key()}):null)};
 const no=()=>ME.role=='tech'&&!ME.hq;   // ช่างที่ไม่มีสิทธิ์ขอจัดของ ไม่มีเรื่องให้แจ้ง
-let ON=false,T=[],BUSY=false;const offK=()=>'nava_snt_'+(SU?SU.u:'');
+let ON=false,T=[],BUSY=false,OPEN=false;const offK=()=>'nava_snt_'+(SU?SU.u:'');
 const call=async o=>{const me=SU,r=await post(Object.assign({a:'aseen',u:me.u,pin:me.pin},o));if(SU!==me)throw new Error('old');if(!r.ok)throw new Error('no');ON=r.on;T=r.T;return r};
 const redraw=()=>{const e=document.querySelector('.ntr');if(e)e.outerHTML=ntRow()};
 if('serviceWorker' in navigator&&!/^(localhost|127\.)/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 window.ntRow=()=>{if(!SU||!ME||no())return'';
  if(!can())return /iPhone|iPad/.test(navigator.userAgent)&&!app?'<div class="ntr">🔔 อยากให้เด้งแจ้งเตือนบน iPhone: เปิดหน้านี้ใน Safari → กดปุ่มแชร์ → เพิ่มไปยังหน้าจอโฮม แล้วเปิดจากไอคอน</div>':'';
  if(Notification.permission=='denied')return '<div class="ntr">🔔 แจ้งเตือนเครื่องนี้ถูกปิดไว้ เปิดได้ที่ ตั้งค่าเครื่อง → การแจ้งเตือน → NAVA HQ</div>';
- return `<div class="ntr"><div class="l"><span>🔔 แจ้งเตือนเครื่องนี้: <b>${ON?'เปิดอยู่':'ปิดอยู่'}</b></span><button class="btn${ON?' o':''}" data-nt="${ON?'off':'on'}">${ON?'ปิดการแจ้งเตือน':'เปิด'}</button></div>${ON?T.map(([k,n,v])=>`<label><input type="checkbox" data-ntk="${k}" ${v?'checked':''}>${n}</label>`).join(''):''}</div>`};
+ // เปิดอยู่ = พับไว้บรรทัดเดียว กดตั้งค่าค่อยเห็นรายการเรื่อง (30 ธ.ค. 2569 ผู้ใช้สั่ง) · ปิดกระดิ่งแล้วพับกลับเอง
+ if(!ON)return '<div class="ntr"><div class="l"><span>🔔 แจ้งเตือนเครื่องนี้: <b>ปิดอยู่</b></span><button class="btn" data-nt="on">เปิด</button></div></div>';
+ return `<div class="ntr"><div class="l"><span>แจ้งเตือนเครื่องนี้: <b>เปิดอยู่</b></span><button class="btn o" data-nt="set" aria-expanded="${OPEN}">${OPEN?'พับเก็บ ▴':'ตั้งค่า ▾'}</button></div>${OPEN?T.map(([k,n,v])=>`<label><input type="checkbox" data-ntk="${k}" ${v?'checked':''}>${n}</label>`).join('')+'<button class="btn o" data-nt="off">ปิดการแจ้งเตือนเครื่องนี้</button>':''}</div>`};
+window.ntFold=()=>{OPEN=false};
 async function turnOn(){if(BUSY||!SU||!can())return;BUSY=true;
  try{const p=await Notification.requestPermission();if(p=='granted'){const s=await subNow(true);await call({sub:s.toJSON(),hi:1});LS(offK(),null);toast('เปิดแจ้งเตือนแล้ว เลือกเรื่องที่จะรับได้ในกระดิ่ง')}else if(p=='denied')toast('เครื่องนี้ไม่อนุญาตแจ้งเตือน เปิดได้ที่ตั้งค่าเครื่อง',{err:1})}catch(_){toast('เปิดแจ้งเตือนไม่สำเร็จ ลองใหม่อีกครั้ง',{err:1})}
  BUSY=false;redraw()}
@@ -2164,7 +2167,7 @@ window.ntInit=async()=>{ON=false;T=[];if(!SU||!ME||no()||!can())return;
 const drop=o=>post(o).then(r=>{if(!r.ok)throw 0}).catch(()=>subNow(false).then(s=>s&&s.unsubscribe()).catch(()=>{}));
 window.ntOut=()=>{if(!SU||!can())return;const was=ON;ON=false;T=[];if(was||Notification.permission=='granted')drop({a:'aout'})};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nt]');if(!b)return;e.stopPropagation();
- if(b.dataset.nt=='on')turnOn();else{ON=false;LS(offK(),'off');drop({a:'aseen',u:SU.u,pin:SU.pin,off:1});redraw()}},true);
+ if(b.dataset.nt=='set'){OPEN=!OPEN;redraw()}else if(b.dataset.nt=='on')turnOn();else{ON=OPEN=false;LS(offK(),'off');drop({a:'aseen',u:SU.u,pin:SU.pin,off:1});redraw()}},true);
 document.addEventListener('change',e=>{const c=e.target;if(!c.dataset||!c.dataset.ntk)return;const o=T;T=T.map(x=>x[0]==c.dataset.ntk?[x[0],x[1],c.checked?1:0]:x);call({tp:T.filter(x=>x[2]).map(x=>x[0]).join()}).catch(()=>{T=o;toast('บันทึกไม่สำเร็จ ลองใหม่',{err:1})}).then(redraw)});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const u=String(e.data&&e.data.go||'');if(!ME||!/^\/admin/.test(u))return;if(e.ports[0])e.ports[0].postMessage(1);const h=u.split('#')[1]||'';
  if(/^NB/i.test(h)&&myTabs().includes('orders')){history.replaceState(null,'','#'+h);go('orders')}else if(['pay','reqs','pre'].includes(h)&&myTabs().includes(h))go(h)});
