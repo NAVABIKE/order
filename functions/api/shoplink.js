@@ -6,7 +6,7 @@
 //   CREATE TABLE IF NOT EXISTS slord(d TEXT NOT NULL, n INTEGER NOT NULL, op TEXT NOT NULL UNIQUE, slug TEXT NOT NULL, t INTEGER NOT NULL, name TEXT NOT NULL, tel TEXT NOT NULL, rcv TEXT NOT NULL, addr TEXT NOT NULL, note TEXT NOT NULL, items TEXT NOT NULL, qty INTEGER NOT NULL, sum REAL NOT NULL, st TEXT NOT NULL, PRIMARY KEY(d,n));
 //   CREATE INDEX IF NOT EXISTS slord_t ON slord(slug,t);
 import { auth, shops, used, hit } from './push.js';
-const SITE = 'https://order.navabike.com', SLUG = /^[a-z0-9][a-z0-9-]{1,39}$/, OA = /^@[a-z0-9._-]{2,40}$/, ST = ['ใหม่', 'ขายแล้ว', 'ยกเลิก', 'ทดสอบ'];
+const SITE = 'https://order.navabike.com', SITES = [SITE, 'https://hq.navabike.com'], SLUG = /^[a-z0-9][a-z0-9-]{1,39}$/, OA = /^@[a-z0-9._-]{2,40}$/, ST = ['ใหม่', 'ขายแล้ว', 'ยกเลิก', 'ทดสอบ'];
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'content-type': 'application/json;charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 const cut = (s, n) => String(s ?? '').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, n), oid = x => `SL${x.d}-${String(x.n).padStart(3, '0')}`;
 const url = slug => `${SITE}/?shop=${slug}`;
@@ -67,7 +67,7 @@ async function api(env, req, o, ip) {
 export async function onRequest({ request: req, env }) {
   if (req.method !== 'POST') return J({ ok: true, app: 'shoplink' });
   try {
-    if (req.headers.get('origin') !== SITE) return J({ ok: false }, 403);
+    if (!SITES.includes(req.headers.get('origin'))) return J({ ok: false }, 403);
     const t = await req.text(); if (t.length > 2e4) return J({ ok: false }, 413);
     return J(await api(env, req, JSON.parse(t), req.headers.get('cf-connecting-ip') || ''));
   } catch (e) { console.log('ERR', e && e.stack || String(e)); return J({ ok: false, err: 'server' }); }

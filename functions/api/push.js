@@ -1,7 +1,7 @@
 // แจ้งเตือนเด้งบนมือถือ + นับร้านที่ติดตั้งแอป (27 ธ.ค. 2569) — Cloudflare Pages Function: POST /api/push
 // DB = D1 navabike อ่านอย่างเดียว ห้ามเขียน · PDB = D1 navabike-push (คำสั่งสร้างตารางอยู่ในเอกสารโปรเจกต์ แอปบนหน้าจอมือถือ-PWA)
 // VAPID = กุญแจส่วนตัว (secret) ห้ามเปลี่ยน ไม่งั้นทุกเครื่องต้องกดเปิดแจ้งเตือนใหม่ · TICK = รหัสของ Worker navabike-push-cron ที่เรียก a:'tick' ทุก 1 นาที
-const SITE = 'https://order.navabike.com', NO_PRE = { SOM: 1 };           // SOM ไม่ขาย DAHON ให้ (ตรงกับ PRE_NO ใน navabike-api)
+const SITE = 'https://order.navabike.com', SITES = [SITE, 'https://hq.navabike.com'], NO_PRE = { SOM: 1 };           // SOM ไม่ขาย DAHON ให้ (ตรงกับ PRE_NO ใน navabike-api)
 const HEAD = { 'content-type': 'application/json;charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' };
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: HEAD });
 const te = new TextEncoder(), sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(s)))].map(b => b.toString(16).padStart(2, '0')).join(''), norm = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -206,7 +206,7 @@ export async function onRequest({ request: req, env }) {
       const R = await Promise.allSettled([tick(env), tickStaff(env)]); R.forEach(x => x.reason && console.log('tick', x.reason.stack || String(x.reason)));
       return J({ ok: R.every(x => !x.reason), n: R.map(x => x.value) });
     }
-    if (req.headers.get('origin') !== SITE) return J({ ok: false }, 403);
+    if (!SITES.includes(req.headers.get('origin'))) return J({ ok: false }, 403);
     return J(await api(env, o, req.headers.get('cf-connecting-ip') || ''));
   } catch (e) { console.log('ERR', e && e.stack || String(e)); return J({ ok: false, err: 'server' }); }
 }
