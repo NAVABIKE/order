@@ -711,10 +711,17 @@ async function unlock(code){code=normc(code);if(!code)return false;
    const B=o.d?DJ.alt[o.d]:DJ.data;PRIV=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(B.iv)},dk,ub(B.ct))));
    if(o.demo&&!await demoJS()){PRIV=null;DJ=null;return false}
    DEALER={demo:o.demo?1:0,shop:o.s,x:o.x||[],r:o.r||null,ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{sessionStorage.setItem('nava_code',code)}catch(_){}appCode(code);
-   applyPriv();if(DEALER.demo)DEMO.start();loadWait();RETV=false;return true}
+   applyPriv();if(DEALER.demo)DEMO.start();npPrices();loadWait();RETV=false;return true}
  }catch(err){console.error(err)}return false}
-function applyPriv(){if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
-function logout(){if(window.ntOut)ntOut();if(window.ssReset)ssReset();save();DEALER=null;window.DEBT=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}appCode('');load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
+function applyPriv(){if(DEALER)for(const p of P)if(p.np&&NPW[p.id])p.ws=NPW[p.id];if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
+// สินค้าใหม่ที่เพิ่มจากหลังร้าน (?a=newp / ใน boot) · ราคาส่งดึงแยกด้วยรหัสร้านหลังเข้าระบบ (?a=npws) · 29 ธ.ค. 2569
+let NPW={},NPJ='';
+function applyNewp(L){if(!P.length||!Array.isArray(L))return;const j=JSON.stringify(L);if(j===NPJ)return;NPJ=j;
+ for(let i=P.length-1;i>=0;i--)if(P[i].np)P.splice(i,1);
+ for(const x of L)P.push({np:1,id:x.id,brand:x.brand,cat:x.cat,name:x.name,sub:x.sub||'',desc:x.desc||'',retail:x.retail||undefined,img:'',v:x.colors.map(l=>[l,0]),vimg:x.colors.map(()=>null),ng:1});
+ applyPriv()}
+async function npPrices(){if(!DEALER||!DEALER.ck)return;try{const w=await getJ(LOGURL+'?a=npws&k='+DEALER.ck);if(!DEALER||!w||typeof w!=='object')return;NPW=w;applyPriv();if(READY)render()}catch(_){}}
+function logout(){if(window.ntOut)ntOut();if(window.ssReset)ssReset();save();DEALER=null;window.DEBT=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;NPW={};for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}appCode('');load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
 const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
 function modeUI(){cityMode();if(DESK){$('line').textContent='📋 คัดลอกออเดอร์ไปส่งทาง LINE';$('copy').style.display='none'}const ln=$('lnote');if(ln){if(!ln.dataset.d)ln.dataset.d=ln.innerHTML;ln.innerHTML=DESK?'<b>💻 คุณกำลังสั่งจากคอมพิวเตอร์</b><br>ระบบส่งออเดอร์เข้า LINE ให้อัตโนมัติไม่ได้ ต้องส่งเองตามนี้:<br>1. กดปุ่ม "คัดลอกออเดอร์ไปส่งทาง LINE" ด้านบน<br>2. เปิดโปรแกรม LINE บนคอม (หรือในมือถือ) เข้าแชท '+(DEALER?'นาวาไบค์':'<b>@navabike</b> (ถ้ายังไม่ได้แอด ให้ค้นหาไอดี @navabike แล้วแอดก่อน)')+'<br>3. กด Ctrl+V (Mac: ⌘+V) เพื่อวางข้อความ แล้วกดส่ง':DEALER?ln.dataset.d:'กด "ส่งออเดอร์ทาง LINE" ระบบจะเปิดแชท LINE ของนาวาไบค์ (@navabike) พร้อมข้อความออเดอร์ แล้วกดส่งได้เลย ถ้า LINE ไม่เปิด ให้กด "คัดลอกข้อความ" แล้วแอดไลน์ @navabike วางข้อความในแชท'}$('mode').textContent=DEALER?'ราคาส่งร้านค้า':'ราคาขายปลีก';
@@ -752,12 +759,12 @@ async function initMode(){if(RETV){modeUI();READY=true;logv('เปิดเว�
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render();if(window.ntGo)ntGo(location.search)}
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();modeUI();
 // ข้อมูลสดจาก Apps Script: ?a=boot = {stock,photos,prod} ครั้งเดียว (22 ธ.ค. 2569) · จำไว้ในเครื่อง (nava_boot) โชว์ก่อนระหว่างรอของใหม่ · boot ใช้ไม่ได้ → ดึงแยก 3 ครั้งแบบเดิม
-function applyBoot(b){if(!b)return;if(b.prod){PDX=b.prod;applyProd()}if(b.photos){PH=b.photos;applyPhotos()}if(b.stock&&b.stock.s)applyStock(b.stock);else render()}
+function applyBoot(b){if(!b)return;if(b.newp)applyNewp(b.newp);if(b.prod){PDX=b.prod;applyProd()}if(b.photos){PH=b.photos;applyPhotos()}if(b.stock&&b.stock.s)applyStock(b.stock);else render()}
 const getJ=u=>fetch(u).then(r=>r.json());
-const BOOTQ=getJ(LOGURL+'?a=boot').then(b=>{if(!b||!b.boot)throw 0;return b}).catch(()=>({})).then(async b=>{await Promise.all(['stock','photos','prod'].map(async k=>{if(!b[k])b[k]=await getJ(LOGURL+'?a='+k).catch(()=>null)}));return b});
+const BOOTQ=getJ(LOGURL+'?a=boot').then(b=>{if(!b||!b.boot)throw 0;return b}).catch(()=>({})).then(async b=>{await Promise.all(['stock','photos','prod','newp'].map(async k=>{if(!b[k])b[k]=await getJ(LOGURL+'?a='+k).catch(()=>null)}));return b});
 getJ('all.json').then(d=>{P=d;let old=null,oj='';try{oj=localStorage.getItem('nava_boot')||'';old=JSON.parse(oj||'null')}catch(_){}
  if(old)applyBoot(old);else render();initMode();
- BOOTQ.then(b=>{const n={stock:b.stock||(old&&old.stock),photos:b.photos||(old&&old.photos),prod:b.prod||(old&&old.prod)},j=JSON.stringify(n);if(j===oj)return;applyBoot(n);try{localStorage.setItem('nava_boot',j)}catch(_){}});
+ BOOTQ.then(b=>{const n={stock:b.stock||(old&&old.stock),photos:b.photos||(old&&old.photos),prod:b.prod||(old&&old.prod),newp:b.newp||(old&&old.newp)},j=JSON.stringify(n);if(j===oj)return;applyBoot(n);try{localStorage.setItem('nava_boot',j)}catch(_){}});
  return Promise.all(['gal.json','gal2.json'].map(getJ))}).then(([a,b])=>{GB=Object.assign(a,b);applyPhotos();render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
 </script>
 <style>

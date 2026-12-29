@@ -36,6 +36,10 @@ header .bell{position:relative;border:none;font-size:20px;padding:2px 8px;line-h
 .bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 .bar input,.bar select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;flex:1;min-width:160px}
 .upd{color:var(--mut);font-size:13px}
+.npg{display:grid;gap:8px}.npr{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;margin-top:0;cursor:pointer}.npr input[type=checkbox]{width:24px;height:24px;flex:none}.npr span{flex:1;min-width:0;overflow-wrap:anywhere}.npr small{display:block;color:var(--mut);font-size:13px}
+.npbar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:12px}.npbar span{margin-right:auto}.npbar .btn{min-height:46px}
+.npcol{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.npcol label{min-width:0}.npcol small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}.npcol .svin{min-width:0}
+.npl{margin:8px 0;line-height:1.7}
 .grid,.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 .card{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;border-left:6px solid #cbd3df}
 .card.s0{border-left-color:var(--red);background:#fffafa}.card.s1{border-left-color:#f5a623}.card.s2{border-left-color:var(--green)}.card.s3{opacity:.55}
@@ -361,7 +365,7 @@ function tfmt(ms){if(!ms)return'';const d=new Date(ms),now=new Date(),hm=d.toTim
 let PW=null,SU=null,ME=null;try{PW=sessionStorage.getItem('nava_admin');SU=JSON.parse(localStorage.getItem('nava_staff')||'null')}catch(_){}
 // SU = {u,pin} พนักงาน (จำไว้ในเครื่อง) · PW = รหัสแอดมินเดิม
 // อ่านอย่างเดียว (คำสั่งที่ไม่อยู่ในนี้ = มีการบันทึก → ข้อมูลที่เคยดึงไว้ถือว่าเก่า)
-const RDO={};'login orders paylist waitlist carts reqs loans catalog svlist svstat activity pre dash arlist phlist pedlist pedcheck payslip label billsug billview sodraft payqr custs cust dst'.split(' ').forEach(k=>RDO[k]=1);
+const RDO={};'nplist login orders paylist waitlist carts reqs loans catalog svlist svstat activity pre dash arlist phlist pedlist pedcheck payslip label billsug billview sodraft payqr custs cust dst'.split(' ').forEach(k=>RDO[k]=1);
 let MUT=0,WRN=0,NET=0,SES=0,RC={};   // MUT = นับการบันทึก · WRN = กำลังบันทึกอยู่กี่รายการ · SES = เปลี่ยนทุกครั้งที่ออกจากระบบ
 function netBar(d){NET=Math.max(0,NET+d);let b=$('nbar');if(!b){b=document.createElement('div');b.id='nbar';b.innerHTML='<i></i>';document.body.appendChild(b)}b.classList.toggle('on',NET>0)}
 async function api(o){const b=SU?Object.assign({a:'staff',u:SU.u,pin:SU.pin},o):Object.assign({a:'admin',pw:PW},o),w=!RDO[o.op];
@@ -416,11 +420,11 @@ function oldLogin(msg){$('app').innerHTML=`<div class="login"><h2>🔒 NAVA HQ</
 
 // ---------- shell ----------
 let TAB='';
-const TABS_S={cust:'ข้อมูลร้าน',dst:'รถที่ร้านมี',svc:'เซอร์วิส',svst:'ผลงานช่าง',prod:'สินค้า',photo:'รูปสินค้า',dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง',reg:'ทะเบียนรถ',app:'แอปร้านค้า',msg:'ส่งข้อความ'};
-const TABS={cust:'🏬 ข้อมูลร้านค้า',dst:'🚲 รถ DAHON ที่ร้านมี',svc:'🔧 งานเซอร์วิส',svst:'⏱️ ผลงานช่าง',prod:'🔎 สินค้า & สต๊อก',photo:'📷 รูปสินค้า',dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน',reg:'🎫 ทะเบียนรถ',app:'📲 แอปร้านค้า',msg:'💬 ส่งข้อความถึงร้าน'};
+const TABS_S={newp:'ของใหม่',cust:'ข้อมูลร้าน',dst:'รถที่ร้านมี',svc:'เซอร์วิส',svst:'ผลงานช่าง',prod:'สินค้า',photo:'รูปสินค้า',dash:'ภาพรวม',reqs:'ใบเบิก',orders:'ออเดอร์',pay:'แจ้งโอน',pre:'จองรถ',stock:'อัปโหลด',act:'เข้าดู',wait:'รอของ',grow:'ตะกร้าค้าง',reg:'ทะเบียนรถ',app:'แอปร้านค้า',msg:'ส่งข้อความ'};
+const TABS={newp:'🆕 สินค้าใหม่',cust:'🏬 ข้อมูลร้านค้า',dst:'🚲 รถ DAHON ที่ร้านมี',svc:'🔧 งานเซอร์วิส',svst:'⏱️ ผลงานช่าง',prod:'🔎 สินค้า & สต๊อก',photo:'📷 รูปสินค้า',dash:'📊 ภาพรวมยอดขาย',reqs:'🏪 ใบเบิกหน้าร้าน',orders:'📋 ออเดอร์เว็บ',stock:'📦 อัปโหลดไฟล์',act:'👀 ร้านที่เข้าดู',pre:'📅 จองรถล็อตใหม่',wait:'⏳ รอของเข้า',grow:'🛒 ตะกร้าค้าง & ร้านเงียบ',debt:'💰 ลูกหนี้คงค้าง',pay:'🧾 แจ้งโอนเงิน',reg:'🎫 ทะเบียนรถ',app:'📲 แอปร้านค้า',msg:'💬 ส่งข้อความถึงร้าน'};
 function myTabs(){const L=baseTabs();if(!ME||!ME.sv)return L;if(ME.role=='tech')return ME.hq?['svc','reqs','svst']:['svc','svst'];const i=L.indexOf('reqs');L.splice(i+1,0,'svc','svst');return L}
-function baseTabs(){const r=ME&&ME.role;return r=='admin'?['cust','dst','orders','pay','reg','pre','stock','act','wait','grow','app','dash','prod','photo']:r=='all'?['cust','dst','reqs','orders','pay','reg','pre','stock','act','wait','grow','msg','app','dash','prod','photo']:r=='acct'?['dst','reqs','orders','pay','reg','pre','stock','prod','photo']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs',...(r=='shop'?['orders']:[]),'reg','prod','photo']:r=='shop'?['reqs','orders','reg']:['reqs']}
-const NGROUP=[['งานประจำวัน',['orders','prod','pay','reqs','svc','reg']],['ร้านค้า',['msg','dst','cust','pre','wait','grow','app','act']],['ข้อมูลสต๊อก',['stock']],['รายงาน',['dash','svst']]];
+function baseTabs(){const r=ME&&ME.role;return r=='admin'?['cust','dst','orders','newp','pay','reg','pre','stock','act','wait','grow','app','dash','prod','photo']:r=='all'?['cust','dst','reqs','orders','newp','pay','reg','pre','stock','act','wait','grow','msg','app','dash','prod','photo']:r=='acct'?['dst','reqs','orders','pay','reg','pre','stock','prod','photo']:r=='pick'?['reqs','orders']:ME&&ME.ph?['reqs',...(r=='shop'?['orders']:[]),'reg','prod','photo']:r=='shop'?['reqs','orders','reg']:['reqs']}
+const NGROUP=[['งานประจำวัน',['orders','newp','prod','pay','reqs','svc','reg']],['ร้านค้า',['msg','dst','cust','pre','wait','grow','app','act']],['ข้อมูลสต๊อก',['stock']],['รายงาน',['dash','svst']]];
 let NB={};   // ตัวเลขงานค้างบนเมนู
 const tabIc=t=>TABS[t].split(' ')[0],tabNm=t=>TABS[t].slice(TABS[t].indexOf(' ')+1);
 const navBd=t=>`<b class="nbd" data-bd="${t}" ${NB[t]?'':'hidden'}>${NB[t]||''}</b>`;
@@ -444,7 +448,7 @@ function setNB(o){Object.assign(NB,o);document.querySelectorAll('[data-bd]').for
  const T=ME?myTabs():[],n=['orders','pay','reqs'].reduce((a,t)=>a+(T.includes(t)?NB[t]||0:0),0);document.title=(n?`(${n}) `:'')+'NAVA HQ'}
 function show(){const D=dockTabs();document.querySelectorAll('.side [data-t],.dock [data-t]').forEach(b=>{const on=b.dataset.t==(TAB=='photo'?'prod':TAB);b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
  const m=document.querySelector('[data-menu]');if(m)m.classList.toggle('on',!D.includes(TAB=='photo'?'prod':TAB));$('ht').textContent=tabNm(TAB);{const hd=document.querySelector('header');if(hd)$('wrap').style.setProperty('--pst',hd.offsetHeight+'px')}
- TAB=='cust'?custView():TAB=='dst'?dstView():TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():TAB=='photo'?photoView():TAB=='prod'?prodView():TAB=='svc'?svcView():TAB=='svst'?svstView():TAB=='reg'?regView():TAB=='app'?appView():TAB=='msg'?msgView():reqsView()}
+ TAB=='cust'?custView():TAB=='dst'?dstView():TAB=='dash'?dashView():TAB=='orders'?ordersView():TAB=='pre'?preView():TAB=='stock'?stockView():TAB=='act'?actView():TAB=='wait'?waitView():TAB=='grow'?growView():TAB=='debt'?debtView():TAB=='pay'?payView():TAB=='newp'?npView():TAB=='photo'?photoView():TAB=='prod'?prodView():TAB=='svc'?svcView():TAB=='svst'?svstView():TAB=='reg'?regView():TAB=='app'?appView():TAB=='msg'?msgView():reqsView()}
 // กลับมาเปิดหน้านี้อีกครั้ง (เช่น สลับแอปในมือถือ) → ดึงข้อมูลใหม่ทันที ไม่ต้องรอรอบ 1 นาที
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!ME)return;bellLoad();if(myTabs().includes('reqs'))loadReqs();if(TAB=='orders')tickOrders();if(TAB=='svc')svLoad(1)});
 
@@ -492,7 +496,7 @@ async function regCsv(b){const t=b.textContent;b.disabled=true;b.textContent='�
 // รวม: ออเดอร์ใหม่ · ร้านแจ้งโอน · ตะกร้าค้าง · ร้านกดรอของเข้า (เฉพาะเมนูที่ผู้ใช้มีสิทธิ์) · ดึงทุก 1 นาที (รอของเข้าทุก 5 นาที · ตะกร้าค้างทุก 10 นาที)
 // "ยังไม่อ่าน" = เกิดหลังเวลาที่เปิดกระดิ่งครั้งล่าสุด (จำในเครื่อง localStorage แยกตามชื่อผู้ใช้)
 let BELL={ev:{},todo:{}},BTIMER=null,BELL_DOC=0;
-function bellSrc(){const T=myTabs();return ['orders','pay','grow','wait'].filter(t=>T.includes(t))}
+function bellSrc(){const T=myTabs();return ['orders','pay','grow','wait','newp'].filter(t=>T.includes(t))}
 const bellKey=()=>'nava_bell_'+(ME&&ME.name||'x');
 function bellSeen(){try{const v=+localStorage.getItem(bellKey());if(v)return v;const d=Date.now()-864e5;localStorage.setItem(bellKey(),d);return d}catch(_){return Date.now()-864e5}}
 function bellMark(){try{localStorage.setItem(bellKey(),String(Date.now()))}catch(_){}}
@@ -514,12 +518,13 @@ async function bellLoad(){const S=bellSrc();if(!S.length||!ME)return;const wk=Da
  if(S.includes('wait')&&(!WD||Date.now()-WD.at>3e5))J.push(get('waitlist',{},2e4).then(r=>{if(!r||!r.ok)return;WD=r;WD.at=Date.now();const St=r.stock||{},L=(r.rows||[]).filter(x=>x.st=='รอ');
   BELL.todo.wait=L.filter(x=>(St[x.vk]||0)>0).length;
   BELL.ev.wait=L.filter(x=>x.t>wk).map(x=>({k:'wait',t:x.t,i:'⏳',h:`ร้าน ${x.s} กดรอของเข้า`,s:x.name+(x.lab&&x.lab!='มาตรฐาน'?' ('+x.lab+')':'')+((St[x.vk]||0)>0?' · ✅ ของเข้าแล้ว':'')}))}));
- await Promise.allSettled(J);if(!ME)return;setNB({orders:BELL.todo.orders||0,pay:BELL.todo.pay||0,wait:BELL.todo.wait||0});bellBadge();const p=$('bellp');if(p&&!p.hidden)bellRender()}
+ if(S.includes('newp'))J.push(get('nplist',{},3e5).then(r=>{if(!r||!r.ok)return;BELL.todo.newp=r.items.length;npAsk(r.items)}));
+ await Promise.allSettled(J);if(!ME)return;setNB({newp:BELL.todo.newp||0,orders:BELL.todo.orders||0,pay:BELL.todo.pay||0,wait:BELL.todo.wait||0});bellBadge();const p=$('bellp');if(p&&!p.hidden)bellRender()}
 function bellAll(){return Object.values(BELL.ev).flat().sort((a,b)=>b.t-a.t)}
 function bellBadge(){const b=$('belln');if(!b)return;const seen=bellSeen(),n=bellAll().filter(e=>e.t>seen).length;
  b.hidden=!n;b.textContent=n>99?'99+':n}
 function bellRender(first){const p=$('bellp');if(!p)return;const seen=bellSeen(),L=bellAll().slice(0,60),T=BELL.todo,pick=ME&&ME.role=='pick';
- const todo=[['orders',T.orders,pick?'📋 รอจัดของ':ME&&ME.role=='shop'?'📋 ออเดอร์ปลีก รอคีย์ขาย':'📋 ออเดอร์ใหม่รอเปิดบิล'],['pay',T.pay,'🧾 แจ้งโอนรอตรวจ'],['wait',T.wait,'✅ ของเข้าแล้ว รอแจ้งร้าน']].filter(x=>x[1]);
+ const todo=[['orders',T.orders,pick?'📋 รอจัดของ':ME&&ME.role=='shop'?'📋 ออเดอร์ปลีก รอคีย์ขาย':'📋 ออเดอร์ใหม่รอเปิดบิล'],['pay',T.pay,'🧾 แจ้งโอนรอตรวจ'],['newp',T.newp,'🆕 สินค้าใหม่จาก Express รอคุณตัดสินใจ'],['wait',T.wait,'✅ ของเข้าแล้ว รอแจ้งร้าน']].filter(x=>x[1]);
  p.innerHTML=`<div class="bh"><b>🔔 การแจ้งเตือน</b><a id="bellrd">อ่านทั้งหมดแล้ว</a><button class="btn xb" id="bellx">✕ ปิด</button></div>
  ${window.ntRow?ntRow():''}
  ${todo.length?`<div class="todo">${todo.map(([k,n,l])=>`<button data-bk="${k}">${l} <b>${n}</b></button>`).join('')}</div>`:''}
@@ -534,12 +539,76 @@ const vlab=x=>esc(x.name)+(x.lab&&x.lab!='มาตรฐาน'?' ('+esc(x.lab)
 // ลิงก์ส่วนตัวของร้าน (รหัสร้านมาจาก Apps Script codes: เฉพาะคนที่ล็อกอินหลังร้าน) — 21 ธ.ค. 2569
 const shopLink=(D,s)=>{const n=x=>String(x||'').replace(/^ร้าน\s*/,'').toUpperCase().replace(/[^A-Z0-9ก-๙]/g,''),C=(D&&D.codes)||{},k=Object.keys(C).find(x=>n(x)==n(s));return 'https://order.navabike.com/'+(k?'#k='+C[k]:'')};
 async function cpText(b,t){try{await navigator.clipboard.writeText(t);b.textContent='✅ คัดลอกแล้ว'}catch(_){b.textContent='คัดลอกไม่ได้'}}
+// ---------- 🆕 สินค้าใหม่จาก Express (29 ธ.ค. 2569) ----------
+// รหัสใหม่ที่ของเข้าแล้ว → ถามผู้บริหารว่าจะโชว์บนเว็บไหม → ใส่รูป ชื่อ รายละเอียด ราคาปลีก/ส่ง (op nplist / npsave / npskip)
+let NPD=null,NPSEL=new Set(),NPBUSY=0;
+const npProd=x=>({id:x.id,brand:x.brand,cat:x.cat,name:x.name,sub:x.sub,desc:x.desc,retail:x.retail||undefined,img:'',v:x.colors.map(l=>[l,0]),vimg:x.colors.map(()=>null),ng:1,np:1});
+// รายการสินค้าทั้งหมด = all.json + สินค้าที่เพิ่มจากหลังร้าน
+async function loadAll(q){const [a,n]=await Promise.all([fetch('all.json'+(q||'')).then(r=>r.json()),fetch(API+'?a=newp').then(r=>r.json()).catch(()=>[])]);return a.concat((Array.isArray(n)?n:[]).map(npProd))}
+const npCoN=c=>c=='wan'?'หวานรถพับ':'นาวาไบค์';
+// เด้งถามเมื่อมีรหัสที่ยังไม่เคยถาม (จำในเครื่อง)
+function npAsk(L){if(!L.length||TAB=='newp'||document.querySelector('.sheet'))return;const k='nava_npask_'+(ME&&ME.name||'x');let seen=[];try{seen=JSON.parse(localStorage.getItem(k)||'[]')}catch(_){}
+ if(L.every(x=>seen.includes(x.c)))return;try{localStorage.setItem(k,JSON.stringify(L.map(x=>x.c)))}catch(_){}
+ const el=svSheet(`<h3>🆕 Express มีสินค้าใหม่ ${L.length} รหัส</h3><p class="upd">ของเข้าสต๊อกแล้ว ยังไม่ได้โชว์บนเว็บ จะให้โชว์ไหม?</p><div class="npl">${L.slice(0,6).map(x=>`<div>• ${esc(x.name||x.c)}</div>`).join('')}${L.length>6?`<div class="upd">และอีก ${L.length-6} รายการ</div>`:''}</div><div class="acts"><button class="btn xb" data-x>✕ ไว้ทีหลัง</button><button class="btn" id="npgo">ดูและเลือก</button></div>`);
+ el.querySelector('#npgo').onclick=()=>{el.remove();go('newp')}}
+async function npView(){if(!NPD)$('wrap').innerHTML='<div class="empty">กำลังโหลด…</div>';else npRender();
+ try{const [r]=await Promise.all([api({op:'nplist'}),PHP?0:loadAll('?t='+Date.now()).then(a=>PHP=a)]);if(!r||!r.ok)throw new Error(r&&r.msg||'');NPD=r}
+ catch(e){if(TAB=='newp'){$('wrap').innerHTML=`<div class="empty">โหลดไม่สำเร็จ ${esc(e.message||'')} <button class="btn o" id="npre">ลองใหม่</button></div>`;$('npre').onclick=npView}return}
+ NPSEL=new Set([...NPSEL].filter(c=>NPD.items.some(x=>x.c==c)));BELL.todo.newp=NPD.items.length;setNB({newp:NPD.items.length});if(TAB=='newp')npRender()}
+function npRender(){const D=NPD,n=NPSEL.size;
+ const row=x=>`<label class="npr"><input type="checkbox" data-npc="${esc(x.c)}" ${NPSEL.has(x.c)?'checked':''}><span><b>${esc(x.name||'(ไม่มีชื่อ)')}</b><small>${esc(x.c)} · ${npCoN(x.co)} · มี ${x.q}</small></span></label>`;
+ $('wrap').innerHTML=`<h3 class="pdh">รอคุณตัดสินใจ ${D.items.length} รหัส</h3>
+ ${D.items.length?`<p class="upd">ติ๊กรหัสที่เป็นสินค้าเดียวกัน (คนละสี) พร้อมกันได้ แล้วเลือกด้านล่าง</p><div class="npg">${D.items.map(row).join('')}</div>
+ <div class="npbar"><span>${n?`เลือกแล้ว ${n} รหัส`:'ยังไม่ได้เลือก'}</span><button class="btn o" id="npno" ${n?'':'disabled'}>ไม่ต้องโชว์</button><button class="btn" id="npyes" ${n?'':'disabled'}>โชว์ในระบบ</button></div>`:'<div class="empty">ไม่มีรหัสใหม่ เมื่อของรหัสใหม่เข้าสต๊อกจะขึ้นที่นี่ (อัปเดตตาม Express ทุกครึ่งชั่วโมง)</div>'}
+ ${D.prods.length?`<h3 class="pdh">เพิ่มแล้ว ${D.prods.length} สินค้า</h3><div class="pdl">${D.prods.map(p=>`<div class="pdr" data-npe="${p.id}"><div class="t"><b>${esc(p.name)}${p.hide?'<span class="ed">ซ่อนอยู่</span>':''}</b><small>${esc(p.brand)} · ${esc(p.cat)} · ${p.colors.length} สี/แบบ · ปลีก ${p.retail?fmt(p.retail):'–'} · ส่ง ${p.ws?fmt(p.ws):'–'}</small></div><span class="upd">แก้ไข</span></div>`).join('')}</div>`:''}
+ ${D.skipped.length?`<details class="hist" style="margin-top:14px"><summary>ที่เลือกไม่ต้องโชว์ ${D.skipped.length} รหัส</summary>${D.skipped.map(x=>`<div class="npr"><span><b>${esc(x.name||x.c)}</b><small>${esc(x.c)}</small></span><button class="btn o" data-npu="${esc(x.c)}">เอากลับ</button></div>`).join('')}</details>`:''}`;
+ document.querySelectorAll('[data-npc]').forEach(i=>i.onchange=()=>{i.checked?NPSEL.add(i.dataset.npc):NPSEL.delete(i.dataset.npc);const y=scrollY;npRender();window.scrollTo(0,y)});
+ if($('npno')){$('npno').onclick=()=>npSkip([...NPSEL]);$('npyes').onclick=()=>npForm(null,D.items.filter(x=>NPSEL.has(x.c)))}
+ document.querySelectorAll('[data-npu]').forEach(b=>b.onclick=()=>npSkip([b.dataset.npu],1));
+ document.querySelectorAll('[data-npe]').forEach(b=>b.onclick=()=>npForm(D.prods.find(p=>p.id==b.dataset.npe),[]))}
+async function npSkip(codes,undo){try{const r=await api({op:'npskip',codes,undo:!!undo});if(!r||!r.ok)throw 0}catch(_){return toast('บันทึกไม่สำเร็จ ลองใหม่',{err:1})}
+ codes.forEach(c=>NPSEL.delete(c));npView();if(!undo)toast(`ไม่โชว์ ${codes.length} รหัส`,{act:'เลิกทำ',fn:()=>npSkip(codes,1)})}
+// แยกชื่อ Express "ชื่อสินค้า-สี"
+const npSplit=t=>{t=String(t||'').replace(/\u00a0/g,' ').trim();const i=t.lastIndexOf('-');return i>0?[t.slice(0,i).trim(),t.slice(i+1).trim()]:[t,'']};
+function npForm(p,add){const code=add.length?add[0].c:'',brand=p?p.brand:/^(DDL|DL-)/.test(code)?'DDL':'',nm=p?p.name:npSplit(add[0].name)[0];
+ const brands=[...new Set((PHP||[]).map(x=>x.brand))],cats=[...new Set((PHP||[]).map(x=>x.cat))];
+ const cols=(p?p.colors.map((l,j)=>({l,c:p.codes[j],old:1})):[]).concat(add.map(x=>({l:npSplit(x.name)[1]||(add.length>1?x.c:'มาตรฐาน'),c:x.c})));
+ const el=svSheet(`<div class="svdh"><h3>${p?'แก้สินค้า':'โชว์สินค้าใหม่ในระบบ'}</h3><button class="btn xb" data-c>✕ ปิด</button></div>
+ <div class="svf">
+ <label class="w">ชื่อสินค้า *<input class="svin" id="npn" value="${esc(nm)}"></label>
+ <label>แบรนด์ *<input class="svin" id="npb" list="npbl" value="${esc(brand)}" autocomplete="off" placeholder="เลือกหรือพิมพ์ใหม่"></label>
+ <label>หมวด *<input class="svin" id="npk" list="npkl" value="${esc(p?p.cat:'')}" autocomplete="off" placeholder="เลือกหรือพิมพ์ใหม่"></label>
+ <label>ราคาปลีก (บาท)<input class="svin" id="npr" type="number" inputmode="numeric" min="0" value="${p&&p.retail||''}"></label>
+ <label>ราคาส่ง (บาท)<input class="svin" id="npw" type="number" inputmode="numeric" min="0" value="${p&&p.ws||''}"></label>
+ <label class="w">บรรทัดสเปกสั้นๆ<input class="svin" id="nps" value="${esc(p&&p.sub||'')}" placeholder="เช่น อลูมิเนียม · น้ำหนัก 200 กรัม"></label>
+ <label class="w">รายละเอียด<textarea class="svin" id="npd" rows="4">${esc(p&&p.desc||'')}</textarea></label>
+ <label class="w">รูปหลักของสินค้า<input class="svin" type="file" accept="image/*" data-npf="m"></label></div>
+ <h3 class="pdh">สี / แบบ (${cols.length})</h3>${cols.map((c,j)=>`<div class="npcol"><label><small>${esc(c.c)}</small><input class="svin" data-npl="${j}" value="${esc(c.l)}" aria-label="ชื่อสี/แบบ"></label>${cols.length>1?`<label><small>รูปของสีนี้</small><input class="svin" type="file" accept="image/*" data-npf="${j}"></label>`:''}</div>`).join('')}
+ ${p?`<label class="npr"><input type="checkbox" id="nph" ${p.hide?'checked':''}><span>ซ่อนสินค้านี้จากหน้าเว็บ</span></label>`:'<p class="upd">บันทึกแล้วลูกค้าปลีกเห็นราคาปลีก ร้านดีลเลอร์เห็นราคาส่งและสั่งได้ทันที</p>'}
+ <datalist id="npbl">${brands.map(b=>`<option value="${esc(b)}">`).join('')}</datalist><datalist id="npkl">${cats.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
+ <div class="acts"><button class="btn xq" data-c>✕ ปิด</button><button class="btn" id="npsv">${p?'บันทึก':'บันทึกและโชว์'}</button></div>`);
+ let dirty=0,saved=p?p.id:null;el.addEventListener('input',()=>dirty=1);
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(NPBUSY)return;if(dirty&&!confirm('ยังไม่ได้บันทึก ปิดเลยไหม?'))return;el.remove()});
+ const q=s=>el.querySelector(s),sent=new Set();
+ q('#npsv').onclick=async e=>{const b=e.target,o={op:'npsave',name:q('#npn').value.trim(),brand:q('#npb').value.trim(),cat:q('#npk').value.trim(),retail:q('#npr').value,ws:q('#npw').value,sub:q('#nps').value.trim(),desc:q('#npd').value.trim()};
+  if(!o.name||!o.brand||!o.cat)return alert('ใส่ชื่อ แบรนด์ และหมวดให้ครบ');
+  if(!saved){const miss=[!+o.retail&&'ราคาปลีก',!+o.ws&&'ราคาส่ง'].filter(Boolean);if(miss.length&&!confirm(`ยังไม่ใส่${miss.join('และ')} หน้าเว็บจะขึ้นว่า "สอบถาม" บันทึกเลยไหม?`))return}
+  if(+o.retail&&+o.ws>+o.retail&&!confirm('ราคาส่งสูงกว่าราคาปลีก ถูกต้องไหม?'))return;
+  const L=[...el.querySelectorAll('[data-npl]')].map(i=>i.value.trim());
+  if(saved){o.id=saved;o.colors=L}else o.add=add.map((x,j)=>({c:x.c,label:L[j]}));
+  if(q('#nph'))o.hide=q('#nph').checked;
+  NPBUSY=1;b.disabled=true;b.textContent='กำลังบันทึก…';
+  try{const r=await api(o);if(!r||!r.ok)throw new Error(r&&r.msg||'บันทึกไม่สำเร็จ');saved=r.id;
+   for(const f of el.querySelectorAll('[data-npf]')){const file=f.files&&f.files[0],k=f.dataset.npf;if(!file||sent.has(f))continue;b.textContent='กำลังอัปโหลดรูป…';
+    const u=await api({op:'phup',k:r.id+':'+k,name:o.name,label:k=='m'?'รูปหลัก':r.colors[+k],data:await phResize(file)});if(!u||!u.ok)throw new Error('บันทึกสินค้าแล้ว แต่อัปโหลดรูปไม่สำเร็จ กดบันทึกอีกครั้ง');sent.add(f)}
+   NPBUSY=0;el.remove();NPSEL.clear();PHP=PROD=SVP=PDO=null;toast(o.hide?'บันทึกแล้ว (ซ่อนอยู่)':'บันทึกแล้ว ขึ้นหน้าเว็บแล้ว');npView()}
+  catch(x){NPBUSY=0;b.disabled=false;b.textContent='บันทึก';alert(x&&x.message||'บันทึกไม่สำเร็จ ลองใหม่')}}}
 // ---------- 📷 รูปสินค้า (22 ธ.ค. 2569) ----------
 // รายการ: สินค้าที่ยังไม่มีรูปเลย (key id:m) + สีที่ยังไม่มีรูปของตัวเอง (key id:ลำดับสี) จาก all.json
 // อัปโหลด: ย่อรูปในเครื่องเป็น JPEG ด้านยาว ≤1200px → Apps Script op phup → Drive → หน้าเว็บดึง ?a=photos ขึ้นทันที
 let PHP=null,PHL={},PHF='todo',PHB='',PHQ='',PHG=null,PHGL=0;
 async function photoView(){$('wrap').innerHTML='<div class="empty">กำลังโหลดรายการสินค้า…</div>';
- try{if(!PHP)PHP=await (await fetch('all.json?t='+Date.now())).json();const r=await api({op:'phlist'});if(!r||!r.ok)throw 0;PHL=r.photos||{}}
+ try{if(!PHP)PHP=await loadAll('?t='+Date.now());const r=await api({op:'phlist'});if(!r||!r.ok)throw 0;PHL=r.photos||{}}
  catch(_){$('wrap').innerHTML='<div class="empty">โหลดไม่สำเร็จ <button class="btn o" id="phre">ลองใหม่</button></div>';$('phre').onclick=photoView;return}
  phRender();phGal()}
 // รูปแยกสีที่มีอยู่แล้ว (gal.json + gal2.json) โหลดทีหลัง เพื่อโชว์รูปปัจจุบันในโหมด "มีรูปแล้ว"
@@ -700,7 +769,7 @@ function svOpen(id){const old=$('svd');if(old)old.remove();const j=SVJ.find(x=>x
  el.querySelectorAll('[data-tm]').forEach(b=>b.onclick=async()=>{const w=j.wk[+b.dataset.tm],v=prompt(`เวลาทำงานช่วงนี้ของคุณ${w.by} กี่นาที?`,Math.round((w.e-w.s)/6e4));if(v===null)return;if(!/^\d{1,4}$/.test(v.trim()))return alert('ใส่เป็นตัวเลขนาที');if(await svSend({id,act:'time',i:+b.dataset.tm,min:+v},b))svOpen(id)});
  if(q('#svda')){q('#svda').onclick=()=>q('#svdf').click();q('#svdf').onchange=async e=>{const fs=[...e.target.files],b=q('#svda');b.disabled=true;let n=0,bad='';for(const f of fs){b.innerHTML=`<small>กำลังส่ง ${++n}/${fs.length}</small>`;try{const r=await api({op:'svphoto',id,data:await phResize(f)});if(!r.ok)throw new Error(r.msg);svPut(r.job)}catch(x){bad=x&&x.message||'ลองใหม่'}}if(bad)alert('ส่งรูปบางรูปไม่สำเร็จ '+bad);if($('svd')==el)svOpen(id)}}}
 // ---- อะไหล่: ค้นจากสินค้าบนเว็บ (ราคาปลีก) หรือพิมพ์เอง ----
-async function svProds(){if(SVP)return SVP;const [a,o]=await Promise.all([fetch('all.json').then(r=>r.json()),fetch(API+'?a=prod').then(r=>r.json()).catch(()=>({}))]);
+async function svProds(){if(SVP)return SVP;const [a,o]=await Promise.all([loadAll(),fetch(API+'?a=prod').then(r=>r.json()).catch(()=>({}))]);
  return SVP=a.filter(p=>!/^จักรยาน/.test(p.brand)&&p.brand!='FIKA'&&p.brand!='BICECO').map(p=>{const x=o[p.id]||{};return{n:x.name||p.name,b:p.brand,p:Number(x.retail||p.retail)||0,s:(x.name||p.name)+' '+p.brand+' '+(p.cat||'')+' '+(p.sub||'')}})}
 function svParts(j){const P=(j.parts||[]).map(x=>({...x}));let labor=j.labor||0;
  const el=svSheet(`<div class="svdh"><h3>อะไหล่และราคา · ${esc(j.bike)}</h3><button class="btn xb" id="svpx2">✕ ปิด</button></div><p class="upd">บันทึกแล้วลูกค้าเห็นทันที · ไม่ตัดสต๊อกใน Express</p><div id="svpl"></div>
@@ -742,7 +811,7 @@ let PDO=null,PDCM=null,PDST=null,PDB='',PDQ='',PDID=null,PDE=null,PDCK={},PDN=fa
 const pdNoR=p=>p.brand!='KENDA'&&!(Number(pdV(p,'retail'))>0);
 function cmMerge(cm,A){cm.m=cm.m||{};cm.w=cm.w||{};for(const id in A||{}){const o=A[id];if(o.codes)for(const j in o.codes){const cs=o.codes[j]||[];if(cs.length)cm.m[id+':'+j]=cs;else delete cm.m[id+':'+j]}if(o.w)for(const c in o.w)cm.w[c]=o.w[c]}return cm}
 async function prodView(){$('wrap').innerHTML='<div class="empty">กำลังโหลดสินค้า…</div>';
- try{if(!PHP)PHP=await (await fetch('all.json?t='+Date.now())).json();
+ try{if(!PHP)PHP=await loadAll('?t='+Date.now());
   const [o,cm,st,ph]=await Promise.all([api({op:'pedlist'}),fetch('codemap.json?t='+Date.now()).then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{}})),api({op:'phlist'}).catch(()=>null)]);
   if(!o||!o.ok)throw 0;PDO=o.prods||{};PDCM=cmMerge(cm,PDO);PDST=st&&st.s||{};PDSC=st&&st.c||{};PDSD={w:st&&st.d&&st.d.nava,c:st&&st.cd,ok:!!(st&&st.s&&Object.keys(st.s).length)};if(ph&&ph.ok)PHL=ph.photos||{}}
  catch(_){$('wrap').innerHTML='<div class="empty">โหลดไม่สำเร็จ <button class="btn o" id="pdre">ลองใหม่</button></div>';$('pdre').onclick=prodView;return}
@@ -1718,7 +1787,7 @@ async function loOrder(id){const o=O.find(x=>x.id==id);if(!o)return;const el=svS
 
 // ---------- stock upload ----------
 var PROD=null,CM=null,CUR=null,FILES=[],CHG=null,DONE='';
-async function ensureData(){if(!PROD){const [a,c,s]=await Promise.all([fetch('all.json').then(r=>r.json()),fetch('codemap.json').then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{},d:{}}))]);PROD=a;CM=c;CUR=s;try{const o=await api({op:'pedlist'});if(o&&o.ok)cmMerge(CM,o.prods)}catch(_){}}}
+async function ensureData(){if(!PROD){const [a,c,s]=await Promise.all([loadAll(),fetch('codemap.json').then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{},d:{}}))]);PROD=a;CM=c;CUR=s;try{const o=await api({op:'pedlist'});if(o&&o.ok)cmMerge(CM,o.prods)}catch(_){}}}
 function fmtAt(t){const d=new Date(t);return isNaN(d)?String(t||''):d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})}
 function fmtUpd(t){const d=new Date(t);if(isNaN(d))return esc(String(t||''));const o={timeZone:'Asia/Bangkok'};const ds=d.toLocaleDateString('th-TH',{...o,dateStyle:'medium'}),ts=d.toLocaleTimeString('th-TH',{...o,hour:'2-digit',minute:'2-digit'});const m=Math.floor((Date.now()-d)/60000);const ago=m<1?'เมื่อสักครู่':m<60?m+' นาทีที่แล้ว':m<1440?Math.floor(m/60)+' ชม.ที่แล้ว':Math.floor(m/1440)+' วันที่แล้ว';return `<b>อัปเดตล่าสุด ${esc(ds)} เวลา ${esc(ts)} น.</b> <span style="opacity:.75">(${ago})</span>`}
 function uploadInfo(src){const u=(CUR&&CUR.ub||{})[src];return u&&u.at?`${fmtUpd(u.at)}${u.by?' โดย '+esc(u.by):''}`:''}
