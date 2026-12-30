@@ -392,9 +392,10 @@ async function pullCart(){if(!DEALER||!DEALER.ck)return;try{const r=await fetch(
   cart=nc;LASTJ=JSON.stringify(cart);CTS=r.ts;try{localStorage.setItem(K('nava_cart'),LASTJ);localStorage.setItem(K('nava_cart_ts'),CTS)}catch(_){}render();if($('sheet').classList.contains('on'))sheet()}
  else if(Object.keys(cart).length&&(!r||!r.ts||r.ts<CTS||!CTS)){if(!CTS){CTS=Date.now();try{localStorage.setItem(K('nava_cart_ts'),CTS)}catch(_){}}pushCart()}}catch(_){}}
 
-const PROMOS=[{ids:[18],buy:6,free:1,cheap:true,unit:'ชิ้น',fl:'ของแถม',short:'ตะแกรงหลัง DAHON',brand:'อุปกรณ์ DAHON',q:'ตะแกรงหลังปรับได้',start:'2026-12-01T00:00:00+07:00',end:'2027-01-01T00:00:00+07:00',name:'ตะแกรงหลังปรับได้ DAHON',txt:'ซื้อ 6 แถม 1 · คละรุ่น/สีได้ · ชิ้นแถมคือชิ้นที่ราคาถูกที่สุด · 1–31 ธ.ค. 2569'},
- {ids:[172,173,174,175,176,177,178,179,180,181,182,183,184],buy:10,free:1,cheap:true,dealer:true,unit:'คัน',fl:'คันแถม',short:'RoyalBaby',brand:'RoyalBaby',start:'2026-12-09T00:00:00+07:00',end:'2099-01-01T00:00:00+07:00',name:'จักรยาน RoyalBaby (ELF / Astro / EZ Freestyle / EZ Space Shark)',txt:'ซื้อ 10 แถม 1 · คละรุ่นได้ · คันแถมคือคันที่ราคาถูกที่สุด'},
- {ids:[129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145],buy:12,free:1,cheap:true,dealer:true,unit:'เส้น',fl:'เส้นแถม',short:'12.12 KENDA',brand:'KENDA',start:'2026-12-12T00:00:00+07:00',end:'2026-12-13T00:00:00+07:00',name:'🔥 12.12 ยางใน KENDA ซื้อ 12 แถม 1',txt:'12.12 วันนี้วันเดียว (ถึง 23:59 น.) · ยางใน KENDA ซื้อ 12 แถม 1 คละไซส์ได้ · ใส่ 13 เส้น จ่าย 12 (เส้นที่ถูกที่สุดฟรี) · สั่งเท่าไหร่ก็ได้'}];
+// ตั้งโปรที่หลังร้าน เมนู โปรโมชั่น (31 ธ.ค. 2569) · มากับ ?a=boot (promo) · ชุดในไฟล์นี้ใช้เฉพาะตอนเซิร์ฟเวอร์ไม่ตอบ
+let PROMOS=[{ids:[18],buy:6,free:1,cheap:true,unit:'ชิ้น',fl:'ของแถม',short:'ตะแกรงหลัง DAHON',brand:'อุปกรณ์ DAHON',q:'ตะแกรงหลังปรับได้',start:'2026-12-01T00:00:00+07:00',end:'2027-01-01T00:00:00+07:00',name:'ตะแกรงหลังปรับได้ DAHON',txt:'ซื้อ 6 แถม 1 · คละรุ่น/สีได้ · ชิ้นแถมคือชิ้นที่ราคาถูกที่สุด · 1–31 ธ.ค. 2569'},
+ {ids:[172,173,174,175,176,177,178,179,180,181,182,183,184],buy:10,free:1,cheap:true,dealer:true,unit:'คัน',fl:'คันแถม',short:'RoyalBaby',brand:'RoyalBaby',start:'2026-12-09T00:00:00+07:00',end:'2099-01-01T00:00:00+07:00',name:'จักรยาน RoyalBaby (ELF / Astro / EZ Freestyle / EZ Space Shark)',txt:'ซื้อ 10 แถม 1 · คละรุ่นได้ · คันแถมคือคันที่ราคาถูกที่สุด'}];
+function setPromos(L){if(Array.isArray(L))PROMOS=L.filter(o=>o&&Array.isArray(o.ids))}
 function promoOn(o){if(SLG)return false;const t=Date.now();return (!o.dealer||!!DEALER)&&t>=Date.parse(o.start)&&t<Date.parse(o.end)}
 function promoFree(o,L){const u=[];for(const x of L)if(o.ids.includes(x.p.id)&&x.pr)for(let j=0;j<x.n;j++)u.push({pr:x.pr,nm:sname(x.p.name)+(x.lab=='มาตรฐาน'?'':' ('+x.lab+')')});u.sort((a,b)=>a.pr-b.pr);const f=Math.floor(u.length/(o.buy+o.free))*o.free;return u.slice(0,f)}
 // โปร 12.12 (12 ธ.ค. 2569): ร้านค้าสั่งจักรยาน DAHON ครบ 2 คัน (ยกเว้น Ageless, SUV) ลด 1,200 บาท · ร้านละ 1 สิทธิ์ (เช็กจากออเดอร์ของร้านวันนี้ที่ยังไม่ยกเลิก)
@@ -655,6 +656,7 @@ $('send').onclick=async()=>{if(SENDING)return;const L=lines();if(!L.length){smsg
  if(!DEALER&&!rValid())return;
  if(!DEALER){const s0=JSON.stringify([cart,totals().s]);const b0=$('send');b0.disabled=true;b0.textContent='กำลังเช็กราคาและสต๊อก…';await Promise.race([BOOTQ.catch(()=>{}),new Promise(r=>setTimeout(r,8000))]);b0.disabled=false;if(JSON.stringify([cart,totals().s])!==s0){sheet();smsg('ราคาหรือสต๊อกเพิ่งอัปเดต ตรวจยอดใหม่แล้วกดยืนยันอีกครั้ง');return}if(SENDING)return}
  if(SLG)return slSend();
+ {const b0=$('send');b0.disabled=true;b0.textContent='กำลังเช็กราคาล่าสุด…';const ok=await freshP();b0.disabled=false;if(SENDING)return;if(!ok){editUI();sheet();if(!DEALER)retUI();smsg('ราคาหรือโปรโมชั่นเพิ่งอัปเดต ตรวจยอดใหม่แล้วกดยืนยันอีกครั้ง');return}}
  SENDING=true;const b=$('send');b.disabled=true;b.textContent='กำลังส่งออเดอร์…';$('msg').textContent='';
  const {c,s}=totals(),text=orderText(),RL=DEALER?null:lines(),RP=!!RL&&rPayable(RL),RS=RP?rFee(RL):0,TT=RS==50?s+50:s,RI=RS==50?`\nค่าจัดส่ง ${rSm(RL)} ฿50\nรวมทั้งสิ้น ${fmt(TT)}`:'',full=RL?rText():text,NT=$('note').value.trim(),rnote=RL?(RP?`📦 ${rSm(RL)} · ค่าส่ง ${RS}\n`:'📦 ')+rAddrTxt()+(NT?'\nหมายเหตุ: '+NT:'')+(cityNote(RL)?'\n'+cityNote(RL):'')+(RP?'\n💳 รอชำระเงิน (โอน/QR)':'\nรอแจ้งราคา'):NT;
  try{const r=await fetch(LOGURL,{method:'POST',body:JSON.stringify({a:'order',replaces:EDIT||undefined,type:DEALER?'ร้านค้า':RS==300?'ปลีกออนไลน์':'ลูกค้าปลีก',ship:RS==300?300:undefined,code:DEALER?DEALER.shop:'',shop,who:w,n:c,t:TT,items:text.split('\n').slice(DEALER?5:4).join('\n')+RI,note:rnote,text:full,data:JSON.stringify(cart),v:DEV,k:myKey()})}).then(x=>x.json());
@@ -753,16 +755,18 @@ async function unlock(code){code=normc(code);if(!code)return false;
    const B=o.d?DJ.alt[o.d]:DJ.data;PRIV=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(B.iv)},dk,ub(B.ct))));
    if(o.demo&&!await demoJS()){PRIV=null;DJ=null;return false}
    DEALER={demo:o.demo?1:0,shop:o.s,x:o.x||[],r:o.r||null,ck:[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('navacart|'+code)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32)};try{sessionStorage.setItem('nava_code',code)}catch(_){}appCode(code);
-   applyPriv();if(DEALER.demo)DEMO.start();npPrices();loadWait();RETV=false;return true}
+   applyPriv();if(DEALER.demo)DEMO.start();await Promise.race([npPrices(),new Promise(r=>setTimeout(r,4000))]);loadWait();RETV=false;return true}
  }catch(err){console.error(err)}return false}
-function applyPriv(){if(DEALER)for(const p of P)if(p.np&&NPW[p.id])p.ws=NPW[p.id];if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(d)Object.assign(p,d)}}
+function applyPriv(){if(DEALER)for(const p of P)if(p.np&&NPW[p.id])p.ws=NPW[p.id];if(!PRIV)return;for(const p of P){const d=PRIV[p.id];if(!d)continue;Object.assign(p,d);const w=NPW[p.id];if(w&&typeof w=='object'){if(w.ws)p.ws=w.ws;if(w.vp&&d.vp)p.vp=d.vp.map((x,i)=>w.vp[i]||x)}}}
 // สินค้าใหม่ที่เพิ่มจากหลังร้าน (?a=newp / ใน boot) · ราคาส่งดึงแยกด้วยรหัสร้านหลังเข้าระบบ (?a=npws) · 29 ธ.ค. 2569
 let NPW={},NPJ='';
 function applyNewp(L){if(!P.length||!Array.isArray(L))return;const j=JSON.stringify(L);if(j===NPJ)return;NPJ=j;
  for(let i=P.length-1;i>=0;i--)if(P[i].np)P.splice(i,1);
  for(const x of L)P.push({np:1,id:x.id,brand:x.brand,cat:x.cat,name:x.name,sub:x.sub||'',desc:x.desc||'',retail:x.retail||undefined,img:'',v:x.colors.map(l=>[l,0]),vimg:x.colors.map(()=>null),ng:1});
  applyPriv()}
-async function npPrices(){if(!DEALER||!DEALER.ck)return;try{const w=await getJ(LOGURL+'?a=npws&k='+DEALER.ck);if(!DEALER||!w||typeof w!=='object')return;NPW=w;applyPriv();if(READY)render()}catch(_){}}
+async function npPrices(){if(!DEALER||!DEALER.ck)return;try{const w=await getJ(LOGURL+'?a=npws&k='+DEALER.ck);if(!DEALER||!w||typeof w!=='object'||w.ok===false)return;const j=JSON.stringify(w);if(j===JSON.stringify(NPW))return;NPW=w;applyPriv();if(READY)render()}catch(_){}}
+// ก่อนส่งออเดอร์: ดึงราคาส่งกับโปรล่าสุดอีกครั้ง · คืน false ถ้ายอดเปลี่ยน (ลูกค้าต้องดูยอดใหม่ก่อน) · เน็ตช้าเกิน 5 วินาทีใช้ค่าที่มี
+async function freshP(){const g=()=>JSON.stringify([cart,totals().s,freeAll(lines()).length]),a=g(),pj=JSON.stringify(PROMOS);await Promise.race([Promise.all([npPrices(),getJ(LOGURL+'?a=promo').then(setPromos).catch(()=>{})]),new Promise(r=>setTimeout(r,5000))]);if(JSON.stringify(PROMOS)!==pj)render();return g()===a}
 function logout(){if(window.ntOut)ntOut();if(window.ssReset)ssReset();save();DEALER=null;window.DEBT=null;WAIT=new Set();window.PRE=null;{const e=$('prebn');if(e)e.style.display='none'}PRIV=null;NPW={};for(const p of P){delete p.ws;delete p.vp}try{sessionStorage.removeItem('nava_code')}catch(_){}appCode('');load();if(curBrand=='KENDA'||curBrand=='ยางนอก')curBrand='จักรยาน DAHON';modeUI();render()}
 const DESK=!/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(_){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();return r}catch(__){return false}}}
@@ -771,7 +775,7 @@ function modeUI(){cityMode();if(DESK){$('line').textContent='📋 คัดล�
  $('shoplab').textContent=DEALER?'ชื่อร้าน':'ชื่อลูกค้า';$('wholab').textContent=DEALER?'ชื่อผู้สั่ง / เบอร์โทร':'เบอร์โทร / LINE ID *';
  acctUI();setTimeout(promoPop,800);d12Check();slMine()}
 let PPOP=false;
-function promoPop(){if(!DEALER||PPOP)return;const d12=d12On();const A=(d12?[{name:'🔥 12.12 จักรยาน DAHON 2 คัน ลด 1,200 บาท',txt:'วันนี้วันเดียว (ถึง 23:59 น.) · สั่งครบ 2 คัน รุ่นไหนก็ได้ ยกเว้น Ageless และ SUV · ร้านละ 1 สิทธิ์ · หักส่วนลดให้อัตโนมัติ',brand:'จักรยาน DAHON'}]:[]).concat(PROMOS.filter(promoOn));if(!A.length)return;const k=K(d12?'nava_promo_seen1212':'nava_promo_seen');let last=0;try{last=+localStorage.getItem(k)||0}catch(_){}const ym=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};if(d12?Date.now()-last<864e5:last&&ym(last)===ym(Date.now()))return;PPOP=true;try{localStorage.setItem(k,Date.now())}catch(_){}
+function promoPop(){if(!DEALER||PPOP)return;const d12=d12On();const A=(d12?[{name:'🔥 12.12 จักรยาน DAHON 2 คัน ลด 1,200 บาท',txt:'วันนี้วันเดียว (ถึง 23:59 น.) · สั่งครบ 2 คัน รุ่นไหนก็ได้ ยกเว้น Ageless และ SUV · ร้านละ 1 สิทธิ์ · หักส่วนลดให้อัตโนมัติ',brand:'จักรยาน DAHON'}]:[]).concat(PROMOS.filter(promoOn));if(!A.length)return;const k=K(d12?'nava_promo_seen1212':'nava_promo_seen');let last=0,sn=null;try{const v=localStorage.getItem(k)||'';last=parseInt(v)||0;if(v.includes('|'))sn=v.slice(v.indexOf('|')+1).split('|')}catch(_){}const nw=!!sn&&A.some(o=>!sn.includes(o.name));const ym=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()};if(d12?Date.now()-last<864e5:last&&!nw&&ym(last)===ym(Date.now()))return;PPOP=true;try{localStorage.setItem(k,[Date.now(),...A.map(o=>o.name)].join('|'))}catch(_){}
  $('mox').innerHTML=`<h2>${d12?'🔥 โปร 12.12 วันนี้วันเดียว!':'🎁 โปรโมชั่นเดือนนี้'}</h2><div class="note" style="margin:0">สำหรับร้าน ${DEALER.shop}</div>`+A.map((o,i)=>`<div class="it"><div style="font-weight:700;color:#b45309">${o.name}</div><div style="font-size:14px;margin-top:2px">${o.txt}</div><button class="btn o" data-pgo="${i}" style="margin-top:8px;width:100%;padding:8px">ดูสินค้าในโปรนี้</button></div>`).join('')+'<button class="btn xb w" id="moc" style="margin-top:14px">✕ ปิด</button>';$('mo').classList.add('on');
  $('mox').querySelectorAll('[data-pgo]').forEach(b=>b.onclick=()=>{const o=A[+b.dataset.pgo];$('mo').classList.remove('on');curBrand=o.brand;curCat='ทั้งหมด';$('q').value=o.q||'';render();window.scrollTo(0,0)});logv('เห็นป๊อปอัปโปร','')}
 function acctUI(){if(SLG){$('acct').innerHTML='';return}const my=(DEALER||myHist().length)?'<button class="rbtn" id="myo">ออเดอร์ของฉัน</button>':'';$('acct').innerHTML=DEALER?`<span class="who">ร้าน ${DEALER.shop}</span>${window.PRE?'<button class="rbtn pbtn" id="preo">จองรถล็อตใหม่</button>':''}${noWS({brand:'G-PRO ONE'})?'':'<button class="rbtn" id="scb">สแกน QR ลูกค้า</button>'}<button class="rbtn" id="sso">ร้านของฉัน</button>${my}<button class="lo" id="lout">ออกจากระบบ</button>`:`<button id="lin">${RETV&&hasCode()?'กลับเข้าระบบร้าน':'ร้านค้า ใส่รหัสดูราคาส่ง'}</button>${my}`}
@@ -803,12 +807,12 @@ async function initMode(){if(SLG){modeUI();READY=true;logv('เปิดเว�
  modeUI();READY=true;logv('เปิดเว็บ',location.hostname+location.pathname);render();if(BLD)bldJS(()=>openBuild(BLD));if(window.ntGo)ntGo(location.search)}
 matchMedia('(min-width:1000px)').addEventListener('change',()=>{if(P.length)render()});load();modeUI();
 // ข้อมูลสดจาก Apps Script: ?a=boot = {stock,photos,prod} ครั้งเดียว (22 ธ.ค. 2569) · จำไว้ในเครื่อง (nava_boot) โชว์ก่อนระหว่างรอของใหม่ · boot ใช้ไม่ได้ → ดึงแยก 3 ครั้งแบบเดิม
-function applyBoot(b){if(!b)return;if(b.newp)applyNewp(b.newp);if(b.prod){PDX=b.prod;applyProd()}if(b.photos){PH=b.photos;applyPhotos()}if(b.stock&&b.stock.s)applyStock(b.stock);else render()}
+function applyBoot(b){if(!b)return;if(b.newp)applyNewp(b.newp);if(b.promo)setPromos(b.promo);if(b.prod){PDX=b.prod;applyProd()}if(b.photos){PH=b.photos;applyPhotos()}if(b.stock&&b.stock.s)applyStock(b.stock);else render()}
 const getJ=u=>fetch(u).then(r=>r.json());
-const BOOTQ=getJ(LOGURL+'?a=boot').then(b=>{if(!b||!b.boot)throw 0;return b}).catch(()=>({})).then(async b=>{await Promise.all(['stock','photos','prod','newp'].map(async k=>{if(!b[k])b[k]=await getJ(LOGURL+'?a='+k).catch(()=>null)}));return b});
+const BOOTQ=getJ(LOGURL+'?a=boot').then(b=>{if(!b||!b.boot)throw 0;return b}).catch(()=>({})).then(async b=>{await Promise.all(['stock','photos','prod','newp','promo'].map(async k=>{if(!b[k])b[k]=await getJ(LOGURL+'?a='+k).catch(()=>null)}));return b});
 getJ('all.json').then(d=>{P=d;let old=null,oj='';try{oj=localStorage.getItem('nava_boot')||'';old=JSON.parse(oj||'null')}catch(_){}
  if(old)applyBoot(old);else render();initMode();
- BOOTQ.then(b=>{const n={stock:b.stock||(old&&old.stock),photos:b.photos||(old&&old.photos),prod:b.prod||(old&&old.prod),newp:b.newp||(old&&old.newp)},j=JSON.stringify(n);if(j===oj)return;applyBoot(n);try{localStorage.setItem('nava_boot',j)}catch(_){}});
+ BOOTQ.then(b=>{const n={stock:b.stock||(old&&old.stock),photos:b.photos||(old&&old.photos),prod:b.prod||(old&&old.prod),newp:b.newp||(old&&old.newp),promo:b.promo||(old&&old.promo)},j=JSON.stringify(n);if(j===oj)return;applyBoot(n);try{localStorage.setItem('nava_boot',j)}catch(_){}});
  return Promise.all(['gal.json','gal2.json'].map(getJ))}).then(([a,b])=>{GB=Object.assign(a,b);applyPhotos();render()}).catch(()=>{if(!P.length)$('main').innerHTML='<p>โหลดรายการสินค้าไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</p>'});
 </script>
 <style>
@@ -928,6 +932,7 @@ async function dsSend(){if(SENDING)return;const L=lines();if(!L.length){smsg('�
  if(!F.length){smsg('กรุณาแนบไฟล์ใบปะหน้า');return}
  if(F.length>5){smsg('แนบได้ไม่เกิน 5 ไฟล์');return}
  if(F.reduce((a,f)=>a+f.size,0)>10e6){smsg('ไฟล์ใหญ่เกินไป (รวมไม่เกิน 10 MB)');return}
+ {const b0=$('send');b0.disabled=true;const ok=await freshP();b0.disabled=false;if(SENDING)return;if(!ok){sheet();smsg('ราคาหรือโปรโมชั่นเพิ่งอัปเดต ตรวจยอดใหม่แล้วกดยืนยันอีกครั้ง');return}}
  SENDING=true;const b=$('send');b.disabled=true;b.textContent='กำลังส่งออเดอร์และแนบใบปะหน้า…';$('msg').textContent='';
  try{const files=[];for(const f of F)files.push({name:f.name,mime:f.type||'application/octet-stream',b64:await dsB64(f)});
   const {c,s}=totals();let text=orderText()+`\n🚚 ส่งแทน ${plat} · เลขออเดอร์ ${pno} · ใบปะหน้า ${F.length} ไฟล์`;
