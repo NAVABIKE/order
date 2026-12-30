@@ -2,6 +2,11 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<script>/* หลังร้านย้ายไป hq.navabike.com (30 ธ.ค. 2569) แยกจากแอปร้านค้า · ลิงก์เดิมพาไปที่ใหม่พร้อมเลขออเดอร์ · เปิดจากไอคอนเก่า = หน้าบอกวิธีลงใหม่ เลื่อนได้วันละครั้ง */
+(function(){if(location.hostname!='order.navabike.com')return;var app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+if(!app)return location.replace('https://hq.navabike.com/admin'+location.hash);
+var l='';try{l=localStorage.getItem('hq_later')}catch(e){}
+if(l!=new Date().toDateString()&&!/[?&]old=1/.test(location.search))location.replace('/moved.html'+location.hash)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="/manifest-admin.json">

@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>NAVA HQ ย้ายที่อยู่แล้ว</title>
+<style>body{margin:0;padding:max(40px,env(safe-area-inset-top)) 24px 40px;font:18px/1.7 system-ui,sans-serif;color:#13213c;background:#fff}main{max-width:420px;margin:0 auto}img{width:80px;border-radius:18px}h1{font-size:26px;line-height:1.35;margin:14px 0 6px}ol{padding-left:24px;margin:10px 0}li{margin:8px 0}button{display:block;width:100%;min-height:54px;border-radius:12px;padding:12px;font:600 18px system-ui,sans-serif;margin-top:14px;border:0;background:#1f3f7a;color:#fff}button.o{background:#fff;color:#1f3f7a;border:1.5px solid #c9d2e2}</style></head>
+<body><main><img src="/icon-admin-192.png" alt=""><h1>NAVA HQ ย้ายที่อยู่แล้ว</h1>ลงไอคอนใหม่ครั้งเดียว ใช้เวลาไม่กี่นาที
+<ol><li>กดคัดลอกที่อยู่ด้านล่าง</li><li>เปิด <b>Safari</b> (iPhone) หรือ <b>Chrome</b> (Android) แล้ววาง <b>hq.navabike.com</b></li><li>เข้าด้วยชื่อกับ PIN เดิม</li><li>iPhone: กดแชร์ → เพิ่มไปยังหน้าจอโฮม<br>Android: กด ⋮ → ติดตั้งแอป</li><li>เปิดจากไอคอนใหม่ กดกระดิ่ง แล้วเปิดแจ้งเตือน</li><li>ลบไอคอนอันเก่าทิ้ง จะได้ไม่เด้งซ้ำ</li></ol>
+<button id="c">คัดลอก hq.navabike.com</button><button class="o" id="l">วันนี้ใช้แบบเดิมไปก่อน</button></main>
+<script>
+document.getElementById('c').onclick=function(){var b=this;navigator.clipboard.writeText('https://hq.navabike.com').then(function(){b.textContent='คัดลอกแล้ว เปิดเบราว์เซอร์แล้ววางได้เลย'},function(){b.textContent='พิมพ์เองได้เลย: hq.navabike.com'})};
+document.getElementById('l').onclick=function(){try{localStorage.setItem('hq_later',new Date().toDateString())}catch(e){}location.replace('/admin?old=1'+location.hash)};
+</script></body></html>
