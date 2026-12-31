@@ -19,7 +19,7 @@ if(l!=new Date().toDateString()&&!/[?&]old=1/.test(location.search))location.rep
 <script>/* รูปที่โหลดพลาด (เช่นช่วงเว็บกำลังอัปเดต) ให้ลองโหลดใหม่เองหนึ่งครั้ง */
 document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&!i.dataset.again&&/(^|\/)(img|pre)\/|logo-/.test(i.getAttribute('src')||'')){i.dataset.again=1;i.src=i.src.split('?')[0]+'?r='+Math.floor(Date.now()/864e5)}},true)</script>
 <title>NAVA HQ</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://navabike-api.arrtid.workers.dev" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0b2a5b;--green:#008c45;--red:#e2231a;--line:#e3e7ee;--mut:#5a6270;--bg:#f4f6fa}
 *{box-sizing:border-box}body{margin:0;font-family:"Sarabun","Noto Sans Thai",system-ui,sans-serif;background:var(--bg);color:#1c2430;font-size:15px}
