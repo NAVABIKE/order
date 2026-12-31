@@ -98,7 +98,8 @@ export const TOP = {
   pay: { n: 'ร้านแจ้งโอนเงิน', r: ['all', 'acct'], d: ['all', 'acct'] }, pre: { n: 'ร้านจองรถล็อตใหม่', r: ['all', 'acct'], d: ['all'] },
   acc: { n: 'ใบเบิกจัดเสร็จ รอย้ายคลัง / เปิดบิล', r: ['all', 'acct'], d: ['acct'] }, hp: { n: 'คุณโอมขอจัดของ รออนุมัติ', r: ['all', 'acct'], d: ['all', 'acct'] },
   req: { n: 'ใบเบิกใหม่ รอจัดของ', r: ['all', 'acct', 'pick'], d: ['pick'] }, bil: { n: 'ออเดอร์ร้านค้า รอจัดของ', r: ['all', 'pick'], d: ['pick'] },
-  rdy: { n: 'ใบเบิกจัดเสร็จ มารับได้', r: ['all', 'shop'], d: ['shop'] }, okp: { n: 'ได้รับอนุมัติให้จัดของ', r: ['tech'], d: ['tech'] } };
+  rdy: { n: 'ใบเบิกจัดเสร็จ มารับได้', r: ['all', 'shop'], d: ['shop'] }, lon: { n: 'ของหน้าร้านถูกยืม รอรับทราบ', r: ['shop'], d: ['shop'] },
+  ldn: { n: 'ของยืมที่โกดังไม่มี รอย้ายคลัง 30→02', r: ['all', 'acct', 'shop'], d: ['acct'] }, ldw: { n: 'ของยืมที่โกดังไม่มี รอหน้าร้านเปิดบิลคืนหวานรถพับ', r: ['all', 'shop'], d: ['shop'] }, okp: { n: 'ได้รับอนุมัติให้จัดของ', r: ['tech'], d: ['tech'] } };
 const topOf = (role, tp) => Object.keys(TOP).filter(k => TOP[k].r.includes(role) && (tp == null ? TOP[k].d.includes(role) : tp.split(',').includes(k)));
 async function crew(env) { const m = {}; for (const x of (await env.DB.prepare("SELECT cells FROM rows WHERE k='m:พนักงาน' AND r>1").all()).results) { const c = JSON.parse(x.cells).map(v => String(v ?? '').trim()); if (c[0] && c[2] && c[3]) m[c[0]] = { u: c[0], role: c[2], pin: c[3] }; } return m; }
 const last = k => `r>1 AND k='${k}' AND r>(SELECT last FROM sheets WHERE k='${k}')`;
@@ -108,11 +109,12 @@ export async function tickStaff(env, now = Date.now(), max = 20) {
   const C = await crew(env), A = []; for (const d of D) if (C[d.u] && await sha(d.id + '|' + C[d.u].pin) === d.ph) A.push(d); D = A; if (!D.length) return 0;      // ลาออก / เปลี่ยน PIN = ไม่ส่ง
   for (const d of D) d.tops = topOf(C[d.u].role, d.tp);
   const from = now - 864e5, Q = [], E = (k, id, t, m, only) => { for (const d of D) if ((!only || d.u === only) && t > d.subt && d.tops.includes(k)) Q.push({ d, id: `s|${d.id}|${k}|${id}`, m }); };
-  const [O, P, R, V] = (await env.DB.batch([
+  const [O, P, R, V, Y] = (await env.DB.batch([
     env.DB.prepare(`SELECT json_extract(cells,'$[1]') id,json_extract(cells,'$[2]') ty,json_extract(cells,'$[4]') shop,json_extract(cells,'$[6]') n,json_extract(cells,'$[7]') sum,json_extract(cells,'$[10]') st,json_extract(cells,'$[11]."$d"') u FROM rows WHERE ${last('m:ออเดอร์')}-500 AND json_extract(cells,'$[10]') IN ('ใหม่','เปิดบิลแล้ว') AND json_extract(cells,'$[11]."$d"')>?`).bind(from),
     env.DB.prepare(`SELECT json_extract(cells,'$[1]') id,json_extract(cells,'$[2]') co,json_extract(cells,'$[3]') shop,json_extract(cells,'$[6]') amt,json_extract(cells,'$[0]."$d"') t FROM rows WHERE ${last('m:แจ้งโอน')}-200 AND json_extract(cells,'$[11]')='รอตรวจ' AND json_extract(cells,'$[0]."$d"')>?`).bind(from),
     env.DB.prepare(`SELECT json_extract(cells,'$[13]') d FROM rows WHERE ${last('m:เบิกหน้าร้าน')}-200 AND json_extract(cells,'$[3]') IN ('รอจัดของ','จัดของแล้ว','รับของแล้ว')`),
-    env.DB.prepare(`SELECT json_extract(cells,'$[1]') lot,json_extract(cells,'$[3]') shop,json_extract(cells,'$[6]') n,json_extract(cells,'$[11]') st,json_extract(cells,'$[13]') d,json_extract(cells,'$[14]') k,json_extract(cells,'$[0]."$d"') t FROM rows WHERE ${last('m:จองรถ')}-300 AND json_extract(cells,'$[0]."$d"')>?`).bind(from)])).map(x => x.results);
+    env.DB.prepare(`SELECT json_extract(cells,'$[1]') lot,json_extract(cells,'$[3]') shop,json_extract(cells,'$[6]') n,json_extract(cells,'$[11]') st,json_extract(cells,'$[13]') d,json_extract(cells,'$[14]') k,json_extract(cells,'$[0]."$d"') t FROM rows WHERE ${last('m:จองรถ')}-300 AND json_extract(cells,'$[0]."$d"')>?`).bind(from),
+    env.DB.prepare(`SELECT json_extract(cells,'$[1]') d FROM rows WHERE ${last('d:ยืมหน้าร้าน')}-200`)])).map(x => x.results);
   const B = n => Number(n || 0).toLocaleString('en-US') + ' บาท';
   for (const o of O) { const ret = o.ty === 'ลูกค้าปลีก' || o.ty === 'ปลีกออนไลน์', u = '/admin#' + o.id, g = 'a' + o.id;
     if (o.st === 'ใหม่') E(ret ? 'ret' : 'ord', o.id, o.u, { t: ret ? 'ออเดอร์ลูกค้าปลีกใหม่' : o.ty === 'ส่งแทน' ? 'ออเดอร์ส่งแทนใหม่' : 'ออเดอร์ร้านค้าใหม่', b: `${o.shop} · ${o.n} ชิ้น · ${B(o.sum)}`, u, g });
@@ -123,8 +125,12 @@ export async function tickStaff(env, now = Date.now(), max = 20) {
       if (q.hp && !q.hp.ok && q.hp.t > from) E('hp', q.id + '|' + q.hp.t, q.hp.t, { t: 'ขอจัดของ รออนุมัติ', b: `คุณ${q.hp.by} ขอจัดใบ ${q.id}`, u, g });
       if (q.hp && q.hp.ok && q.hp.ok.t > from) E('okp', q.id + '|' + q.hp.ok.t, q.hp.ok.t, { t: 'อนุมัติแล้ว จัดของได้เลย', b: `ใบ ${q.id} · อนุมัติโดยคุณ${q.hp.ok.by}`, u, g }, q.hp.by); }
     else { const t = q.pick && q.pick.t, has = co => !q.ln && (q.items || []).some(x => x.co === co && !x.no && (x.got == null || x.got > 0)); if (!(t > from)) continue;
-      if (q.st === 'จัดของแล้ว') E('rdy', q.id, t, { t: 'ใบเบิกจัดเสร็จแล้ว', b: `${q.id} · มารับของได้`, u, g });
+      if (q.st === 'จัดของแล้ว') E('rdy', q.id, t, q.ln ? { t: 'ของที่ยืมไปกำลังมาคืน', b: `${q.id} · ได้ของแล้วกดรับของคืนด้วย`, u, g } : { t: 'ใบเบิกจัดเสร็จแล้ว', b: `${q.id} · มารับของได้`, u, g });
       const need = [has('nava') && !q.mv && 'ย้ายคลังนาวาไบค์', has('wan') && !q.bill && 'เปิดบิลหวานรถพับ'].filter(Boolean); if (need.length) E('acc', q.id, t, { t: 'ใบเบิกจัดเสร็จ รอบัญชี', b: `${q.id} · รอ${need.join(' และ')}`, u, g }); } }
+  for (const x of Y) { let l; try { l = JSON.parse(x.d); } catch (_) { continue; } if (!l || l.x) continue; const u = '/admin#loan', I = l.items || [];      // ยืมของหน้าร้าน (31 ธ.ค. 2569)
+    if (!l.ak && l.t > from && I.some(i => i.q > (i.ret || 0) + (i.nb || 0) + (i.dn || 0))) E('lon', l.id, l.t, { t: 'ของหน้าร้านถูกยืม กดรับทราบด้วย', b: `คุณ${l.by} ยืมส่งให้ ${l.shop} · ${I.slice(0, 2).map(i => `${i.n} × ${i.q}`).join(', ')}${I.length > 2 ? ` และอีก ${I.length - 2} รายการ` : ''}`, u, g: 'a' + l.id });
+    (l.dc || []).forEach((d, j) => { if (d.ok || d.x || !(d.t > from)) return; const b = `${(I[d.i] || {}).n || ''} × ${d.q} · ยืมส่งให้ ${l.shop}`, g = 'a' + l.id + j;
+      if (d.co === 'wan') E('ldw', l.id + '|' + j, d.t, { t: 'รอหน้าร้านเปิดบิลคืนหวานรถพับ', b, u, g }); else E('ldn', l.id + '|' + j, d.t, { t: 'รอย้ายคลัง 30→02 คืนนาวาไบค์', b, u, g }); }); }
   for (const v of V) { let x = {}; try { x = JSON.parse(v.d); } catch (_) {} const u = '/admin#pre', g = 'v' + v.lot + v.k;
     if (v.st === 'จองแล้ว' && v.n > 0) E('pre', `${v.lot}|${v.k}`, v.t, { t: 'ร้านจองรถล็อตใหม่', b: `ร้าน ${v.shop} · ${v.n} คัน`, u, g });
     for (const e of x.extra || []) if (e.t > from) E('pre', `${v.lot}|${v.k}|${e.t}`, e.t, { t: 'ร้านสั่งรถล็อตใหม่เพิ่ม', b: `ร้าน ${v.shop} · ${Object.values(e.items || {}).reduce((a, n) => a + Number(n || 0), 0)} คัน`, u, g }); }
