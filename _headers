@@ -38,3 +38,5 @@
   Cache-Control: public, max-age=86400
 /demo.js
   Cache-Control: no-cache
+/font/*
+  Cache-Control: public, max-age=2592000
