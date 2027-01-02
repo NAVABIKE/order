@@ -390,7 +390,7 @@ function tfmt(ms){if(!ms)return'';const d=new Date(ms),now=new Date(),hm=d.toTim
 let PW=null,SU=null,ME=null;try{PW=sessionStorage.getItem('nava_admin');SU=JSON.parse(localStorage.getItem('nava_staff')||'null')}catch(_){}
 // SU = {u,pin} พนักงาน (จำไว้ในเครื่อง) · PW = รหัสแอดมินเดิม
 // อ่านอย่างเดียว (คำสั่งที่ไม่อยู่ในนี้ = มีการบันทึก → ข้อมูลที่เคยดึงไว้ถือว่าเก่า)
-const RDO={};'wscode nplist login orders paylist waitlist carts reqs loans catalog svlist svstat activity pre dash arlist phlist pedlist pedcheck payslip label billsug billview sodraft payqr custs cust dst pedhist prcheck promolist'.split(' ').forEach(k=>RDO[k]=1);
+const RDO={};'wscode nplist login orders paylist waitlist carts reqs loans catalog svlist svstat activity pre dash arlist phlist pedlist pedcheck payslip label billsug billview sodraft sojobs payqr custs cust dst pedhist prcheck promolist'.split(' ').forEach(k=>RDO[k]=1);
 let MUT=0,WRN=0,NET=0,SES=0,RC={};   // MUT = นับการบันทึก · WRN = กำลังบันทึกอยู่กี่รายการ · SES = เปลี่ยนทุกครั้งที่ออกจากระบบ
 function netBar(d){NET=Math.max(0,NET+d);let b=$('nbar');if(!b){b=document.createElement('div');b.id='nbar';b.innerHTML='<i></i>';document.body.appendChild(b)}b.classList.toggle('on',NET>0)}
 async function api(o){const b=SU?Object.assign({a:'staff',u:SU.u,pin:SU.pin},o):Object.assign({a:'admin',pw:PW},o),w=!RDO[o.op];
@@ -1412,13 +1412,13 @@ function cuBills(el){const own={};for(const c in CUD.co)for(const b of CUD.co[c]
 let O=[],FIL='ใหม่',Q='',TY='',TIMER=null,LAST=0,BUSY={},OSIG='',OLIM=40,OMORE=null;
 // กำลังพิมพ์/กรอกฟอร์มอยู่ → ยังไม่วาดหน้าใหม่ทับ
 const oHold=()=>ANED||SOPEN||PFORM.id;
-function tickOrders(){if(!oHold())loadOrders()}
+function tickOrders(){soJobs();if(!oHold())loadOrders()}
 function ordersView(){OLIM=40;const hq=(location.hash.match(/NB\d{6}-\d+/i)||[])[0];if(hq){Q=hq.toUpperCase();history.replaceState(null,'',location.pathname)}$('wrap').innerHTML=`<div id="osum"></div><div class="chips" id="chips"></div>
  <div class="bar"><input id="q" type="search" placeholder="ค้นหาทุกสถานะ: เลขออเดอร์ / ร้าน / สินค้า" value="${esc(Q)}"><select id="ty" aria-label="ประเภทออเดอร์" style="flex:0 1 150px;min-width:120px"><option value="">ทุกประเภท</option><option>ร้านค้า</option><option>ส่งแทน</option><option>ลูกค้าปลีก</option><option>ปลีกออนไลน์</option></select>
  <button class="btn o" id="rf">🔄 รีเฟรช</button><span class="upd" id="upd"></span></div><div id="list"><div class="empty">กำลังโหลดออเดอร์…</div></div>`;
  let qt;$('ty').value=TY;$('q').oninput=e=>{Q=e.target.value;OLIM=40;clearTimeout(qt);qt=setTimeout(renderOrders,150)};$('ty').onchange=e=>{TY=e.target.value;OLIM=40;renderOrders()};$('rf').onclick=()=>loadOrders(true);if(ME.role=='pick')$('ty').hidden=true;if(ME.role=='shop'){[...$('ty').options].forEach(x=>{if(x.value&&!RETAIL.includes(x.value))x.remove()});if($('ty').selectedIndex<0)$('ty').value=TY=''}   // หน้าร้านเห็นและแก้ได้เฉพาะออเดอร์ปลีก (เซิร์ฟเวอร์กรองให้แล้ว)
 
- if(LAST)renderOrders();loadOrders();if(canLoW())loLoad();clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden)tickOrders()},60000)}
+ if(LAST)renderOrders();loadOrders();soJobs();if(canLoW())loLoad();clearInterval(TIMER);TIMER=setInterval(()=>{if(TAB=='orders'&&!document.hidden)tickOrders()},60000)}
 async function loadOrders(force){try{const r=await get('orders',{days:60},force?0:2e4);if(!r.ok){if(r.err=='auth')return authFail();throw 0}
   if(LAST&&oHold())return;
   const ids=L=>L.filter(o=>o.st=='ใหม่').map(o=>o.id),was=ids(O),first=!LAST,g=JSON.stringify(r.orders);
@@ -1450,7 +1450,7 @@ function renderOrders(){if(ME&&ME.role=='pick')return renderPick();const cnt={};
   <div>${oBadge(o)}</div>
   <div class="sum">${fmt(o.sum)} <span class="t" style="font-weight:400">· ${o.n} ชิ้น</span></div>
   ${o.type=='ส่งแทน'||o.ds?dsHtml(o):''}<pre>${esc(o.items)}</pre>${o.ship?`<div class="ship">🚚 ค่าขนส่ง ${fmt(o.ship)} · <b>รวมทั้งสิ้น ${fmt((Number(o.sum)||0)+o.ship)}</b></div>`:''}${o.note?`<div class="note">📝 ${esc(o.note)}</div>`:''}
-  ${anoteHtml(o)}${billHtml(o)}
+  ${anoteHtml(o)}${billHtml(o)}${soLine(o)}
   <div class="tools">${canShip()?`<button class="tool" data-ship="${esc(o.id)}">🚚 ${o.ship?'แก้ค่าขนส่ง':'ค่าขนส่ง'}</button>`:''}${canNote()&&!o.anote&&ANED!=o.id?`<button class="tool" data-an="${esc(o.id)}">💬 หมายเหตุ</button>`:''}${soBtn(o)}${loBtn(o)}<button class="tool" data-cp="${esc(o.id)}">📋 คัดลอก</button></div>
   ${SOPEN==o.id&&canBill()?soPanel(o):''}
   ${o.su&&o.st!='ใหม่'?`<div class="t">เปลี่ยนสถานะ ${tfmt(o.su)}</div>`:''}${oActs(o)}</div>`}).join('')+'</div>'+(A.length>L.length?`<button class="btn o more" id="omore">แสดงเพิ่ม (เหลืออีก ${A.length-L.length})</button>`:'');
@@ -1493,31 +1493,66 @@ async function setSt(id,s,undo){const o=O.find(x=>x.id==id);if(!o||o.st==s||BUSY
  const old=o.st,su=o.su;o.st=s;o.su=Date.now();BUSY[id]=1;OMORE=null;const bill=!undo&&s=='เปิดบิลแล้ว'&&canBill()&&!o.bz;if(BOPEN==id)BOPEN=null;if(bill)billOpen(id);else renderOrders();
  let ok=false;try{const r=await api({op:'status',id,st:s});if(!r.ok){if(r.err=='auth')return authFail();throw 0}ok=true}catch(e){const x=O.find(y=>y.id==id)||o;x.st=old;x.su=su;if(BOPEN==id)BOPEN=null;toast(`บันทึกสถานะ ${id} ไม่สำเร็จ ลองใหม่อีกครั้ง`,{err:1})}
  delete BUSY[id];renderOrders();if(ok)undo?toast(`${id} กลับเป็น "${stL(s)}" แล้ว`):toast(`${id} → ${stL(s)}`,{act:'เลิกทำ',fn:()=>setSt(id,old,1)})}
-// ---------- ใบสั่งขาย Express จากออเดอร์ (22 ธ.ค. 2569) — ดู/คัดลอกอย่างเดียว ยังไม่ส่งเข้า Express เอง ----------
-let SOPEN=null,SOD=null,SOP={};const SOVAT={nava:'1 - รวม VAT',wan:'ไม่มี VAT'};
-function soBtn(o){return !canBill()||o.st=='ยกเลิก'?'':`<button class="tool${SOPEN==o.id?' on':''}" data-so="${esc(o.id)}">📝 ${SOPEN==o.id?'ปิดใบสั่งขาย':'ใบสั่งขาย'}</button>`}
-function soName(k){const [id,i]=String(k).split(':'),p=(PROD||[]).find(x=>String(x.id)==id);if(!p)return k;const v=p.v&&p.v[i];return p.name+(v&&v[0]?' · '+v[0]:'')}
-function soPick(s){return SOP[s]=SOP[s]||{cust:null,code:{}}}
-function soCust(s){const c=SOD.co[s].cust||[],p=soPick(s);return p.cust!=null?p.cust:c.length==1?c[0].c:''}
+// ---------- ใบสั่งขายเข้า Express เอง (2 ม.ค. 2570) — กดยืนยัน → เข้าคิว → โปรแกรมในเครื่องคุณเปิ้ลเขียนลง Express แล้วส่งเลขที่กลับ ----------
+// ตอนนี้ลงฐานทดลอง (SOD.base จากเซิร์ฟเวอร์) · ราคา = ราคาที่ร้านเห็นตอนสั่ง อ่านจากข้อความออเดอร์ · ของแถมแยกบรรทัด ราคา 0 เหมือนที่คุณเปิ้ลเปิดบิล
+let SOPEN=null,SOD=null,SOP={},SOJ={},SOHB=null,SOT=null,SOBUSY='';const SOVAT={nava:'รวม VAT',wan:'ไม่มี VAT'};
+const soWait=j=>!!j&&(j.st=='wait'||j.st=='run'),soTest=b=>/^TEST/.test(b||''),soB=b=>soTest(b)?'ฐานทดลอง '+b:'Express';
+function soBtn(o){if(!canBill()||o.st=='ยกเลิก')return '';const J=SOJ[o.id]||[],t=J.some(j=>j.st=='done')?'ดูใบสั่งขาย':o.code?'ยืนยันลง Express':'ใบสั่งขาย';return `<button class="tool${SOPEN==o.id?' on':''}" data-so="${esc(o.id)}">📝 ${SOPEN==o.id?'ปิดใบสั่งขาย':t}</button>`}
+function soOff(hb){const m=hb?Math.round((Date.now()-hb.t)/6e4):null;return m===null?'ยังไม่ได้ติดตั้งโปรแกรมที่เครื่องคุณเปิ้ล':m>5?'เครื่องคุณเปิ้ลไม่ได้ออนไลน์ ('+(m<90?m+' นาที':m<2880?Math.round(m/60)+' ชม.':Math.round(m/1440)+' วัน')+'แล้ว) จะลงให้เองเมื่อเปิดเครื่อง':''}
+function soTxt(j){return j.st=='done'?`<b style="color:#15803d">✓ ${esc(j.so)}</b>${j.msg?' · '+esc(j.msg):''}`:j.st=='err'?`<b class="dn">✖ ยังไม่ได้ลง</b> ${esc(j.msg)}`:j.st=='cancel'?`ยกเลิกแล้ว${j.msg?' · '+esc(j.msg):''}`:`<b style="color:#b45309">⏳ ${j.st=='run'?'กำลังเขียนลง Express…':'รอลง Express'}</b>${soOff(SOHB)?' · '+soOff(SOHB):''}`}
+function soLine(o){if(!canBill())return '';const J=(SOJ[o.id]||[]).filter(j=>j.st!='cancel');return J.map(j=>`<div class="bil">${soTest(j.base)?'🧪':'📝'} ใบสั่งขาย ${BCO[j.src]||j.src}${soTest(j.base)?' (ฐานทดลอง)':''}: ${soTxt(j)}${j.st=='done'&&o.st=='ยกเลิก'?' <b class="dn">⚠️ ออเดอร์ยกเลิกแล้ว ต้องยกเลิกใบนี้ใน Express ด้วย</b>':''}</div>`).join('')}
+async function soJobs(){if(!canBill())return;clearTimeout(SOT);try{const r=await api({op:'sojobs'});if(r&&r.ok){const M={};r.jobs.forEach(j=>(M[j.id]=M[j.id]||[]).push(j));const ch=JSON.stringify(M)!=JSON.stringify(SOJ);SOJ=M;SOHB=r.hb;
+  if(SOD&&SOD.jobs&&SOPEN)(M[SOPEN]||[]).forEach(j=>{if(SOD.base[j.src]==j.base&&!(SOD.jobs[j.src]&&SOD.jobs[j.src].u>j.u))SOD.jobs[j.src]=Object.assign({chg:SOD.jobs[j.src]&&SOD.jobs[j.src].chg},j)});
+  if(ch&&TAB=='orders'&&!ANED&&!PFORM.id&&!(document.activeElement&&document.activeElement.dataset&&(document.activeElement.dataset.sop||document.activeElement.dataset.soc)))renderOrders()}}catch(_){}
+ if(Object.values(SOJ).some(J=>J.some(soWait)))SOT=setTimeout(()=>{if(TAB=='orders'&&!document.hidden)soJobs()},8000)}
+function soP(k){const [id,i]=String(k).split(':'),p=(PROD||[]).find(x=>String(x.id)==id);return p?{p,lab:p.v&&p.v[i]&&p.v[i][0]||''}:null}
+function soName(k){const x=soP(k);return x?(x.p.nm2||x.p.name)+(x.lab?' · '+x.lab:''):k}
+const soSn=n=>String(n).replace(/\b(RoyalBaby|FIKA|BICECO|DAHON|Dahon|G-PRO ONE|ONEGOO|Litepro|LP|Kenda)\b/g,'').replace(/\(\s*\)/g,'').replace(/\s{2,}/g,' ').trim();   // ต้องตรงกับ sname ใน index.html
+// อ่านราคาต่อหน่วยและของแถมจากข้อความออเดอร์ · อ่านไม่ออก = เว้นว่างให้คนใส่
+function soPrices(o,K){const L=[],F=[],R={p:{},f:{},off:0},lb=k=>{const x=soP(k);return x?[x.p.nm2,x.p.name].filter(Boolean).map(n=>soSn(n)+(!x.lab||x.lab=='มาตรฐาน'?'':` (${x.lab})`)):[]},num=t=>Number(t.replace(/,/g,''));
+ String(o.items||'').split('\n').forEach(t=>{let m=t.match(/^\d+\. (.+) x(\d+) = ฿([\d,]+)/);if(m)return L.push({n:m[1].trim(),q:+m[2],a:num(m[3])});m=t.match(/^🎁 .*\): (.+) −฿([\d,]+)$/);if(m)return F.push({n:m[1].trim(),a:num(m[2])});m=t.match(/^🎁 .* −฿([\d,]+)$/);if(m)R.off+=num(m[1])});
+ const left=[];for(const [k,q] of K){const i=L.findIndex(l=>l.q==q&&lb(k).includes(l.n));if(i>=0){R.p[k]=L[i].a/q;L.splice(i,1)}else left.push([k,q])}
+ left.forEach(([k,q])=>{const A=L.filter(l=>l.q==q);if(A.length==1&&left.filter(x=>x[1]==q).length==1)R.p[k]=A[0].a/q});
+ F.forEach(f=>{const k=K.map(x=>x[0]).find(k=>lb(k).includes(f.n));if(k)R.f[k]=(R.f[k]||0)+1;else R.off+=f.a});return R}
+function soPick(s){return SOP[s]=SOP[s]||{cust:null,code:{},p:{}}}
+function soCust(s){const c=SOD.co[s].cust||[],p=soPick(s),l=SOD.lc&&SOD.lc[s];return p.cust!=null?p.cust:l&&(c.some(x=>x.c==l)||!c.length)?l:c.length==1?c[0].c:''}
 function soCode(s,l){const p=soPick(s).code[l.k];return p||(l.codes.length==1?l.codes[0].c:'')}
+// บรรทัดที่จะลงจริง: [คีย์, รหัส, จำนวน, ราคา, แถม?]
+function soRows(s){const R=[];SOD.co[s].lines.forEach(l=>{const c=soCode(s,l),f=Math.min(SOD.pr.f[l.k]||0,l.q),e=soPick(s).p[l.k],p=e!==undefined?e:SOD.pr.p[l.k];if(l.q-f>0)R.push({l,c,q:l.q-f,p:p===undefined?'':p});if(f)R.push({l,c,q:f,p:0,free:1})});return R}
+const soSum=s=>soRows(s).reduce((a,r)=>a+r.q*Number(r.p||0),0),soMiss=s=>!soCust(s)?'เลือกลูกค้าก่อน':soRows(s).some(r=>!r.c||r.p==='')?'ใส่รหัสและราคาให้ครบก่อน':'',soLab=s=>SOBUSY==s?'กำลังส่ง…':soMiss(s)||`✅ ยืนยัน ลง${soB(SOD.base[s])}`;
+function soWarn(o){const K=Object.keys(SOD.co),R=K.flatMap(soRows),tot=K.reduce((a,s)=>a+soSum(s),0),d=Math.abs(Math.round((tot-(Number(o.sum)||0))*100)/100);if(!K.length||d<1||R.some(r=>r.p==='')||K.every(s=>{const j=SOD.jobs[s];return !SOD.base[s]||soWait(j)||j&&j.st=='done'}))return '';
+ return `<div class="bilp"><b class="dn">⚠️ ยอดรวม ${fmt(tot)} ไม่ตรงกับออเดอร์ ${fmt(o.sum)}</b> (ต่าง ${fmt(d)})${SOD.pr.off?' ออเดอร์นี้มีส่วนลด '+fmt(SOD.pr.off)+' ที่ไม่ได้ใส่ให้':''}${SOD.none.length?' มีรายการที่ยังไม่ผูกรหัส':''} ตรวจราคาก่อนยืนยัน</div>`}
+// พิมพ์ราคา/รหัสลูกค้า: แก้เฉพาะยอดกับปุ่ม ไม่วาดการ์ดใหม่ (กดปุ่มต่อได้เลย)
+function soUpd(){const L=$('list'),o=O.find(x=>x.id==SOPEN);if(!o||!SOD||!SOD.co)return;L.querySelectorAll('[data-sosum]').forEach(e=>e.textContent=fmt(soSum(e.dataset.sosum)));L.querySelectorAll('[data-sosend]').forEach(b=>{const s=b.dataset.sosend;b.disabled=!!(soMiss(s)||SOBUSY);b.textContent=soLab(s)});const w=L.querySelector('[data-sowarn]');if(w)w.innerHTML=soWarn(o)}
 function soPanel(o){if(!SOD)return '<div class="bilp">กำลังเตรียมใบสั่งขาย…</div>';if(SOD.err)return `<div class="bilp">${esc(SOD.err)}</div>`;
  const K=['nava','wan'].filter(s=>SOD.co[s]);let h='';
- K.forEach(s=>{const c=SOD.co[s],C=c.cust||[],cu=soCust(s);const miss=(cu?0:1)+c.lines.filter(l=>!soCode(s,l)).length;
-  h+=`<div class="bilp so"><div><b>${BCO[s]}</b> · ใบสั่งขายถัดไป <b>${esc(c.no||'-')}</b> · ประเภทราคา <b>${SOVAT[s]}</b></div>
-  <div style="margin:6px 0">ลูกค้า Express: ${C.length>1?`<select data-soc="${s}"><option value="">— เลือก —</option>${C.map(x=>`<option value="${esc(x.c)}" ${cu==x.c?'selected':''}>${esc(x.c)}${x.n?' '+esc(x.n):''} (${x.k} บิล)</option>`).join('')}</select>`:C.length?`<b>${esc(C[0].c)}</b> ${esc(C[0].n||'')}`:`<input data-soc="${s}" value="${esc(cu)}" placeholder="พิมพ์รหัสลูกค้า" style="width:150px"> <span class="dn">ยังไม่เคยเปิดบิลให้ร้านนี้</span>`}</div>
-  <table class="sot"><tr><th>รหัส</th><th>จำนวน</th><th>คงเหลือ</th><th>เคยขาย</th></tr>${c.lines.map(l=>{const cd=soCode(s,l),x=l.codes.find(y=>y.c==cd)||{};
-   return `<tr><td>${l.codes.length>1?`<select data-sok="${s}|${esc(l.k)}"><option value="">— เลือกรหัส —</option>${l.codes.map(y=>`<option value="${esc(y.c)}" ${cd==y.c?'selected':''}>${esc(y.c)} (เหลือ ${y.s})</option>`).join('')}</select>`:`<b>${esc(cd)}</b>`}<div class="t">${esc(x.n||soName(l.k))}</div></td><td>${l.q}</td><td class="${cd&&x.s<l.q?'dn':''}">${cd?x.s:'-'}</td><td>${x.p?fmt(x.p):'-'}</td></tr>`}).join('')}</table>
-  ${c.lines.some(l=>{const x=l.codes.find(y=>y.c==soCode(s,l));return x&&x.s<l.q})?'<div class="dn" style="margin-top:4px">⚠️ มีรายการที่สต๊อกไม่พอ ตรวจก่อนเปิดบิล</div>':''}
-  <button class="btn" data-socp="${s}" ${miss?'disabled':''} style="padding:6px 12px;margin-top:8px">${miss?'เลือกรหัสให้ครบก่อน':'📋 คัดลอกให้โปรแกรมช่วยคีย์'}</button></div>`});
+ K.forEach(s=>{const c=SOD.co[s],C=c.cust||[],cu=soCust(s),base=SOD.base[s],j=SOD.jobs[s],lock=soWait(j)||j&&j.st=='done',R=soRows(s);
+  const cs=C.length>1?`<select data-soc="${s}"><option value="">— เลือก —</option>${C.map(x=>`<option value="${esc(x.c)}" ${cu==x.c?'selected':''}>${esc(x.c)}${x.n?' '+esc(x.n):''} (${x.k} บิล)</option>`).join('')}</select>`:C.length?`<b>${esc(C[0].c)}</b> ${esc(C[0].n||'')}`:`<input data-soc="${s}" value="${esc(cu)}" placeholder="พิมพ์รหัสลูกค้า" style="width:150px"> <span class="dn">ยังไม่เคยเปิดบิลให้ร้านนี้</span>`;
+  h+=`<div class="bilp so"><div><b>${BCO[s]}</b> · ${SOVAT[s]}${base?` · ลง${soB(base)}`:''}</div>
+  ${j&&j.st!='cancel'?`<div style="margin:6px 0">${soTxt(j)}${j.st=='done'||soWait(j)?` <span class="t">ลูกค้า ${esc(j.cust)} · ${fmt(j.sum)} · ${esc(j.by)}</span>`:''}</div>${lock&&j.chg?'<div class="dn">⚠️ ร้านแก้ออเดอร์หลังยืนยัน ใบใน Express ยังเป็นรายการเดิม ต้องแก้ใน Express เอง</div>':''}`:''}
+  ${lock?'':`<div style="margin:6px 0">ลูกค้า Express: ${cs}</div>
+  <table class="sot"><tr><th>รหัส</th><th>จำนวน</th><th>คงเหลือ</th><th>ราคา</th></tr>${R.map(r=>{const l=r.l,x=l.codes.find(y=>y.c==r.c)||{};
+   return `<tr><td>${!r.free&&l.codes.length>1?`<select data-sok="${s}|${esc(l.k)}"><option value="">— เลือกรหัส —</option>${l.codes.map(y=>`<option value="${esc(y.c)}" ${r.c==y.c?'selected':''}>${esc(y.c)} (เหลือ ${y.s})</option>`).join('')}</select>`:`<b>${esc(r.c)||'-'}</b>`}<div class="t">${esc(x.n||soName(l.k))}</div></td><td>${r.q}</td><td class="${r.c&&x.s<l.q?'dn':''}">${r.c?x.s:'-'}</td><td>${r.free?'แถม':`<input data-sop="${s}|${esc(l.k)}" inputmode="decimal" value="${esc(r.p)}" placeholder="ราคา" aria-label="ราคาต่อหน่วย" style="width:100%;max-width:80px;box-sizing:border-box;text-align:right;padding:4px 5px;border:1px solid #cbd5e1;border-radius:6px;${r.p===''?'border-color:#dc2626':''}">`}</td></tr>`}).join('')}</table>
+  <div style="text-align:right;margin-top:4px">รวม <b data-sosum="${s}">${fmt(soSum(s))}</b></div>
+  ${R.some(r=>{const x=r.l.codes.find(y=>y.c==r.c);return x&&x.s<r.l.q})?'<div class="dn" style="margin-top:4px">⚠️ มีรายการที่สต๊อกไม่พอ ตรวจก่อนยืนยัน</div>':''}
+  ${!base?'<div class="t">บริษัทนี้ยังไม่เปิดให้ลง Express เอง คีย์เหมือนเดิมไปก่อน</div>':!o.code?'<div class="t">ลงเองได้เฉพาะออเดอร์ร้านค้า</div>':`<button class="btn" data-sosend="${s}" ${soMiss(s)||SOBUSY?'disabled':''} style="padding:8px 14px;margin-top:8px">${soLab(s)}</button>${soOff(SOD.hb)?`<div class="t" style="margin-top:4px">${soOff(SOD.hb)}</div>`:''}`}`}
+  ${j&&j.st=='wait'?`<button class="btn xq" data-socancel="${s}" style="padding:6px 12px">ยกเลิกการส่ง</button>`:''}</div>`});
+ h+=`<div data-sowarn>${soWarn(o)}</div>`;
+ if(o.ship)h+=`<div class="bilp t">ค่าขนส่ง ${fmt(o.ship)} ไม่ได้ใส่ในใบสั่งขาย</div>`;
  if(SOD.none.length)h+=`<div class="bilp"><b class="dn">❗ ยังไม่ผูกรหัส Express ${SOD.none.length} รายการ</b> ต้องคีย์เอง: ${SOD.none.map(x=>esc(soName(x.k))+' × '+x.q).join(', ')}</div>`;
  return h||'<div class="bilp">ออเดอร์นี้ไม่มีข้อมูลรายการสินค้าแบบแยกรหัส</div>'}
 async function soOpen(id){if(SOPEN==id){SOPEN=null;return renderOrders()}SOPEN=id;SOD=null;SOP={};renderOrders();let d;
- try{const [r]=await Promise.all([api({op:'sodraft',id}),PROD?0:ensureData()]);if(!r.ok)throw new Error(r.msg||'');d=r}catch(e){d={err:'โหลดไม่สำเร็จ '+(e.message||'')}}if(SOPEN==id){SOD=d;renderOrders()}}
-function soText(s){const c=SOD.co[s];return ['NAVASO1',s,c.no||'',soCust(s),SOPEN,c.lines.length].join('\t')+'\r\n'+c.lines.map(l=>soCode(s,l)+'\t'+l.q).join('\r\n')+'\r\nEND'}
-function soBind(){const L=$('list');L.querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>loOrder(b.dataset.lo));L.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>soOpen(b.dataset.so));
- L.querySelectorAll('[data-soc]').forEach(x=>x.onchange=()=>{soPick(x.dataset.soc).cust=x.value.trim().toUpperCase();renderOrders()});
- L.querySelectorAll('[data-sok]').forEach(x=>x.onchange=()=>{const i=x.dataset.sok.indexOf('|');soPick(x.dataset.sok.slice(0,i)).code[x.dataset.sok.slice(i+1)]=x.value;renderOrders()});
- L.querySelectorAll('[data-socp]').forEach(b=>b.onclick=async()=>{const t=b.textContent;try{await navigator.clipboard.writeText(soText(b.dataset.socp));b.textContent='✅ คัดลอกแล้ว'}catch(_){b.textContent='✖ คัดลอกไม่ได้'}setTimeout(()=>b.textContent=t,1800)})}
+ try{const [r]=await Promise.all([api({op:'sodraft',id}),ensureData()]);if(!r.ok)throw new Error(r.msg||'');d=r;const o=O.find(x=>x.id==id),K=[];for(const s in d.co)d.co[s].lines.forEach(l=>K.push([l.k,l.q]));d.none.forEach(x=>K.push([x.k,x.q]));d.pr=soPrices(o,K);SOHB=d.hb}catch(e){d={err:'โหลดไม่สำเร็จ '+(e.message||'')}}if(SOPEN==id){SOD=d;renderOrders()}}
+async function soSend(s){if(SOBUSY)return;const id=SOPEN,D=SOD;SOBUSY=s;renderOrders();
+ try{const r=await api({op:'sosend',id,src:s,cust:soCust(s),lines:soRows(s).map(x=>({k:x.l.k,c:x.c,q:x.q,p:Number(x.p)}))});if(!r.ok){if(r.err=='auth')return authFail();throw new Error(r.msg||'')}D.jobs[s]=r.job;SOJ[id]=(SOJ[id]||[]).filter(j=>j.j!=r.job.j).concat(r.job);toast(r.old?`${id} ส่งไปแล้วก่อนหน้านี้`:`${id} เข้าคิวลง Express แล้ว`)}
+ catch(e){toast('ส่งไม่สำเร็จ '+(e.message||'ลองใหม่อีกครั้ง'),{err:1})}finally{SOBUSY='';renderOrders()}clearTimeout(SOT);SOT=setTimeout(soJobs,4000)}
+async function soCancel(s){const id=SOPEN,D=SOD;try{const r=await api({op:'socancel',id,src:s});if(!r.ok)throw new Error(r.msg||'');D.jobs[s]=r.job;toast('ยกเลิกการส่งแล้ว')}catch(e){toast(e.message||'ยกเลิกไม่สำเร็จ',{err:1})}await soJobs();renderOrders()}
+function soBind(){const L=$('list'),cut=v=>{const i=v.indexOf('|');return [v.slice(0,i),v.slice(i+1)]};L.querySelectorAll('[data-lo]').forEach(b=>b.onclick=()=>loOrder(b.dataset.lo));L.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>soOpen(b.dataset.so));
+ L.querySelectorAll('[data-soc]').forEach(x=>x[x.tagName=='SELECT'?'onchange':'oninput']=()=>{soPick(x.dataset.soc).cust=x.value.trim().toUpperCase();soUpd()});
+ L.querySelectorAll('[data-sok]').forEach(x=>x.onchange=()=>{const [s,k]=cut(x.dataset.sok);soPick(s).code[k]=x.value;renderOrders()});
+ L.querySelectorAll('[data-sop]').forEach(x=>x.oninput=()=>{const [s,k]=cut(x.dataset.sop),v=x.value.replace(/[,\s฿]/g,''),n=Number(v);soPick(s).p[k]=v!==''&&n>=0&&isFinite(n)?Math.round(n*100)/100:'';x.style.borderColor=soPick(s).p[k]===''?'#dc2626':'';soUpd()});
+ L.querySelectorAll('[data-sosend]').forEach(b=>b.onclick=()=>soSend(b.dataset.sosend));
+ L.querySelectorAll('[data-socancel]').forEach(b=>b.onclick=()=>soCancel(b.dataset.socancel))}
 // ---------- ผูกออเดอร์กับบิล Express (20 ธ.ค. 2569) — ให้ร้านเห็นของที่เปิดบิลจริง ----------
 const BCO={nava:'นาวาไบค์',wan:'หวานรถพับ',ccnv:'CCNV'};let BOPEN=null,BSUG=null,BSEL={};
 function canBill(){return ME&&['all','admin','acct'].includes(ME.role)}
@@ -1968,7 +2003,7 @@ async function loOrder(id){const o=O.find(x=>x.id==id);if(!o)return;const el=svS
 
 // ---------- stock upload ----------
 var PROD=null,CM=null,CUR=null,FILES=[],CHG=null,DONE='';
-async function ensureData(){if(!PROD){const [a,c,s]=await Promise.all([loadAll(),fetch('codemap.json').then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{},d:{}}))]);PROD=a;CM=c;CUR=s;try{const o=await api({op:'pedlist'});if(o&&o.ok)cmMerge(CM,o.prods)}catch(_){}}}
+async function ensureData(){if(!PROD){const [a,c,s]=await Promise.all([loadAll(),fetch('codemap.json').then(r=>r.json()),fetch(API+'?a=stock').then(r=>r.json()).catch(()=>({s:{},d:{}}))]);PROD=a;CM=c;CUR=s;try{const o=await api({op:'pedlist'});if(o&&o.ok){cmMerge(CM,o.prods);for(const p of PROD){const x=o.prods[p.id];if(x&&x.name)p.nm2=x.name}}}catch(_){}}}
 function fmtAt(t){const d=new Date(t);return isNaN(d)?String(t||''):d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})}
 function fmtUpd(t){const d=new Date(t);if(isNaN(d))return esc(String(t||''));const o={timeZone:'Asia/Bangkok'};const ds=d.toLocaleDateString('th-TH',{...o,dateStyle:'medium'}),ts=d.toLocaleTimeString('th-TH',{...o,hour:'2-digit',minute:'2-digit'});const m=Math.floor((Date.now()-d)/60000);const ago=m<1?'เมื่อสักครู่':m<60?m+' นาทีที่แล้ว':m<1440?Math.floor(m/60)+' ชม.ที่แล้ว':Math.floor(m/1440)+' วันที่แล้ว';return `<b>อัปเดตล่าสุด ${esc(ds)} เวลา ${esc(ts)} น.</b> <span style="opacity:.75">(${ago})</span>`}
 function uploadInfo(src){const u=(CUR&&CUR.ub||{})[src];return u&&u.at?`${fmtUpd(u.at)}${u.by?' โดย '+esc(u.by):''}`:''}
